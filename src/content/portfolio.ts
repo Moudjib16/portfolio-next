@@ -62,7 +62,7 @@ export const projects: Project[] = [
   {
     slug: "chest-xray",
     name: "Chest X-ray Pneumonia Classifier",
-    tagline: "Computer vision · Explainability",
+    tagline: "Computer vision with explainability",
     status: "complete",
     summary:
       "A fine-tuned ResNet18 that classifies paediatric chest X-rays as pneumonia or normal, with Grad-CAM heatmaps showing where the model looked.",
@@ -83,7 +83,7 @@ export const projects: Project[] = [
   {
     slug: "heart-disease",
     name: "Heart Disease Prediction",
-    tagline: "Clinical risk · Explainable ML",
+    tagline: "Explainable clinical risk model",
     status: "complete",
     summary:
       "An end-to-end clinical-risk pipeline on the UCI Heart Disease data (920 patients): cleaning, tuning, threshold selection and per-patient SHAP explanations.",
@@ -106,7 +106,7 @@ export const projects: Project[] = [
   {
     slug: "supportpilot",
     name: "SupportPilot",
-    tagline: "RAG · Multi-tenant SaaS",
+    tagline: "Retrieval-augmented support SaaS",
     status: "in progress",
     summary:
       "A multi-tenant AI customer-support platform. Businesses upload their documents, and an embeddable widget answers customer questions from them.",
@@ -122,7 +122,7 @@ export const projects: Project[] = [
   {
     slug: "hospital-portal",
     name: "Hospital Operative-Report Portal",
-    tagline: "Internship · Healthcare software",
+    tagline: "Built during my hospital internship",
     status: "complete",
     summary:
       "An internal portal that replaced paper operative reports in the Obstetrics & Gynecology department of a public hospital in Constantine.",
@@ -137,7 +137,7 @@ export const projects: Project[] = [
   {
     slug: "clinic",
     name: "Clinic Management App",
-    tagline: "Full-stack · Healthcare operations",
+    tagline: "Full-stack healthcare operations",
     status: "in progress",
     summary:
       "An internal operations app for a multi-clinic practice, from public booking requests to lab results and billing.",
@@ -152,7 +152,7 @@ export const projects: Project[] = [
   {
     slug: "fi-tri9i",
     name: "Fi Tri9i",
-    tagline: "Intercity carpooling",
+    tagline: "Intercity carpooling for Algeria",
     status: "complete",
     summary:
       "A carpooling platform for Algeria, organised by wilaya. Drivers publish intercity trips and passengers search, book seats and leave reviews.",
@@ -172,7 +172,7 @@ export const systems: Project[] = [
   {
     slug: "bittorrent",
     name: "BitTorrent Client",
-    tagline: "Go · Networking",
+    tagline: "Peer-to-peer file transfer in Go",
     status: "complete",
     summary:
       "A command-line BitTorrent v1 client that downloads single- and multi-file torrents from HTTP trackers.",
@@ -187,7 +187,7 @@ export const systems: Project[] = [
   {
     slug: "blockchain",
     name: "Blockchain-Js",
-    tagline: "Node.js · Peer-to-peer",
+    tagline: "A blockchain node from first principles",
     status: "complete",
     summary:
       "A minimal blockchain node with an HTTP API and peer-to-peer sync over WebSockets.",
@@ -202,7 +202,7 @@ export const systems: Project[] = [
   {
     slug: "ctf",
     name: "CTF Write-ups",
-    tagline: "Security practice",
+    tagline: "Capture-the-flag practice",
     status: "in progress",
     summary:
       "47 picoCTF write-ups across General Skills, AI Foundations, Web Exploitation, Cryptography and Forensics. Also competed in NexTrace CTF 2025 (PWN, reverse engineering, Linux).",
@@ -288,3 +288,19 @@ export const nav = [
   { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
 ] as const;
+
+/**
+ * Hero figure: the real confusion matrix of the chest X-ray model on the
+ * held-out test set (chest-xray-pneumonia-cv/reports/test_metrics.json).
+ * Rows are the true class, columns the predicted class.
+ */
+export const heroFigure = {
+  title: "Chest X-ray classifier, 618 held-out test images",
+  classes: ["Normal", "Pneumonia"] as const,
+  matrix: [
+    [187, 44],
+    [4, 383],
+  ],
+  caption:
+    "Of 387 pneumonia cases, the model missed 4. It also flagged 44 of 231 healthy X-rays, a trade-off I report rather than hide.",
+} as const;
