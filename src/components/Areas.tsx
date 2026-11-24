@@ -1,4 +1,5 @@
 import { areaLabel, areas, projects, sections } from "@/content/portfolio";
+import Tech from "./Tech";
 
 /** One span of cable with hangers, drawn behind each panel. */
 function Arc() {
@@ -46,7 +47,9 @@ export default function Areas() {
                   <h4 className="sr-only">Tools</h4>
                   <ul className="area-tools">
                     {a.tools.map((t) => (
-                      <li key={t}>{t}</li>
+                      <li key={t}>
+                        <Tech name={t} />
+                      </li>
                     ))}
                   </ul>
                 </div>

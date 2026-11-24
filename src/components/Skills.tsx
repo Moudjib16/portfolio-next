@@ -1,4 +1,5 @@
 import { sections, skills } from "@/content/portfolio";
+import Tech from "./Tech";
 
 export default function Skills() {
   return (
@@ -14,12 +15,16 @@ export default function Skills() {
             <div className="marquee-track">
               <ul className="marquee-copy">
                 {row.map((s) => (
-                  <li key={s}>{s}</li>
+                  <li key={s}>
+                    <Tech name={s} />
+                  </li>
                 ))}
               </ul>
               <ul className="marquee-copy" aria-hidden="true">
                 {row.map((s) => (
-                  <li key={s}>{s}</li>
+                  <li key={s}>
+                    <Tech name={s} />
+                  </li>
                 ))}
               </ul>
             </div>

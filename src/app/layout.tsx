@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/bricolage-grotesque/wdth.css";
+import "@fontsource-variable/unbounded/wght.css";
+import "@fontsource-variable/manrope/wght.css";
 import "../styles/site.css";
 import { profile } from "@/content/portfolio";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f1d21",
+  themeColor: "#120f2e",
   colorScheme: "dark",
 };
 

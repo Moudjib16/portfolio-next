@@ -94,7 +94,7 @@ function hero(root: HTMLElement) {
 
   if (split) {
     tl.from(split.chars, { yPercent: 115, duration: 1.1, stagger: 0.028, ease: "power4.out" }, 0.1);
-    tl.fromTo(name, { fontStretch: "62%" }, { fontStretch: "75%", duration: 1.8, ease: "power2.out" }, 0.1);
+    tl.fromTo(name, { letterSpacing: "0.12em" }, { letterSpacing: "-0.03em", duration: 1.8, ease: "power3.out" }, 0.1);
   }
 
   tl.from(b("cliff"), { drawSVG: 0, duration: 1.4, ease: "power2.inOut" }, 0.2)

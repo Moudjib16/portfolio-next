@@ -1,32 +1,35 @@
 /*
  * Shared stylesheet: used verbatim by the Next.js and Astro versions.
  *
- * Direction: Constantine, the city of bridges, at dusk. Deep gorge slate,
- * limestone text, sodium-lamp amber. Three areas of work are three spans of
- * one bridge, each with its own light.
+ * Direction: Constantine, the city of bridges, lit up at night. Deep indigo
+ * sky, hot orange lamps, an electric cyan river and magenta glow. Three areas
+ * of work are three spans of one bridge, each with its own light.
  */
 
 :root {
-  --night: #0f1d21;
-  --night-2: #13262b;
-  --night-3: #183036;
-  --stone: #ebe4d6;
-  --stone-2: #b8b1a3;
-  --stone-3: #7d8984;
-  --rule: rgba(235, 228, 214, 0.14);
-  --rule-strong: rgba(235, 228, 214, 0.32);
+  --night: #120f2e;
+  --night-2: #1a1640;
+  --night-3: #211b4f;
+  --stone: #f3eeff;
+  --stone-2: #c3bbe0;
+  --stone-3: #8f87b6;
+  --rule: rgba(243, 238, 255, 0.13);
+  --rule-strong: rgba(243, 238, 255, 0.3);
 
-  --lamp: #f4b63f;
-  --web: #f4b63f;
-  --ml: #8fc7d4;
-  --net: #e39b86;
+  --lamp: #ff8a3d;
+  --cyan: #36e2e0;
+  --magenta: #ff4fa3;
+  --web: var(--lamp);
+  --ml: var(--cyan);
+  --net: var(--magenta);
 
-  --font: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
+  --font-display: "Unbounded Variable", "Arial Black", system-ui, sans-serif;
+  --font-body: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
 
   --shell: 1240px;
   --gutter: 20px;
   --section: 96px;
-  --radius: 10px;
+  --radius: 14px;
 
   color-scheme: dark;
 }
@@ -56,8 +59,8 @@ body {
   margin: 0;
   background: var(--night);
   color: var(--stone);
-  font-family: var(--font);
-  font-size: 1.0625rem;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -84,8 +87,9 @@ ol {
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -216,9 +220,9 @@ a:hover {
   align-items: center;
   gap: 10px;
   font-weight: 700;
-  font-stretch: 85%;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   text-decoration: none;
+  font-family: var(--font-display);
 }
 
 .wordmark-dot {
@@ -329,35 +333,33 @@ a:hover {
   min-height: 100svh;
   padding-top: 120px;
   overflow: hidden;
-  background:
-    radial-gradient(90% 60% at 50% 100%, rgba(244, 182, 63, 0.09), transparent 70%),
-    linear-gradient(var(--night), var(--night-2));
+  background: radial-gradient(70% 45% at 50% 96%, rgba(255, 79, 163, 0.2), transparent 70%),
+    radial-gradient(55% 35% at 50% 100%, rgba(255, 138, 61, 0.24), transparent 70%),
+    linear-gradient(#0c0a24, var(--night-2));
 }
 
 .hero-name {
-  font-size: clamp(3.4rem, 0.6rem + 12.2vw, 12.5rem);
-  font-stretch: 75%;
+  font-size: clamp(1.9rem, 0.2rem + 7.9vw, 7.4rem);
   font-weight: 800;
-  line-height: 0.84;
-  letter-spacing: -0.045em;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
 }
 
 .hero-line {
   display: block;
 }
 
-/* variable-font outlines show overlapping contours, so the surname is a muted solid */
 .hero-line + .hero-line {
-  color: var(--stone-3);
+  color: var(--lamp);
 }
 
 .hero-builds {
   margin-top: 28px;
-  font-size: clamp(1.5rem, 1rem + 2.2vw, 3rem);
-  font-weight: 600;
-  font-stretch: 88%;
+  font-size: clamp(1.15rem, 0.8rem + 1.6vw, 2.3rem);
+  font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  font-family: var(--font-display);
 }
 
 .rotator {
@@ -365,7 +367,7 @@ a:hover {
   vertical-align: bottom;
   overflow: hidden;
   padding-bottom: 0.08em;
-  color: var(--lamp);
+  color: var(--cyan);
 }
 
 .rotator > span {
@@ -407,7 +409,7 @@ a:hover {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: end;
     gap: 64px;
-    margin-top: -24px;
+    margin-top: 8px;
   }
 }
 
@@ -442,9 +444,9 @@ a:hover {
 }
 
 [data-bridge="river"] {
-  stroke: var(--ml);
+  stroke: var(--cyan);
   stroke-width: 1.5;
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 [data-bridge="tower"] {
@@ -492,11 +494,10 @@ a:hover {
 }
 
 .section-title {
-  font-size: clamp(2.6rem, 1.2rem + 5.4vw, 6.5rem);
-  font-stretch: 78%;
+  font-size: clamp(2.1rem, 0.9rem + 4.4vw, 5.2rem);
   font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.92;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .section-intro {
@@ -645,11 +646,10 @@ a:hover {
 }
 
 .area-title {
-  font-size: clamp(3rem, 1rem + 7.4vw, 8.4rem);
-  font-stretch: 75%;
+  font-size: clamp(2.2rem, 0.6rem + 5.8vw, 6.4rem);
   font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.88;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
 }
 
 .area-text {
@@ -678,10 +678,13 @@ a:hover {
 }
 
 .area-tools li {
-  padding: 4px 12px;
+  padding: 6px 14px;
   border: 1px solid var(--rule-strong);
   border-radius: 999px;
   font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .area-projects li {
@@ -767,13 +770,13 @@ a:hover {
 }
 
 .plate-value {
-  font-size: clamp(2.6rem, 2rem + 2.4vw, 4.4rem);
-  font-stretch: 75%;
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3.3rem);
   font-weight: 800;
   line-height: 0.95;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--accent);
+  font-family: var(--font-display);
 }
 
 .plate-label {
@@ -797,10 +800,9 @@ a:hover {
 }
 
 .card h3 {
-  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
-  font-stretch: 82%;
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem);
   font-weight: 800;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
 }
 
 .card-tagline {
@@ -1012,11 +1014,11 @@ a:hover {
 }
 
 .role-period {
-  font-size: 1.3rem;
-  font-stretch: 85%;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--lamp);
   font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
 }
 
 .role-body {
@@ -1026,8 +1028,7 @@ a:hover {
 }
 
 .role h3 {
-  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem);
-  font-stretch: 82%;
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
   font-weight: 800;
 }
 
@@ -1092,26 +1093,42 @@ a:hover {
 .marquee li {
   display: inline-flex;
   align-items: center;
-  gap: 28px;
-  padding-right: 28px;
-  font-size: clamp(1.6rem, 1rem + 2.6vw, 3.4rem);
-  font-stretch: 80%;
-  font-weight: 700;
+  gap: 0.45em;
+  padding-right: 1.6em;
+  font-size: clamp(1.2rem, 0.8rem + 1.8vw, 2.5rem);
+  font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  font-family: var(--font-display);
 }
 
 .marquee-outline li {
   color: var(--stone-3);
 }
 
-.marquee li::after {
-  content: "";
-  width: 10px;
-  height: 10px;
+/* ---------- Tool icons ---------- */
+
+.tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.tech-icon {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  fill: currentColor;
+}
+
+.tech-dot {
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  margin-inline: 0.27em;
   border-radius: 50%;
   background: var(--lamp);
-  box-shadow: 0 0 12px var(--lamp);
+  box-shadow: 0 0 0.6em var(--lamp);
 }
 
 /* ---------- Contact ---------- */
@@ -1122,11 +1139,10 @@ a:hover {
 }
 
 .contact-title {
-  font-size: clamp(3rem, 0.8rem + 9vw, 10rem);
-  font-stretch: 75%;
+  font-size: clamp(2.3rem, 0.6rem + 6.6vw, 7.6rem);
   font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.86;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
 }
 
 .contact-body {
@@ -1137,14 +1153,14 @@ a:hover {
 
 .contact-email {
   justify-self: start;
-  font-size: clamp(1.4rem, 0.6rem + 3.6vw, 3.6rem);
+  font-size: clamp(1.05rem, 0.4rem + 2.8vw, 2.8rem);
   font-weight: 700;
-  font-stretch: 85%;
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--lamp);
   text-decoration: none;
   overflow-wrap: anywhere;
+  font-family: var(--font-display);
 }
 
 .contact-email .char {
