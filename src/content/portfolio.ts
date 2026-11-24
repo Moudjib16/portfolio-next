@@ -121,7 +121,7 @@ export const projects: Project[] = [
   },
   {
     slug: "hospital-portal",
-    name: "Hospital Operative-Report Portal",
+    name: "Operative Report Portal",
     tagline: "Built during my hospital internship",
     status: "complete",
     summary:
@@ -280,6 +280,27 @@ export const skills: { group: string; items: string[] }[] = [
     ],
   },
 ];
+
+/** Section headings and intros. */
+export const sections = {
+  about: { title: "About" },
+  work: {
+    title: "Selected work",
+    intro:
+      "Machine learning first, then the software around it. Model metrics come from held-out test sets, and each one can be checked in the project's repository.",
+  },
+  systems: {
+    title: "Systems and security",
+    intro: "Lower-level projects I build to understand how networks, protocols and attacks actually behave.",
+  },
+  experience: { title: "Experience", intro: "Three internships, each in a working environment with real users." },
+  skills: { title: "Skills", intro: "Tools I have used in the projects and internships on this page." },
+  contact: {
+    title: "Contact",
+    intro:
+      "I'm open to internships, freelance work and research collaborations in machine learning, software and security. I reply in English, French or Arabic.",
+  },
+} as const;
 
 export const nav = [
   { id: "about", label: "About" },

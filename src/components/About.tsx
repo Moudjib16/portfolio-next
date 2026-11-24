@@ -1,11 +1,11 @@
-import { profile } from "@/content/portfolio";
+import { profile, sections } from "@/content/portfolio";
 
 export default function About() {
   return (
     <section id="about" className="section" aria-labelledby="about-title">
       <div className="shell">
         <div className="section-head">
-          <h2 id="about-title">About</h2>
+          <h2 id="about-title">{sections.about.title}</h2>
         </div>
         <div className="about">
           <div className="about-text">

@@ -74,7 +74,7 @@
 @media (min-width: 760px) {
   :root {
     --gutter: 32px;
-    --section: 120px;
+    --section: 104px;
   }
 }
 
@@ -740,10 +740,6 @@ a:hover {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 64px;
   }
-
-  .project.has-printout {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
 }
 
 .project-head {
@@ -789,6 +785,7 @@ a:hover {
 .project-body {
   display: grid;
   gap: 20px;
+  align-content: start;
   max-width: 66ch;
 }
 
