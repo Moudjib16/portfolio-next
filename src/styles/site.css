@@ -729,7 +729,6 @@ a:hover {
   background: var(--night-2);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  border-top: 3px solid var(--accent);
 }
 
 .card-top {
