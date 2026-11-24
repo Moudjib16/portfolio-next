@@ -2,24 +2,29 @@ import { sections, skills } from "@/content/portfolio";
 
 export default function Skills() {
   return (
-    <section id="skills" className="section" aria-labelledby="skills-title">
+    <section className="skills" aria-labelledby="skills-title">
       <div className="shell">
-        <div className="section-head">
-          <h2 id="skills-title">{sections.skills.title}</h2>
-          <p>{sections.skills.intro}</p>
-        </div>
-        <div className="skills">
-          {skills.map((g) => (
-            <div key={g.group}>
-              <h3>{g.group}</h3>
-              <ul>
-                {g.items.map((i) => (
-                  <li key={i}>{i}</li>
+        <h2 id="skills-title" className="section-title" data-split>
+          {sections.skills.title}
+        </h2>
+      </div>
+      <div>
+        {skills.map((row, i) => (
+          <div key={i} className={i % 2 ? "marquee" : "marquee marquee-outline"} data-marquee>
+            <div className="marquee-track">
+              <ul className="marquee-copy">
+                {row.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+              <ul className="marquee-copy" aria-hidden="true">
+                {row.map((s) => (
+                  <li key={s}>{s}</li>
                 ))}
               </ul>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </section>
   );

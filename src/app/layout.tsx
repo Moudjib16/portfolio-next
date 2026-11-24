@@ -1,37 +1,34 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque/wdth.css";
-import "@fontsource/atkinson-hyperlegible/400.css";
-import "@fontsource/atkinson-hyperlegible/400-italic.css";
-import "@fontsource/atkinson-hyperlegible/700.css";
 import "../styles/site.css";
 import { profile } from "@/content/portfolio";
 
+const title = `${profile.name}, ${profile.role}`;
 const description =
-  "Abdelmoudjib Zerrougue, final-year AI & Data Science engineering student at ESTIN. Machine-learning models evaluated on held-out data, and the software and networks around them.";
+  "Abdelmoudjib Zerrougue, final-year engineering student at ESTIN in Constantine. Web applications, machine-learning models and secure networks.";
 
 export const metadata: Metadata = {
-  title: `${profile.name} | ${profile.role}`,
+  title,
   description,
   authors: [{ name: profile.name, url: profile.links.github }],
-  openGraph: {
-    type: "website",
-    title: `${profile.name} | ${profile.role}`,
-    description,
-    locale: "en_US",
-  },
-  twitter: { card: "summary", title: profile.name, description },
+  openGraph: { type: "website", title, description, locale: "en_US" },
+  twitter: { card: "summary", title, description },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef1f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d1520" },
-  ],
+  themeColor: "#0f1d21",
+  colorScheme: "dark",
 };
+
+/** Runs before paint: hide hero parts only when motion will reveal them. */
+const motionFlag = `if (matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("motion");`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
+      </head>
       <body>{children}</body>
     </html>
   );

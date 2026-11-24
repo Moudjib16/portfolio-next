@@ -1,12 +1,13 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
+import Areas from "@/components/Areas";
 import Work from "@/components/Work";
-import Systems from "@/components/Systems";
 import Experience from "@/components/Experience";
 import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import Motion from "@/components/Motion";
 
 export default function Home() {
   return (
@@ -18,13 +19,14 @@ export default function Home() {
       <main id="main">
         <Hero />
         <About />
+        <Areas />
         <Work />
-        <Systems />
         <Experience />
         <Skills />
         <Contact />
       </main>
-      <Footer builtWith="Built with Next.js" />
+      <Footer builtWith="Built with Next.js and GSAP" />
+      <Motion />
     </>
   );
 }
