@@ -5,23 +5,34 @@ A mirror of the same site, built with Astro, is deployed on GitHub Pages so one 
 
 ## Design
 
-The page is a radiology lightbox. Work is clipped onto the backlit panel as films (dark) or printouts (paper).
-The hero is a viewer for my chest X-ray classifier:
+Constantine is the city of bridges, and the site uses that as its idea. My work covers three areas: web applications, machine learning, and networks and security. Each is a span of the same bridge.
 
-- The confusion matrix is the real held-out test result (618 images).
-- Each matrix cell is a button that loads a real test image from that cell.
-- A wipe compares the original film with the model's Grad-CAM attention map.
+Motion uses GSAP 3 (ScrollTrigger, SplitText, DrawSVG):
 
-Type is Bricolage Grotesque (condensed widths for display) and Atkinson Hyperlegible for body text, both self-hosted through Fontsource.
-The light and dark themes follow the system setting.
+- **Hero:** a suspension bridge draws itself, the name assembles letter by letter, and a line rotates through what I build.
+- **Areas:** full-screen panels that pin and stack as you scroll, each drawing its own span.
+- **Work:** nine projects in a pinned horizontal gallery, with counters for the key numbers.
+- **The rest:** a timeline that draws as you read, a skills marquee that speeds up with your scroll, and a rippling email link.
+
+All animation code lives in [`src/lib/motion.ts`](src/lib/motion.ts) and has no framework dependency.
+Nothing animates when the visitor prefers reduced motion, and the page reads fully without JavaScript.
+
+The typeface is Bricolage Grotesque, self-hosted through Fontsource. Condensed widths are used for display.
 
 ## Content
 
-Every word and number on the page lives in [`src/content/portfolio.ts`](src/content/portfolio.ts).
-Metrics were checked against each project's own report files.
-The X-ray images are cropped from the chest X-ray project's Grad-CAM figure. They come from the dataset by Kermany et al. (CC BY 4.0).
+Every word and number on the page lives in [`src/content/portfolio.ts`](src/content/portfolio.ts). Metrics were checked against each project's own report files.
 
-The Astro mirror uses byte-identical copies of `src/content/portfolio.ts`, `src/styles/site.css` and `public/films/`.
+The Grad-CAM image is from the chest X-ray project. Its X-ray comes from the dataset by Kermany et al. (CC BY 4.0).
+
+The Astro mirror uses byte-identical copies of these files:
+
+- `src/content/portfolio.ts`
+- `src/lib/motion.ts`
+- `src/lib/bridge.ts`
+- `src/styles/site.css`
+- `public/films/`
+
 Change them here first, then copy them across.
 
 ## Develop
