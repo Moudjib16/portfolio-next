@@ -589,8 +589,14 @@ a:hover {
   position: absolute;
   inset: auto -5% -2% -5%;
   width: 110%;
-  height: 70%;
+  height: 34%;
   pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .area-arc {
+    height: 70%;
+  }
 }
 
 .area-arc path {

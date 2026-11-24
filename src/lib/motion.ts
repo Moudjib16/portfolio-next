@@ -233,7 +233,7 @@ function count(el: HTMLElement) {
   const to = Number(el.dataset.count);
   const decimals = Number(el.dataset.decimals ?? 0);
   const obj = { v: 0 };
-  el.textContent = (0).toFixed(decimals);
+  // The final value stays in the markup until the count actually starts.
   return () =>
     gsap.to(obj, {
       v: to,
