@@ -19,6 +19,7 @@ export function Points({ points }: { points: string[] }) {
 }
 
 export function Stack({ stack }: { stack: string[] }) {
+  if (!stack.length) return null;
   return (
     <p className="stack">
       <strong>Built with</strong> {stack.join(", ")}

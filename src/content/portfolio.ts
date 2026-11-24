@@ -248,7 +248,7 @@ export const experience: Role[] = [
     points: [
       "Configured and deployed network equipment and supported the technical team on service quality for subscriber connections.",
     ],
-    stack: ["Access networks"],
+    stack: [],
   },
 ];
 
