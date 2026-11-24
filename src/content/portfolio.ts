@@ -294,7 +294,7 @@ export const sections = {
     intro: "Lower-level projects I build to understand how networks, protocols and attacks actually behave.",
   },
   experience: { title: "Experience", intro: "Three internships, each in a working environment with real users." },
-  skills: { title: "Skills", intro: "Tools I have used in the projects and internships on this page." },
+  skills: { title: "Skills", intro: "Languages, libraries and tools I work with." },
   contact: {
     title: "Contact",
     intro:
@@ -307,6 +307,7 @@ export const nav = [
   { id: "work", label: "Work" },
   { id: "systems", label: "Systems" },
   { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
   { id: "contact", label: "Contact" },
 ] as const;
 
