@@ -291,11 +291,24 @@ export const nav = [
 
 /**
  * Hero figure: the real confusion matrix of the chest X-ray model on the
- * held-out test set (chest-xray-pneumonia-cv/reports/test_metrics.json).
+ * held-out test set (chest-xray-pneumonia-cv/reports/test_metrics.json),
+ * plus one real test-split example per cell, cropped from the project's own
+ * Grad-CAM sanity-check figure (docs/gradcam_examples.png).
  * Rows are the true class, columns the predicted class.
  */
+export type Example = {
+  cell: readonly [number, number];
+  label: string;
+  truth: string;
+  p: string;
+  raw: string;
+  cam: string;
+};
+
 export const heroFigure = {
   title: "Chest X-ray classifier, 618 held-out test images",
+  repo: "Moudjib16/chest-xray-pneumonia-cv",
+  source: "https://github.com/Moudjib16/chest-xray-pneumonia-cv",
   classes: ["Normal", "Pneumonia"] as const,
   matrix: [
     [187, 44],
@@ -306,9 +319,26 @@ export const heroFigure = {
     ["Correct: normal", "False alarm"],
     ["Missed case", "Correct: pneumonia"],
   ],
-  /** The cell worth looking at first (true pneumonia, predicted normal). */
-  flag: [1, 0],
-  source: "https://github.com/Moudjib16/chest-xray-pneumonia-cv",
+  /** The example shown first: one of the 4 missed pneumonia cases. */
+  initial: "fn",
+  examples: {
+    tn: { cell: [0, 0], label: "Correct: normal", truth: "Actually normal, predicted normal", p: "0.00", raw: "films/xray-tn-raw.webp", cam: "films/xray-tn-cam.webp" },
+    fp: { cell: [0, 1], label: "False alarm", truth: "Actually normal, predicted pneumonia", p: "0.97", raw: "films/xray-fp-raw.webp", cam: "films/xray-fp-cam.webp" },
+    fn: { cell: [1, 0], label: "Missed case", truth: "Actually pneumonia, predicted normal", p: "0.06", raw: "films/xray-fn-raw.webp", cam: "films/xray-fn-cam.webp" },
+    tp: { cell: [1, 1], label: "Correct: pneumonia", truth: "Actually pneumonia, predicted pneumonia", p: "0.56", raw: "films/xray-tp-raw.webp", cam: "films/xray-tp-cam.webp" },
+  } as Record<"tn" | "fp" | "fn" | "tp", Example>,
   caption:
-    "Of 387 pneumonia cases, the model missed 4. It also flagged 44 of 231 healthy X-rays, a trade-off I report rather than hide.",
-} as const;
+    "Of 387 pneumonia cases, the model missed 4. It also flagged 44 of 231 healthy X-rays, a trade-off I report rather than hide. Pick a cell to see a real test image from it, then drag to compare the film with the model's Grad-CAM attention.",
+  credit: "X-ray images: Kermany et al., Chest X-Ray Images (Pneumonia), CC BY 4.0.",
+};
+
+/** Paper printouts clipped next to a project. */
+export const printouts: Record<string, { src: string; alt: string; width: number; height: number; caption: string }> = {
+  "heart-disease": {
+    src: "films/shap-beeswarm.webp",
+    alt: "SHAP beeswarm plot of the heart disease model. Asymptomatic chest pain, ST depression (oldpeak) and exercise-induced angina have the largest impact on predictions.",
+    width: 1185,
+    height: 1110,
+    caption: "SHAP summary on the test set: which features push each prediction up or down.",
+  },
+};
