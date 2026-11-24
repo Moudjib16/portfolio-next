@@ -301,6 +301,14 @@ export const heroFigure = {
     [187, 44],
     [4, 383],
   ],
+  /** What each cell means, in the same row/column order. */
+  kinds: [
+    ["Correct: normal", "False alarm"],
+    ["Missed case", "Correct: pneumonia"],
+  ],
+  /** The cell worth looking at first (true pneumonia, predicted normal). */
+  flag: [1, 0],
+  source: "https://github.com/Moudjib16/chest-xray-pneumonia-cv",
   caption:
     "Of 387 pneumonia cases, the model missed 4. It also flagged 44 of 231 healthy X-rays, a trade-off I report rather than hide.",
 } as const;
