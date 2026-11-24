@@ -51,6 +51,8 @@ export const profile = {
     { name: "English", level: "B2 (EF SET)" },
   ],
   email: "zerrouguemoudjib@gmail.com",
+  /** Shown in the footer; a fixed value keeps the page fully static. */
+  year: 2026,
   links: {
     github: GH,
     linkedin: "https://www.linkedin.com/in/abdelmoudjib-zerrougue-56a1aa260/",

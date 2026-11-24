@@ -5,7 +5,7 @@ export default function Footer({ builtWith }: { builtWith: string }) {
     <footer className="site-footer">
       <div className="shell">
         <p>
-          © {new Date().getFullYear()} {profile.name}
+          © {profile.year} {profile.name}
         </p>
         <p>{builtWith}</p>
       </div>
