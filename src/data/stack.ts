@@ -20,7 +20,7 @@ export const stack: StackGroup[] = [
       { name: "Docker", role: "Images for apps and models", icon: "docker" },
       { name: "GitHub Actions", role: "CI for Fi Tri9i, SupportPilot and the clinic app", icon: "githubactions" },
       { name: "Git", role: "Everything is in a repo", icon: "git" },
-      { name: "Vercel", role: "Where my Next.js apps run", icon: "vercel" },
+      { name: "Vercel", role: "Demo deployments and this site", icon: "vercel" },
     ],
   },
   {
