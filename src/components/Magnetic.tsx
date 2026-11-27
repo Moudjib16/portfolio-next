@@ -11,10 +11,12 @@ export default function Magnetic({
   children,
   strength = 0.3,
   className = "",
+  innerClassName = "",
 }: {
   children: ReactNode;
   strength?: number;
   className?: string;
+  innerClassName?: string;
 }) {
   const outer = useRef<HTMLSpanElement>(null);
   const inner = useRef<HTMLSpanElement>(null);
@@ -53,7 +55,7 @@ export default function Magnetic({
 
   return (
     <span ref={outer} className={`inline-flex ${className}`}>
-      <span ref={inner} className="inline-flex will-change-transform">
+      <span ref={inner} className={`inline-flex will-change-transform ${innerClassName}`}>
         {children}
       </span>
     </span>

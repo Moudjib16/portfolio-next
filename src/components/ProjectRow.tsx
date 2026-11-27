@@ -56,7 +56,13 @@ export default function ProjectRow({
           data-glow
           className="group grid w-full grid-cols-12 items-baseline gap-x-6 gap-y-2 px-0 py-6 text-left transition-colors duration-200 hover:bg-sheet md:px-4"
         >
-          <span className="heading col-span-10 text-[clamp(1.35rem,2vw,1.75rem)] md:col-span-4">{project.name}</span>
+          <span className="col-span-10 md:col-span-4">
+            <span className="heading block text-[clamp(1.35rem,2vw,1.75rem)]">{project.name}</span>
+            <span className="mt-2 flex flex-wrap gap-x-3 font-mono text-meta text-graphite">
+              <span>{domainLabel[project.domain]}</span>
+              <span>{project.status}</span>
+            </span>
+          </span>
           <span className="col-span-2 flex justify-end md:order-last md:col-span-1">
             <span
               className={`inline-flex size-8 items-center justify-center rounded-[2px] border border-ink transition-colors duration-200 ${
@@ -71,9 +77,13 @@ export default function ProjectRow({
             </span>
           </span>
           <span className="col-span-12 text-small text-graphite md:col-span-5">{project.what}</span>
-          <span className="col-span-12 flex flex-wrap gap-x-3 font-mono text-meta text-graphite md:col-span-2 md:flex-col">
-            <span>{domainLabel[project.domain]}</span>
-            <span>{project.status}</span>
+          <span className="col-span-12 md:col-span-2">
+            {figure && (
+              <>
+                <span className="num block font-mono text-small font-semibold">{figure.value}</span>
+                <span className="block text-meta text-graphite">{figure.label}</span>
+              </>
+            )}
           </span>
         </button>
       </h3>

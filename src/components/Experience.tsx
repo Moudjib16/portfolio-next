@@ -133,7 +133,7 @@ export default function Experience() {
             <p className="mt-3 text-small">{education.degree}</p>
             <p className="mt-4 text-small">{education.pfe}</p>
 
-            <h3 className="mt-7 font-mono text-meta text-graphite">coursework</h3>
+            <h3 className="mt-7 text-small font-semibold">Coursework</h3>
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {education.coursework.map((c) => (
                 <li key={c} className="rounded-[2px] border border-rule bg-film px-2 py-0.5 text-small">
@@ -142,7 +142,7 @@ export default function Experience() {
               ))}
             </ul>
 
-            <h3 className="mt-7 font-mono text-meta text-graphite">languages</h3>
+            <h3 className="mt-7 text-small font-semibold">Languages</h3>
             <dl className="mt-2 border-t border-rule">
               {profile.languages.map((l) => (
                 <div key={l.name} className="grid grid-cols-[5.5rem_1fr] border-b border-rule py-2 text-small">

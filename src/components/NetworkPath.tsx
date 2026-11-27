@@ -53,6 +53,9 @@ export default function NetworkPath() {
           });
         }
 
+        // Every node rests on the sheet colour once the packets are through.
+        tl.set(nodes, { clearProps: "backgroundColor" });
+
         const el = root.current;
         if (!el) return;
         const play = () => tl.restart();
@@ -66,7 +69,7 @@ export default function NetworkPath() {
 
   return (
     <div ref={root} className="mt-7">
-      <p className="mb-3 font-mono text-meta text-graphite">the path traffic takes through it</p>
+      <p className="mb-3 text-small text-graphite">The path traffic takes through it:</p>
       <ol className="flex flex-col md:flex-row md:items-stretch" aria-label="Traffic path, from the internet to the campus network">
         {networkPath.map((node, i) => (
           <Fragment key={node.id}>

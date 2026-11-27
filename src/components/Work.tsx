@@ -114,6 +114,11 @@ export default function Work() {
         </div>
 
         <div className="col-span-12 mt-12 lg:col-span-9 lg:mt-0">
+          <div aria-hidden="true" className="hidden grid-cols-12 gap-x-6 px-4 pb-2 font-mono text-meta text-graphite md:grid">
+            <span className="col-span-4">project</span>
+            <span className="col-span-5">what it is</span>
+            <span className="col-span-2">evidence</span>
+          </div>
           <ul className="border-t border-ink">
             {projects.map((project, i) => (
               <ProjectRow
@@ -126,7 +131,7 @@ export default function Work() {
           </ul>
 
           <div className="mt-10 grid gap-x-6 gap-y-3 sm:grid-cols-[7.5rem_1fr]">
-            <p className="font-mono text-meta text-graphite">also on github</p>
+            <p className="text-small text-graphite">Also on GitHub</p>
             <ul className="space-y-2 text-small">
               {alsoBuilt.map((item) => (
                 <li key={item.name}>

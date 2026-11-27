@@ -120,12 +120,12 @@ export default function Stack() {
         </div>
         <div className="col-span-12 flex items-stretch gap-2 lg:col-span-7">
           <p
-            className="flex min-h-12 flex-1 items-center gap-3 rounded-[2px] border border-ink bg-sheet px-4 font-mono text-meta sm:text-small"
+            className="flex min-h-12 flex-1 items-center gap-3 rounded-[2px] border border-ink bg-sheet px-4 text-small"
             aria-hidden="true"
           >
             {current ? (
               <>
-                <span className="tape shrink-0 rounded-[2px] px-1.5 py-0.5 font-semibold">{current.name}</span>
+                <span className="tape shrink-0 rounded-[2px] px-1.5 py-0.5 font-mono text-meta font-semibold">{current.name}</span>
                 <span className="min-w-0">{current.role}</span>
               </>
             ) : (

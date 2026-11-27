@@ -47,7 +47,7 @@ export default function Hero() {
       ref={root}
       id="top"
       aria-label="Introduction"
-      className="wrap flex flex-col justify-between gap-12 pb-10 pt-10 md:gap-16 md:pt-14 lg:min-h-[calc(100svh-var(--header-h))] lg:pb-14"
+      className="wrap flex flex-col gap-12 pb-10 pt-10 md:gap-16 md:pt-14 lg:min-h-[calc(100svh-var(--header-h))] lg:justify-center lg:gap-[clamp(3rem,8vh,6rem)] lg:pb-14"
     >
       <h1
         className="display text-[clamp(2.4rem,10.4vw,9.5rem)] [font-kerning:normal]"
@@ -71,12 +71,12 @@ export default function Hero() {
             ))}
           </div>
 
-          <div className="mt-9 flex flex-wrap items-center gap-x-2 gap-y-3" data-links>
-            <span data-hero-hide>
-              <Magnetic>
+          <div className="mt-9 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center" data-links>
+            <span data-hero-hide className="col-span-2">
+              <Magnetic className="w-full sm:w-auto" innerClassName="w-full sm:w-auto">
                 <a
                   href={`mailto:${profile.email}`}
-                  className="inline-flex min-h-12 items-center gap-2.5 rounded-[2px] bg-ink px-5 text-body font-medium text-film transition-transform duration-200 active:translate-y-px"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 sm:w-auto rounded-[2px] bg-ink px-5 text-body font-medium text-film transition-transform duration-200 active:translate-y-px"
                 >
                   <Mail size={18} aria-hidden="true" />
                   Email me
@@ -88,11 +88,11 @@ export default function Hero() {
               { href: profile.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
             ].map(({ href, label, Icon }) => (
               <span key={label} data-hero-hide>
-                <Magnetic strength={0.22}>
+                <Magnetic strength={0.22} className="w-full sm:w-auto" innerClassName="w-full sm:w-auto">
                   <a
                     href={href}
                     {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-[2px] border border-ink px-4 text-body font-medium transition-colors duration-200 hover:bg-sheet"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[2px] border border-ink px-4 sm:w-auto text-body font-medium transition-colors duration-200 hover:bg-sheet"
                   >
                     <Icon size={17} aria-hidden="true" />
                     {label}

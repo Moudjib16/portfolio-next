@@ -58,9 +58,10 @@ export type OffTheClockCard = {
   id: string;
   title: string;
   body: string[];
-  tags: string[];
-  /** Picks the small illustration drawn on the card. */
-  visual: "tiling" | "repair" | "games" | "embedded" | "board";
+  /** Optional chips under the text. */
+  tags?: string[];
+  /** "tiling" draws the interactive window-manager demo. */
+  visual?: "tiling";
   /** Optional facts that only render when filled in. */
   facts?: { label: string; value: string }[];
 };

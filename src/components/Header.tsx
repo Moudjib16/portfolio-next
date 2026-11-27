@@ -56,7 +56,7 @@ export default function Header() {
                 <a
                   href={`#${item.id}`}
                   aria-current={active === item.id ? "true" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-[2px] px-2.5 font-mono text-[0.8125rem] transition-colors duration-200 hover:bg-sheet ${
+                  className={`inline-flex min-h-11 items-center rounded-[2px] px-2.5 text-small transition-colors duration-200 hover:bg-sheet ${
                     active === item.id ? "tape hover:bg-tape" : "text-graphite hover:text-ink"
                   }`}
                 >

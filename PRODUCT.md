@@ -33,7 +33,7 @@ Reviewers open the site from an application PDF or email, on a laptop, mostly in
 - Every fact must match the CVs and the project repos. No invented metrics, testimonials or projects.
 - Private repos (ai-customer-support, clinic-management-app, blockchain-js) stay linked; the owner will make them public.
 - Undecided: chess Elo (owner will add).
-- The console card is framed as embedded-systems curiosity and hardware preservation, never piracy or DRM circumvention.
+- The console card is framed as embedded-systems curiosity and hardware preservation.
 
 ## Brand Commitments
 
