@@ -3,6 +3,10 @@
 import { useRef } from "react";
 import {
   BookOpen,
+  CircuitBoard,
+  LayoutDashboard,
+  Save,
+  SlidersHorizontal,
   ChessKnight,
   Cpu,
   Crosshair,
@@ -18,13 +22,14 @@ import type { OffTheClockCard } from "@/data/types";
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
 import Tiling from "./Tiling";
 
-/** Card spans on the 12-column grid, in data order. Extra cards fall back to half width. */
-const spans = [
-  "lg:col-span-7 lg:row-span-2",
-  "lg:col-span-5",
-  "lg:col-span-5",
-  "lg:col-span-12",
-];
+/** Card spans on the 12-column grid, by card id. Any other card takes half the width. */
+const spans: Record<string, string> = {
+  linux: "md:col-span-2 lg:col-span-7 lg:row-span-2",
+  repair: "lg:col-span-5",
+  games: "lg:col-span-5",
+  embedded: "lg:col-span-6",
+  "football-chess": "lg:col-span-6",
+};
 
 function Visual({ kind }: { kind: OffTheClockCard["visual"] }) {
   if (kind === "tiling") return <Tiling />;
@@ -58,6 +63,25 @@ function Visual({ kind }: { kind: OffTheClockCard["visual"] }) {
           </span>
         ))}
       </div>
+    );
+  }
+
+  if (kind === "embedded") {
+    const parts = [
+      { Icon: Save, label: "nand backup" },
+      { Icon: CircuitBoard, label: "board" },
+      { Icon: SlidersHorizontal, label: "config" },
+      { Icon: LayoutDashboard, label: "dashboard" },
+    ];
+    return (
+      <ul className="grid grid-cols-4 border-l border-t border-rule">
+        {parts.map(({ Icon, label }) => (
+          <li key={label} className="flex flex-col items-center gap-2 border-b border-r border-rule py-4">
+            <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
+            <span className="font-mono text-meta text-graphite">{label}</span>
+          </li>
+        ))}
+      </ul>
     );
   }
 
@@ -119,19 +143,16 @@ export default function OffTheClock() {
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
-          {offTheClock.map((card, i) => {
+          {offTheClock.map((card) => {
             const facts = card.facts?.filter((f) => f.value.trim() !== "") ?? [];
-            const wide = card.visual === "board";
             return (
               <article
                 key={card.id}
                 data-card
                 data-glow
-                className={`flex flex-col gap-6 border border-ink bg-sheet p-6 md:p-8 ${spans[i] ?? "lg:col-span-6"} ${
-                  card.visual === "tiling" ? "md:col-span-2 lg:col-span-7" : ""
-                } ${wide ? "md:col-span-2 lg:flex-row lg:items-center lg:justify-between lg:gap-12" : ""}`}
+                className={`flex flex-col gap-6 border border-ink bg-sheet p-6 md:p-8 ${spans[card.id] ?? "lg:col-span-6"}`}
               >
-                <div className={wide ? "lg:max-w-[46ch]" : ""}>
+                <div>
                   <h3 className="heading text-[clamp(1.5rem,2.4vw,2rem)]">{card.title}</h3>
                   <div className="mt-4 max-w-[52ch] space-y-3">
                     {card.body.map((p) => (
@@ -156,7 +177,7 @@ export default function OffTheClock() {
                     ))}
                   </ul>
                 </div>
-                <div className={`${card.visual === "tiling" ? "mt-auto" : ""} ${wide ? "lg:w-[26rem] lg:shrink-0" : ""}`}>
+                <div className="mt-auto">
                   <Visual kind={card.visual} />
                 </div>
               </article>

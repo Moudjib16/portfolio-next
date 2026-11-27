@@ -12,17 +12,15 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP 3 with Scrol
 
 ## Users
 
-Primary: admissions committees and supervisors reviewing applications to Master's programmes in cybersecurity, network engineering and cloud computing (2027 intake). They read many applications and want evidence fast: what the applicant has actually deployed, broken and built.
-
-Secondary: engineering teams hiring interns or juniors for web, ML or security work.
+Technical reviewers in security, networking and cloud, and engineering teams hiring for web, ML or security work. They read many profiles and want evidence fast: what he has actually deployed, broken and built.
 
 ## Product Purpose
 
-The personal site of Abdelmoudjib Zerrougue, final-year AI & Data Science engineering student at ESTIN, Constantine, Algeria (graduating 2027). It shows real work across networks and security, machine learning and full-stack web, with links to every repo, and offers the CV as a download. Success: a reviewer finishes with a concrete picture of what he has done and opens a repo, the CV or an email.
+The personal site of Abdelmoudjib Zerrougue, final-year AI & Data Science engineering student at ESTIN, Constantine, Algeria (graduating 2027). It shows real work across networks and security, machine learning and full-stack web, with links to every repo and an email link. Success: a reviewer finishes with a concrete picture of what he has done and opens a repo or writes an email.
 
 ## Positioning
 
-A general software engineer, not an AI-first profile: he hardened a university network (pfSense, Suricata, Squid TLS interception), shipped a hospital portal that replaced paper reports, and trains models that are measured on held-out data. The breadth is the point; security and networks lead for the Master's audience.
+A general software engineer, not an AI-first profile: he hardened a university network (pfSense, Suricata, Squid TLS interception), shipped a hospital portal that replaced paper reports, and trains models that are measured on held-out data. The breadth is the point; security and networks lead.
 
 ## Operating Context
 
@@ -34,7 +32,8 @@ Reviewers open the site from an application PDF or email, on a laptop, mostly in
 - All content lives in `src/data/` so it can be edited without touching components.
 - Every fact must match the CVs and the project repos. No invented metrics, testimonials or projects.
 - Private repos (ai-customer-support, clinic-management-app, blockchain-js) stay linked; the owner will make them public.
-- Undecided: chess Elo (owner will add), Xbox 360 RGH/JTAG modding card (owner may add later).
+- Undecided: chess Elo (owner will add).
+- The console card is framed as embedded-systems curiosity and hardware preservation, never piracy or DRM circumvention.
 
 ## Brand Commitments
 
@@ -44,7 +43,8 @@ Reviewers open the site from an application PDF or email, on a laptop, mostly in
 
 ## Evidence on Hand
 
-- CVs: `../CV_Zerrougue_Abdelmoudjib_2027.pdf` (general), `../CV_Zerrougue_Abdelmoudjib_Security_Cloud.pdf` (security/cloud), served from `public/cv/`.
+- The CVs outside the repo are fact sources only; the owner does not want them downloadable from the site.
+- The site must not mention plans for further study.
 - Project figures: `public/films/xray-tn-cam.webp` (Grad-CAM), `public/films/shap-beeswarm.webp` (SHAP summary).
 - Metrics verified November 2026 against each repo's report files (see `src/data/projects.ts`).
 - No photographs of the owner, no testimonials. Do not fabricate either.

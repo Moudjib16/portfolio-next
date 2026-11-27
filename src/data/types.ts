@@ -60,7 +60,7 @@ export type OffTheClockCard = {
   body: string[];
   tags: string[];
   /** Picks the small illustration drawn on the card. */
-  visual: "tiling" | "repair" | "games" | "board";
+  visual: "tiling" | "repair" | "games" | "embedded" | "board";
   /** Optional facts that only render when filled in. */
   facts?: { label: string; value: string }[];
 };

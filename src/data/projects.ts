@@ -77,7 +77,6 @@ export const projects: Project[] = [
     figure: { value: "172", label: "passing tests", count: { to: 172, decimals: 0 } },
     stack: ["Next.js 16", "TypeScript", "MongoDB", "Qdrant", "OpenRouter", "Stripe", "Vitest"],
     links: [{ label: "code", href: `${GH}/ai-customer-support` }],
-    note: "Built with a collaborator, who wrote the first version of the retrieval backend.",
   },
   {
     slug: "hospital-portal",

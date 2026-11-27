@@ -36,6 +36,16 @@ export const offTheClock: OffTheClockCard[] = [
     visual: "games",
   },
   {
+    id: "embedded",
+    title: "hardware & embedded tinkering",
+    body: [
+      "I like working out how older consoles were built, on hardware I own: custom dashboards, homebrew setups, NAND backups and low-level system configuration.",
+      "It's curiosity about embedded systems and keeping old hardware running, never piracy or getting around DRM.",
+    ],
+    tags: ["legacy consoles", "custom dashboards", "homebrew", "NAND backups", "embedded systems"],
+    visual: "embedded",
+  },
+  {
     id: "football-chess",
     title: "football & chess",
     body: ["I play football, and I play chess."],
@@ -44,12 +54,4 @@ export const offTheClock: OffTheClockCard[] = [
     // Fill in to show it on the card, e.g. { label: "chess.com rapid", value: "1450" }
     facts: [{ label: "chess elo", value: "" }],
   },
-  // To add the console modding card later, uncomment and edit:
-  // {
-  //   id: "modding",
-  //   title: "console modding",
-  //   body: ["Xbox 360 RGH / JTAG, custom dashboards..."],
-  //   tags: ["Xbox 360", "RGH", "JTAG"],
-  //   visual: "repair",
-  // },
 ];

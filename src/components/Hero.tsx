@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Download, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import { profile } from "@/data/profile";
 import { gsap, SplitText, useGSAP, MOTION_OK } from "@/lib/gsap";
@@ -42,8 +42,6 @@ export default function Hero() {
     { scope: root },
   );
 
-  const [primaryCv, generalCv] = profile.cv;
-
   return (
     <section
       ref={root}
@@ -77,20 +75,17 @@ export default function Hero() {
             <span data-hero-hide>
               <Magnetic>
                 <a
-                  href={primaryCv.href}
-                  download
+                  href={`mailto:${profile.email}`}
                   className="inline-flex min-h-12 items-center gap-2.5 rounded-[2px] bg-ink px-5 text-body font-medium text-film transition-transform duration-200 active:translate-y-px"
                 >
-                  <Download size={18} aria-hidden="true" />
-                  Download my CV
-                  <span className="font-mono text-meta text-film/70">pdf</span>
+                  <Mail size={18} aria-hidden="true" />
+                  Email me
                 </a>
               </Magnetic>
             </span>
             {[
               { href: profile.github, label: "GitHub", Icon: FaGithub },
               { href: profile.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
-              { href: `mailto:${profile.email}`, label: "Email", Icon: Mail },
             ].map(({ href, label, Icon }) => (
               <span key={label} data-hero-hide>
                 <Magnetic strength={0.22}>
@@ -106,12 +101,8 @@ export default function Hero() {
               </span>
             ))}
           </div>
-          <p className="mt-4 text-small text-graphite" data-intro data-hero-hide>
-            That CV leads with security and networks. There&apos;s also a{" "}
-            <a href={generalCv.href} download className="text-ink underline hover:decoration-2">
-              general one
-            </a>
-            .
+          <p className="mt-4 font-mono text-meta text-graphite" data-intro data-hero-hide>
+            {profile.email}
           </p>
         </div>
 
@@ -119,7 +110,7 @@ export default function Hero() {
           <dl className="relative">
             <span aria-hidden="true" data-rule className="absolute inset-x-0 top-0 h-px bg-ink" />
             {profile.characteristics.map((row) => {
-              const highlight = row.label === "next";
+              const highlight = row.label === "works on";
               return (
                 <div
                   key={row.label}

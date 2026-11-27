@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Menu, X } from "lucide-react";
+import { Mail, Menu, X } from "lucide-react";
 import { nav, profile } from "@/data/profile";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 
@@ -38,8 +38,6 @@ export default function Header() {
     };
   }, [open]);
 
-  const cv = profile.cv[0];
-
   return (
     <header className="sticky top-0 z-50 border-b border-ink bg-film">
       <div className="wrap flex h-[var(--header-h)] items-center justify-between gap-6">
@@ -71,12 +69,11 @@ export default function Header() {
 
         <div className="flex items-center gap-2">
           <a
-            href={cv.href}
-            download
+            href={`mailto:${profile.email}`}
             className="hidden min-h-11 items-center gap-2 rounded-[2px] bg-ink px-3.5 text-small font-medium text-film transition-transform duration-200 hover:-translate-y-px active:translate-y-px sm:inline-flex"
           >
-            <Download size={16} aria-hidden="true" />
-            download cv
+            <Mail size={16} aria-hidden="true" />
+            email me
           </a>
           <button
             type="button"
@@ -111,17 +108,13 @@ export default function Header() {
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-3">
-            {profile.cv.map((file) => (
-              <a
-                key={file.href}
-                href={file.href}
-                download
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] border border-ink text-body font-medium first:bg-ink first:text-film"
-              >
-                <Download size={16} aria-hidden="true" />
-                {file.label}
-              </a>
-            ))}
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] bg-ink text-body font-medium text-film"
+            >
+              <Mail size={16} aria-hidden="true" />
+              email me
+            </a>
           </div>
         </nav>
       </div>

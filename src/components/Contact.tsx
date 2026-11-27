@@ -1,4 +1,4 @@
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import { profile } from "@/data/profile";
 import Magnetic from "./Magnetic";
@@ -29,26 +29,24 @@ export default function Contact() {
 
           <ul className="mt-10 grid gap-px border border-film/20 bg-film/20 sm:grid-cols-2">
             {[
-              { href: profile.github, label: "GitHub", detail: "github.com/Moudjib16", Icon: FaGithub, external: true },
-              { href: profile.linkedin, label: "LinkedIn", detail: "abdelmoudjib-zerrougue", Icon: FaLinkedinIn, external: true },
-              ...profile.cv.map((file) => ({ href: file.href, label: file.label, detail: "pdf", Icon: Download, external: false })),
-            ].map(({ href, label, detail, Icon, external }) => (
+              { href: profile.github, label: "GitHub", detail: "github.com/Moudjib16", Icon: FaGithub },
+              { href: profile.linkedin, label: "LinkedIn", detail: "abdelmoudjib-zerrougue", Icon: FaLinkedinIn },
+            ].map(({ href, label, detail, Icon }) => (
               <li key={href} className="bg-ink">
                 <a
                   href={href}
-                  {...(external ? { target: "_blank", rel: "noreferrer" } : { download: true })}
+                  target="_blank"
+                  rel="noreferrer"
                   className="group flex min-h-16 items-center gap-3 px-5 py-4 transition-colors duration-200 hover:bg-film/[0.06]"
                 >
                   <Icon size={18} aria-hidden="true" />
                   <span className="font-medium">{label}</span>
                   <span className="ml-auto font-mono text-meta text-film/60">{detail}</span>
-                  {external && (
-                    <ArrowUpRight
-                      size={16}
-                      aria-hidden="true"
-                      className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  )}
+                  <ArrowUpRight
+                    size={16}
+                    aria-hidden="true"
+                    className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
                 </a>
               </li>
             ))}

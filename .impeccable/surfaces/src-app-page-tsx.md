@@ -7,7 +7,7 @@ related_targets: []
 
 Scope: the one-page portfolio at `/`. Mode: Persuade (an admissions reviewer decides whether to read further and open the repos). Code-led: no image generation on this machine.
 
-Audience and job: Master's admissions in cybersecurity / networks / cloud; secondary, engineering recruiters. Action: open a repo, download the CV, email.
+Audience and job: technical reviewers in security, networks and cloud, and engineering recruiters. Action: open a repo or email. No CV downloads, no mention of further study.
 
 ## Direction contract
 
@@ -17,7 +17,7 @@ OWN-WORLD: Drafting-film ground #E7E9E3 with lighter sheet panels #F3F4F0, blue-
 
 STORY: In one viewport the reviewer learns who he is, where, what he studies, that security and networks lead, and how to reach him. Then the evidence: work rows with real numbers, internships with the deployed network drawn, the tools as keycaps, and a human side.
 
-FIRST VIEWPORT: Left 8 of 12 columns: the name set huge across two lines in expanded Archivo, a two-sentence intro, the link row (GitHub, LinkedIn, email, CV download as the primary). Right 4 columns: a ruled characteristics table (based, studies, graduating, focus, applying for, languages). A thin header bar on top with the section links.
+FIRST VIEWPORT: Left 8 of 12 columns: the name set huge across two lines in expanded Archivo, a two-sentence intro, the link row (email as the primary, GitHub, LinkedIn). Right 5 columns: a ruled characteristics table (based in, studying, years, works on with the tape fill, languages). A thin header bar on top with the section links.
 
 FORM: Datasheet / technical drawing set, own grounded candidate, first on the ordered list. seed: none (unavailable). The direction is pinned by the brief: editorial meets systems, 1px borders, mono metadata, one accent.
 

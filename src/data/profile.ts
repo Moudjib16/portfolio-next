@@ -1,6 +1,6 @@
 /**
  * Who I am, how to reach me, and the characteristics table in the intro.
- * Facts match CV_Zerrougue_Abdelmoudjib_Security_Cloud.tex and the 2027 CV.
+ * Facts match both CVs (kept off the site on purpose).
  */
 
 const GH = "https://github.com/Moudjib16";
@@ -27,14 +27,7 @@ export const profile = {
     { label: "studying", value: "Engineering degree, AI & Data Science, ESTIN" },
     { label: "years", value: "2022 – 2027" },
     { label: "works on", value: "networks and security, machine learning, full-stack web" },
-    { label: "next", value: "a Master's in cybersecurity, networks or cloud" },
     { label: "languages", value: "Arabic, French (B2), English (C1)" },
-  ],
-
-  /** Files in public/cv. The first one is the primary download. */
-  cv: [
-    { label: "CV, security & cloud", href: "/cv/zerrougue-cv-security-cloud.pdf" },
-    { label: "CV, general", href: "/cv/zerrougue-cv-general.pdf" },
   ],
 
   languages: [
