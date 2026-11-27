@@ -14,7 +14,7 @@ export const timeline: TimelineEntry[] = [
     place: "Constantine",
     points: [
       "Built the portal that replaced the department's paper operative reports: patient records, caesarean and scheduled-operation reports, a statistics dashboard and PDF printing.",
-      "Role-based access, bcrypt and JWT sessions, server-side validation, and accent-tolerant French full-text search on PostgreSQL. Deployed on Vercel with Neon.",
+      "Role-based access, bcrypt and JWT sessions, server-side validation, and accent-tolerant French full-text search on PostgreSQL. It runs on the hospital's own server and is only reachable from inside the hospital network.",
     ],
     stack: ["Next.js 16", "Prisma 7", "PostgreSQL", "Auth.js v5"],
   },

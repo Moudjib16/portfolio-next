@@ -89,7 +89,7 @@ export const projects: Project[] = [
     points: [
       "Patient records, caesarean and scheduled-operation reports, a statistics dashboard and print-ready PDF reports.",
       "Accent-tolerant French full-text search on PostgreSQL tsvector, because the records are written in French.",
-      "Deployed over HTTPS on Vercel with a managed Neon database.",
+      "It runs on the hospital's own server, database included, and can only be reached from inside the hospital network. A separate demo copy runs on Vercel.",
     ],
     stack: ["Next.js 16", "React 19", "TypeScript", "Prisma 7", "PostgreSQL", "Auth.js v5"],
     links: [{ label: "code", href: `${GH}/hospital-labour-portal` }],
