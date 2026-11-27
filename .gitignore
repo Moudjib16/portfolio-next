@@ -39,7 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tooling and design notes (kept on disk, not published)
+.claude/
 shots/
 .taste-skill/
-.impeccable/review/
-.impeccable/mocks/
+.impeccable/
+PRODUCT.md
+DESIGN.md

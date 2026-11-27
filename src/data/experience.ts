@@ -1,6 +1,6 @@
 /**
  * Internships and milestones, newest first, plus education.
- * Dates and details match both CVs and the internship certificates in ../Stage.
+ * Dates and details are checked against my CV and internship certificates.
  */
 import type { TimelineEntry } from "./types";
 

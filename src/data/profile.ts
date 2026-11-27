@@ -1,6 +1,6 @@
 /**
  * Who I am, how to reach me, and the characteristics table in the intro.
- * Facts match both CVs (kept off the site on purpose).
+ * Every fact here is checked against my CV.
  */
 
 const GH = "https://github.com/Moudjib16";
