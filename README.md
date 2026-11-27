@@ -1,53 +1,47 @@
-# Abdelmoudjib Zerrougue: portfolio (Next.js)
+# Abdelmoudjib Zerrougue: portfolio
 
-Personal portfolio built with Next.js 16, React 19 and TypeScript, deployed on Vercel.
-A mirror of the same site, built with Astro, is deployed on GitHub Pages so one copy stays up if the other host is down.
+My personal site: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 and GSAP 3, deployed on Vercel.
 
 ## Design
 
-Constantine is the city of bridges, and the site uses that as its idea. My work covers three areas: web applications, machine learning, and networks and security. Each is a span of the same bridge.
+The page reads like a component datasheet: a title block with my name, a ruled table of characteristics, the work as a filterable list, internships as a revision history. Drafting-film grey ground, blue-black ink, 1px rules, and one accent, label-maker yellow, used only as a fill behind text.
 
-Motion uses GSAP 3 (ScrollTrigger, SplitText, DrawSVG):
+Type: Archivo at its widest for headings, Albert Sans for body text, JetBrains Mono for dates, tags and numbers. All three are self-hosted through Fontsource.
 
-- **Hero:** a suspension bridge draws itself, the name assembles letter by letter, and a line rotates through what I build.
-- **Areas:** full-screen panels that pin and stack as you scroll, each drawing its own span.
-- **Work:** nine projects in a pinned horizontal gallery, with counters for the key numbers.
-- **The rest:** a timeline that draws as you read, a skills marquee that speeds up with your scroll, and a rippling email link.
+Motion (GSAP with ScrollTrigger, Flip and SplitText, all through `useGSAP` so it cleans up on unmount):
 
-All animation code lives in [`src/lib/motion.ts`](src/lib/motion.ts) and has no framework dependency.
-Nothing animates when the visitor prefers reduced motion, and the page reads fully without JavaScript.
+- **Load:** the name rises letter by letter, the table's rules draw across, the links settle in.
+- **Work:** rows rise in once; the filter re-flows them with Flip; a row opens in place and its key number counts up.
+- **Experience:** each entry's rule draws as it enters; packets cross the network diagram once, and again on hover.
+- **Stack:** two keycap marquees that speed up with scroll and stop on hover, focus or the pause button.
+- **Off the clock:** cards open from the top edge; the tiling window manager re-tiles with Flip.
+- Magnetic primary links and a border highlight that follows the pointer.
 
-The typeface is Bricolage Grotesque, self-hosted through Fontsource. Condensed widths are used for display.
+With `prefers-reduced-motion: reduce`, nothing moves and everything is visible.
 
-## Content
+## Editing content
 
-Every word and number on the page lives in [`src/content/portfolio.ts`](src/content/portfolio.ts). Metrics were checked against each project's own report files.
+Everything on the page comes from `src/data/`:
 
-The Grad-CAM image is from the chest X-ray project. Its X-ray comes from the dataset by Kermany et al. (CC BY 4.0).
+| File | What it holds |
+| --- | --- |
+| `profile.ts` | name, intro, links, the characteristics table, languages |
+| `projects.ts` | selected work (order = display order), plus "also on GitHub" |
+| `experience.ts` | internships, certificates, the CTF, education, the network diagram |
+| `stack.ts` | the tools in the marquee; `icon` is a key in `src/lib/icons.tsx` |
+| `offTheClock.ts` | the personal cards; fill in `chess elo` to show it |
 
-The Astro mirror uses byte-identical copies of these files:
-
-- `src/content/portfolio.ts`
-- `src/lib/motion.ts`
-- `src/lib/bridge.ts`
-- `src/styles/site.css`
-- `public/films/`
-
-Change them here first, then copy them across.
+Project figures live in `public/films/`. The X-ray image is from Kermany et al., Chest X-Ray Images (Pneumonia), CC BY 4.0.
 
 ## Develop
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # production build
 npm run lint
+npm run build
 ```
 
-## Deploy on Vercel
+## Deploy
 
-1. Push this repository to GitHub.
-2. On vercel.com, choose **Add New → Project** and import the repository.
-3. Keep the detected settings (framework: Next.js, root directory: `./`) and choose **Deploy**.
-
-Every push to `main` redeploys automatically.
+The repository is connected to Vercel; every push to `main` redeploys. Framework preset: Next.js, root directory `./`, no environment variables.
