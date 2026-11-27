@@ -86,7 +86,7 @@ export default function NetworkPath() {
               className="flex-1 border border-ink bg-sheet px-3 py-2.5 md:min-w-0"
             >
               <span className="block font-display text-[0.95rem] font-semibold [font-stretch:110%]">{node.label}</span>
-              <span className="mt-0.5 block font-mono text-[0.6875rem] leading-snug text-graphite">{node.note}</span>
+              <span className="mt-0.5 block font-mono text-meta leading-snug text-graphite">{node.note}</span>
             </li>
             {i < networkPath.length - 1 && (
               <li

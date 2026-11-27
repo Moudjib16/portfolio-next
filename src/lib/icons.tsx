@@ -1,7 +1,7 @@
 /**
  * Icon keys used by src/data/stack.ts. Brand marks come from Simple Icons
  * (react-icons/si) in their own colours; tools without one use Lucide.
- * `colour` is the brand hex shown when a keycap is lit (on ink).
+ * `colour` is the brand hex shown when a keycap is lit (on ink in light, on deep in dark).
  */
 import type { IconType } from "react-icons";
 import {
@@ -47,7 +47,7 @@ import type { ComponentType, SVGProps } from "react";
 
 type AnyIcon = IconType | ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
 
-/** `colour` null means the mark is black or white in its brand: show it in film. */
+/** `colour` null means the mark is black or white in its brand: show it in the lit key's text colour. */
 export const icons: Record<string, { Icon: AnyIcon; colour: string | null }> = {
   pfsense: { Icon: SiPfsense, colour: null },
   suricata: { Icon: ShieldCheck, colour: "#EF7F1A" },

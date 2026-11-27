@@ -102,7 +102,9 @@ export default function Work() {
                     }`}
                   >
                     {f.label}
-                    <span className="num font-mono text-meta text-graphite">{count(f.key)}</span>
+                    <span className={`num font-mono text-meta ${on ? "text-tape-ink/75" : "text-graphite"}`}>
+                      {count(f.key)}
+                    </span>
                   </button>
                 );
               })}

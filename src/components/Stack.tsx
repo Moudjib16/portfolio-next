@@ -25,7 +25,8 @@ function Key({
 }) {
   const entry = icons[item.icon];
   const Icon = entry?.Icon;
-  const style = { "--key-colour": entry?.colour ?? "var(--color-film)" } as CSSProperties;
+  // Marks with no brand colour fall back in CSS, so they follow the theme.
+  const style = (entry?.colour ? { "--key-colour": entry.colour } : {}) as CSSProperties;
   return (
     <li className="shrink-0">
       <button

@@ -99,6 +99,11 @@ body {
   border-radius: 2px;
 }
 
+/* On the deep band (contact, footer) an ink ring would vanish in light mode. */
+.bg-deep :focus-visible {
+  outline-color: var(--color-tape);
+}
+
 /* Sections take focus after an in-page jump; they need no ring of their own. */
 [tabindex="-1"]:focus {
   outline: none;
@@ -208,6 +213,26 @@ a {
   box-shadow:
     inset 0 -1px 0 rgb(255 255 255 / 0.08),
     0 0 0 rgb(24 32 46 / 0);
+}
+
+/*
+ * In dark, ink is near-white, so brand colours would wash out on it.
+ * Lit keys go to the deep surface instead and plain marks show in ink.
+ */
+:root[data-theme="dark"] .keycap:hover,
+:root[data-theme="dark"] .keycap:focus-visible,
+:root[data-theme="dark"] .keycap[data-active="true"] {
+  background: var(--color-deep);
+  color: var(--key-colour, var(--color-ink));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .keycap:hover,
+  :root:not([data-theme]) .keycap:focus-visible,
+  :root:not([data-theme]) .keycap[data-active="true"] {
+    background: var(--color-deep);
+    color: var(--key-colour, var(--color-ink));
+  }
 }
 
 /* Hero parts wait for the entrance only when motion will play it. */
