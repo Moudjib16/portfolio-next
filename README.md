@@ -11,8 +11,8 @@ Type: Archivo at its widest for headings, Albert Sans for body text, JetBrains M
 Motion (GSAP with ScrollTrigger, Flip and SplitText, all through `useGSAP` so it cleans up on unmount):
 
 - **Load:** the name rises letter by letter, the table's rules draw across, the links settle in.
-- **Work:** rows rise in once; the filter re-flows them with Flip; a row opens in place and its key number counts up.
-- **Experience:** each entry's rule draws as it enters; packets cross the network diagram once, and again on hover.
+- **Work:** rows rise in once; the filter re-flows them with Flip; a row opens in place and its key number counts up. In the firewall row, packets cross the network diagram once, and again on hover.
+- **Experience:** each entry's rule draws as it enters.
 - **Stack:** two keycap marquees that speed up with scroll and stop on hover, focus or the pause button.
 - **Off the clock:** cards open from the top edge; the tiling window manager re-tiles with Flip.
 - Magnetic primary links and a border highlight that follows the pointer.

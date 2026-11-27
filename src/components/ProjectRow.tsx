@@ -6,6 +6,7 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import type { Project } from "@/data/types";
 import { domainLabel } from "@/data/projects";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
+import NetworkPath from "./NetworkPath";
 
 export default function ProjectRow({
   project,
@@ -121,25 +122,27 @@ export default function ProjectRow({
                 ))}
               </ul>
 
-              <div className="mt-7 flex flex-wrap gap-2">
-                {project.links.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group/link inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-ink px-4 text-small font-medium transition-colors duration-200 hover:bg-ink hover:text-film"
-                  >
-                    {link.label}
-                    <ArrowUpRight
-                      size={15}
-                      aria-hidden="true"
-                      className="transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
-                    />
-                    <span className="sr-only">(opens {project.name} in a new tab)</span>
-                  </a>
-                ))}
-              </div>
+              {project.links.length > 0 && (
+                <div className="mt-7 flex flex-wrap gap-2">
+                  {project.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group/link inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-ink px-4 text-small font-medium transition-colors duration-200 hover:bg-ink hover:text-film"
+                    >
+                      {link.label}
+                      <ArrowUpRight
+                        size={15}
+                        aria-hidden="true"
+                        className="transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+                      />
+                      <span className="sr-only">(opens {project.name} in a new tab)</span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="col-span-12 md:col-span-5">
@@ -164,6 +167,12 @@ export default function ProjectRow({
                 </div>
               )}
             </div>
+
+            {project.diagram === "network-path" && (
+              <div className="col-span-12 -mt-8">
+                <NetworkPath />
+              </div>
+            )}
           </div>
         </div>
       </div>

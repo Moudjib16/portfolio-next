@@ -25,6 +25,8 @@ export type Project = {
   stack: string[];
   links: Link[];
   image?: { src: string; alt: string; width: number; height: number; credit?: string };
+  /** Draws a figure across the open row, e.g. the network path. */
+  diagram?: "network-path";
   note?: string;
 };
 

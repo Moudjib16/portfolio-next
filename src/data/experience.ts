@@ -38,7 +38,6 @@ export const timeline: TimelineEntry[] = [
       "Hosted the university's Odoo “Single Window” platform on Ubuntu Server behind an Nginx reverse proxy with Let's Encrypt TLS, and planned the campus IP-camera rollout: PoE cameras, a dedicated video VLAN, NVR centralisation.",
     ],
     stack: ["pfSense", "Suricata", "Squid", "ntopng", "Nginx", "Ubuntu Server", "VLANs"],
-    figure: "network-path",
   },
   {
     kind: "certificate",
@@ -82,7 +81,7 @@ export const education = {
   pfe: "Final-year project: fault diagnosis and predictive maintenance of industrial equipment from live SCADA/DCS data. Anomaly detection, failure-risk estimates and indicators that help plan maintenance.",
 };
 
-/** The pfSense deployment, drawn as the path traffic takes. Left to right. */
+/** The pfSense deployment, drawn as the path traffic takes. Left to right. Shown in its work row. */
 export const networkPath = [
   { id: "wan", label: "WAN", note: "Suricata IPS" },
   { id: "fw", label: "pfSense 2.7", note: "NAT, default deny, pfBlockerNG" },

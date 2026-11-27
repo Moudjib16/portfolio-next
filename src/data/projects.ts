@@ -17,20 +17,23 @@ export const domainLabel: Record<Domain, string> = {
 
 export const projects: Project[] = [
   {
-    slug: "ctf",
-    name: "CTF write-ups",
+    slug: "university-utm",
+    name: "University firewall & IDS",
     domain: "security",
-    status: "in progress",
-    what: "My picoCTF write-ups, plus NexTrace CTF 2025, where I played PWN, reverse engineering and Linux challenges.",
+    status: "complete",
+    what: "A pfSense firewall with intrusion detection and prevention, a TLS-intercepting proxy and traffic monitoring, deployed on the University of Constantine 3 network.",
     angle:
-      "Each write-up records the challenge, what I looked at first, and the exact commands that got to the flag, so I can reuse the method instead of remembering the answer.",
+      "I didn't take any control on trust: controlled nmap scans and known-signature traffic checked that the rules, Suricata and the proxy actually held.",
     points: [
-      "27 General Skills, 16 AI Foundations, 3 Web Exploitation, 2 Cryptography, 1 Forensics.",
-      "Recent ones: rebuilding a password from OSINT details and its SHA-1 hash, piecing a flag together from repeated log fragments, and reversing a chain of Linux text transformations.",
+      "pfSense 2.7 VM with WAN/LAN segmentation, NAT, DHCP and default-deny rules, plus pfBlockerNG DNS/IP reputation.",
+      "Suricata as IDS on the LAN and IPS on the WAN, a Squid transparent proxy with TLS interception through an internal CA, and ntopng.",
+      "Documented the hardening steps: NIC offloading, Suricata rule curation, update order.",
     ],
-    figure: { value: "49", label: "picoCTF write-ups", count: { to: 49, decimals: 0 } },
-    stack: ["Linux", "Bash", "Python", "nc", "git"],
-    links: [{ label: "write-ups", href: `${GH}/PicoCTF-Writeups` }],
+    figure: { value: "deployed", label: "on a university network" },
+    stack: ["pfSense", "Suricata", "Squid", "pfBlockerNG", "ntopng", "nmap"],
+    links: [],
+    diagram: "network-path",
+    note: "Built during my internship at the university's Directorate of Information Systems, so there is no repo to link.",
   },
   {
     slug: "bittorrent",
@@ -49,18 +52,20 @@ export const projects: Project[] = [
     links: [{ label: "code", href: `${GH}/BitTorrent-client-Go` }],
   },
   {
-    slug: "blockchain",
-    name: "Blockchain-Js",
+    slug: "ctf",
+    name: "CTF write-ups",
     domain: "security",
-    status: "complete",
-    what: "A minimal blockchain node with an HTTP API and peer-to-peer sync over WebSockets.",
+    status: "in progress",
+    what: "NexTrace CTF 2025, where I played PWN, reverse engineering and Linux challenges, plus my picoCTF write-ups.",
     angle:
-      "I built it to see how separate nodes agree on one history: blocks are SHA-256 linked and validated, and the longest valid chain wins.",
-    points: ["Endpoints to mine blocks and add peers; nodes broadcast new blocks to each other."],
-    figure: { value: "SHA-256", label: "hash-linked blocks" },
-    stack: ["Node.js", "Express 5", "WebSockets"],
-    links: [{ label: "code", href: `${GH}/blockchain-js` }],
-    note: "Follows the design of the Naivechain tutorial project.",
+      "Each write-up records the challenge, what I looked at first, and the exact commands that got to the flag, so I can reuse the method instead of remembering the answer.",
+    points: [
+      "Recent ones: rebuilding a password from OSINT details and its SHA-1 hash, piecing a flag together from repeated log fragments, and reversing a chain of Linux text transformations.",
+      "Categories so far: General Skills, AI Foundations, Web Exploitation, Cryptography and Forensics.",
+    ],
+    figure: { value: "49", label: "picoCTF write-ups", count: { to: 49, decimals: 0 } },
+    stack: ["Linux", "Bash", "Python", "nc", "git"],
+    links: [{ label: "write-ups", href: `${GH}/PicoCTF-Writeups` }],
   },
   {
     slug: "supportpilot",
@@ -171,7 +176,6 @@ export const projects: Project[] = [
       "A nine-step publishing wizard with resumable drafts; departures stored in the Africa/Algiers timezone.",
       "Unit and MongoDB integration tests, Docker and GitHub Actions CI.",
     ],
-    figure: { value: "58", label: "wilayas covered", count: { to: 58, decimals: 0 } },
     stack: ["Node.js", "Express", "EJS", "MongoDB", "Docker", "GitHub Actions"],
     links: [{ label: "code", href: `${GH}/fi-tri9i` }],
     note: "Started as a 2024 school project and rebuilt in 2026.",
@@ -180,6 +184,7 @@ export const projects: Project[] = [
 
 /** Smaller things, listed in one line under the work. */
 export const alsoBuilt = [
+  { name: "Blockchain-Js", what: "a minimal blockchain node with peer-to-peer sync over WebSockets, after the Naivechain design", href: `${GH}/blockchain-js` },
   { name: "Maze Solver", what: "six pathfinding algorithms raced on the same maze, in React", href: `${GH}/Maze-Solver` },
   { name: "Brain Rot Tracker", what: "a Manifest V3 extension that counts short-form video time", href: `${GH}/Brain-Rot-Tracker` },
 ];

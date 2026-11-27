@@ -84,8 +84,8 @@ export default function Work() {
               selected work
             </h2>
             <p className="mt-5 max-w-[42ch] text-small text-graphite">
-              Nine projects, security and networks first. Model scores come from held-out test sets, and
-              each project links to its code.
+              Security and networks first. Model scores come from held-out test sets, and every repo is
+              linked.
             </p>
 
             <div role="group" aria-label="Filter projects" className="mt-8 flex flex-wrap gap-1.5 lg:flex-col lg:items-start">
