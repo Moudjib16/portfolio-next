@@ -78,7 +78,7 @@ export default function ProjectRow({
           </span>
           <span className="col-span-12 text-small text-graphite md:col-span-5">{project.what}</span>
           <span className="col-span-12 md:col-span-2">
-            {figure && (
+            {figure && !open && (
               <>
                 <span className="num block font-mono text-small font-semibold">{figure.value}</span>
                 <span className="block text-meta text-graphite">{figure.label}</span>

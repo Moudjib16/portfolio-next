@@ -91,6 +91,7 @@ export const projects: Project[] = [
       "Accent-tolerant French full-text search on PostgreSQL tsvector, because the records are written in French.",
       "It runs on the hospital's own server, database included, and can only be reached from inside the hospital network. A separate demo copy runs on Vercel.",
     ],
+    figure: { value: "deployed", label: "on the hospital's own network" },
     stack: ["Next.js 16", "React 19", "TypeScript", "Prisma 7", "PostgreSQL", "Auth.js v5"],
     links: [{ label: "code", href: `${GH}/hospital-labour-portal` }],
   },
