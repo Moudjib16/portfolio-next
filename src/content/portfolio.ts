@@ -47,17 +47,17 @@ export const profile = {
   location: "Constantine, Algeria",
   /** Rotates in the hero, one at a time. */
   builds: ["web applications", "machine-learning models", "secure networks"],
-  intro: "Final-year engineering student at ESTIN in Constantine, the city of bridges. Graduating in 2027.",
-  lead: "I build software end to end, and I like the parts that connect: the app, the model behind it and the network it runs on.",
+  intro: "Final-year engineering student at ESTIN in Constantine, the city of bridges. I graduate in 2027.",
+  lead: "Most of my work is full-stack web apps. I also train machine-learning models, and I spent a summer setting up a university's firewall.",
   about: [
-    "I like owning a problem from end to end. Over the last year that has meant a portal for a hospital ward that still wrote its operative reports on paper, a multi-tenant SaaS, medical-imaging models evaluated on held-out data, and a firewall deployed and hardened for a university network.",
-    "I studied Artificial Intelligence & Data Science, but most of what I know comes from shipping: three internships in a hospital, a university IT directorate and a telecom operator, plus projects I build to understand how things work underneath.",
-    "My final-year project, in progress, is on fault diagnosis and predictive maintenance of industrial assets from real-time SCADA/DCS data.",
+    "This past year I built a portal for a hospital ward that was still writing its operative reports by hand, a support chatbot that businesses can train on their own documents, an X-ray model that spots pneumonia, and a firewall for a university network.",
+    "My degree is in Artificial Intelligence & Data Science, but I've learned the most from real work: internships at a hospital, a university IT department and a telecom operator, and side projects I start because I want to know how something works.",
+    "Right now I'm on my final-year project: using live SCADA/DCS data from industrial equipment to spot faults and predict when it needs maintenance.",
   ],
   languages: [
     { name: "Arabic", level: "Native" },
     { name: "French", level: "B2 (TCF 484/699)" },
-    { name: "English", level: "B2 (EF SET)" },
+    { name: "English", level: "C1 (EF SET)" },
   ],
   email: "zerrouguemoudjib@gmail.com",
   /** Shown in the footer; a fixed value keeps the page fully static. */
@@ -73,19 +73,19 @@ export const areas: { key: Area; title: string; text: string; tools: string[] }[
   {
     key: "web",
     title: "Web applications",
-    text: "Full-stack products with Next.js, React and Node: authentication, role-based access, relational and document databases, and the tests and CI that keep them working.",
+    text: "Full-stack apps in Next.js, React and Node. That usually means logins and user roles, a PostgreSQL or MongoDB database, and tests running in CI so things don't quietly break.",
     tools: ["TypeScript", "Next.js", "React", "Node.js", "Prisma", "PostgreSQL", "MongoDB"],
   },
   {
     key: "ml",
     title: "Machine learning",
-    text: "Models trained, evaluated on held-out data and explained with Grad-CAM and SHAP, then wrapped in an app someone can actually use. Retrieval-augmented generation over documents.",
+    text: "I train models, test them on data they've never seen, and use Grad-CAM or SHAP to show why they decide what they decide. Then I put them in a small app so people can try them. I've also built a chatbot that answers from a company's own documents (RAG).",
     tools: ["Python", "PyTorch", "scikit-learn", "XGBoost", "SHAP", "MLflow", "Qdrant"],
   },
   {
     key: "net",
     title: "Networks and security",
-    text: "Firewalls, IDS/IPS, TLS and Linux hosting from my infrastructure internship, protocol-level projects in Go and Node, and capture-the-flag practice.",
+    text: "At my university internship I set up the firewall, intrusion detection and Linux servers. On my own I write networking code in Go and Node, and I play CTFs.",
     tools: ["pfSense", "Suricata", "Nginx", "Linux", "Go", "Docker", "TCP/IP"],
   },
 ];
@@ -136,14 +136,14 @@ export const projects: Project[] = [
     slug: "chest-xray",
     name: "Chest X-ray Pneumonia Classifier",
     area: "ml",
-    tagline: "Computer vision with explainability",
+    tagline: "Spots pneumonia and shows where it looked",
     status: "complete",
     summary:
       "A fine-tuned ResNet18 that classifies paediatric chest X-rays as pneumonia or normal, with Grad-CAM heatmaps showing where the model looked.",
     points: [
       "Found data leakage in the original split: a naive model scored 99.4% on validation but only 73.5% on the test set.",
       "Rebuilt a leak-free split with MD5 de-duplication, patient grouping and perceptual-hash grouping of near-duplicates.",
-      "Threshold calibration and a Streamlit app for image-by-image review.",
+      "Calibrated the decision threshold and built a Streamlit app to review images one by one.",
     ],
     plate: { value: "0.968", label: "ROC-AUC on 618 held-out images", count: { to: 0.968, decimals: 3 } },
     metrics: [{ value: "98.97%", label: "Sensitivity (4 missed of 387)" }],
@@ -159,10 +159,10 @@ export const projects: Project[] = [
     slug: "clinic",
     name: "Clinic Management App",
     area: "web",
-    tagline: "Full-stack healthcare operations",
+    tagline: "Day-to-day running of a group of clinics",
     status: "in progress",
     summary:
-      "An internal operations app for a multi-clinic practice, from public booking requests to lab results and billing.",
+      "An internal app for a practice with several clinics. It covers everything from a patient asking for an appointment to lab results and the final bill.",
     points: [
       "Patients, appointments with doctor-conflict detection, encounters, prescriptions and pharmacy stock, invoices, lab orders and a patient portal.",
       "Role-based access, an append-only audit log and TOTP two-factor authentication.",
@@ -176,12 +176,12 @@ export const projects: Project[] = [
     slug: "heart-disease",
     name: "Heart Disease Prediction",
     area: "ml",
-    tagline: "Explainable clinical risk model",
+    tagline: "Predicts heart disease and explains each result",
     status: "complete",
     summary:
-      "An end-to-end clinical-risk pipeline on the UCI Heart Disease data (920 patients): cleaning, tuning, threshold selection and per-patient SHAP explanations.",
+      "Heart disease prediction on the UCI dataset (920 patients). I cleaned the data, tuned the models, picked the decision threshold and added a SHAP explanation for every patient.",
     points: [
-      "Compared Logistic Regression, Random Forest and a tuned XGBoost with cross-validation.",
+      "Compared Logistic Regression, Random Forest and a tuned XGBoost using cross-validation.",
       "Chose a 0.4 decision threshold so fewer sick patients are missed, and reported the trade-off.",
       "MLflow tracking, a Docker image and a public Streamlit demo.",
     ],
@@ -234,7 +234,7 @@ export const projects: Project[] = [
     slug: "blockchain",
     name: "Blockchain-Js",
     area: "net",
-    tagline: "A blockchain node from first principles",
+    tagline: "A small blockchain, built to see how one works",
     status: "complete",
     summary: "A minimal blockchain node with an HTTP API and peer-to-peer sync over WebSockets.",
     points: [
@@ -281,7 +281,7 @@ export const experience: Role[] = [
     place: "Constantine",
     period: "Jun – Jul 2026",
     points: [
-      "Deployed and hardened a pfSense 2.7 firewall VM with a full UTM stack: pfBlockerNG, Suricata IDS/IPS, a Squid transparent proxy with TLS interception, and ntopng. Each module was validated with controlled test traffic.",
+      "Deployed and hardened a pfSense 2.7 firewall VM with a full UTM stack: pfBlockerNG, Suricata IDS/IPS, a Squid transparent proxy with TLS interception, and ntopng. I tested each module with traffic I generated myself.",
       "Hosted the university's Odoo “Single Window” platform on Ubuntu Server behind an Nginx reverse proxy with automated Let's Encrypt TLS.",
       "Planned the campus IP-camera deployment: PoE cameras, a dedicated video VLAN and NVR centralisation.",
     ],
@@ -293,7 +293,7 @@ export const experience: Role[] = [
     place: "Constantine",
     period: "Aug 2025",
     points: [
-      "Configured and deployed network equipment and supported the technical team on service quality for subscriber connections.",
+      "Configured and installed network equipment, and helped the technical team track down connection-quality problems for subscribers.",
     ],
     stack: [],
   },
@@ -315,18 +315,18 @@ export const skills: string[][] = [
 /** Section headings and intros. */
 export const sections = {
   about: { title: "About" },
-  areas: { title: "Three spans, one bridge" },
+  areas: { title: "What I work on" },
   work: {
-    title: "Selected work",
+    title: "Projects",
     intro:
-      "Nine projects across the three areas. Model metrics come from held-out test sets and can be checked in each repository.",
+      "Nine things I've built. Every model score is measured on test data the model never saw, and you can check it in the repo.",
   },
-  experience: { title: "Experience", intro: "Three internships, each in a working environment." },
-  skills: { title: "Tools I work with" },
+  experience: { title: "Experience", intro: "Three internships: a hospital, a university IT department and a telecom operator." },
+  skills: { title: "What I use" },
   contact: {
-    title: "Let's build something",
+    title: "Get in touch",
     intro:
-      "I'm open to internships, freelance work and collaborations in web development, machine learning and networks. I reply in English, French or Arabic.",
+      "I'm looking for internships and freelance work in web, machine learning or networking. Email is the quickest way to reach me, and you can write in English, French or Arabic.",
   },
 } as const;
 

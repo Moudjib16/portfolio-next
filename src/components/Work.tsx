@@ -5,7 +5,7 @@ import Image from "next/image";
 function Plate({ plate }: { plate: Project["plate"] }) {
   return (
     <div className="plate">
-      <p className="plate-value">
+      <p className={plate.count ? "plate-value" : "plate-value is-text"}>
         {plate.count ? (
           <span data-count={plate.count.to} data-decimals={plate.count.decimals}>
             {plate.value}

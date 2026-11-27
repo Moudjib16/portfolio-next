@@ -87,13 +87,16 @@ function hero(root: HTMLElement) {
   const b = (part: string) => (svg ? q<SVGElement>(svg, `[data-bridge="${part}"]`) : []);
 
   const name = section.querySelector<HTMLElement>("[data-hero-name]");
-  const split = name ? SplitText.create(q(name, ".hero-line"), { type: "chars", mask: "chars" }) : null;
+  const split = name
+    ? SplitText.create(q(name, ".hero-line"), { type: "chars", mask: "chars", charsClass: "split-char" })
+    : null;
 
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
   tl.set(q(section, "[data-hero-hide]"), { visibility: "visible" });
 
   if (split) {
-    tl.from(split.chars, { yPercent: 115, duration: 1.1, stagger: 0.028, ease: "power4.out" }, 0.1);
+    // Starts far enough down to clear the mask's extra descender room.
+    tl.from(split.chars, { yPercent: 130, duration: 1.1, stagger: 0.028, ease: "power4.out" }, 0.1);
     tl.fromTo(name, { letterSpacing: "0.12em" }, { letterSpacing: "-0.03em", duration: 1.8, ease: "power3.out" }, 0.1);
   }
 
@@ -124,6 +127,20 @@ function hero(root: HTMLElement) {
   // fromTo with explicit start values: the hero is still hidden by CSS when this is created.
   const out = { trigger: section, start: "top top", end: "bottom top", scrub: true };
   gsap.fromTo(svg, { yPercent: 0 }, { yPercent: 14, ease: "none", immediateRender: false, scrollTrigger: out });
+  // The text under the bridge sinks with it, so the river never crosses it.
+  const foot = section.querySelector<HTMLElement>(".hero-foot");
+  if (svg && foot) {
+    gsap.fromTo(
+      foot,
+      { y: 0 },
+      {
+        y: () => svg.getBoundingClientRect().height * 0.14,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: { ...out, invalidateOnRefresh: true },
+      },
+    );
+  }
   if (name) {
     gsap.fromTo(
       name,
@@ -164,10 +181,11 @@ function headings(root: HTMLElement) {
     SplitText.create(el, {
       type: "lines",
       mask: "lines",
+      linesClass: "split-line",
       autoSplit: true,
       onSplit(self) {
         return gsap.from(self.lines, {
-          yPercent: 110,
+          yPercent: 125,
           duration: 1.1,
           stagger: 0.09,
           ease: "power4.out",
