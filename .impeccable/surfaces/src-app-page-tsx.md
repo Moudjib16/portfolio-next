@@ -1,0 +1,28 @@
+---
+version: 1
+slug: "src-app-page-tsx"
+primary_target: "src/app/page.tsx"
+related_targets: []
+---
+
+Scope: the one-page portfolio at `/`. Mode: Persuade (an admissions reviewer decides whether to read further and open the repos). Code-led: no image generation on this machine.
+
+Audience and job: Master's admissions in cybersecurity / networks / cloud; secondary, engineering recruiters. Action: open a repo, download the CV, email.
+
+## Direction contract
+
+THESIS: A datasheet for a person. The page is a component datasheet: a title block, a table of characteristics, revision history, ordering information. It refuses the dev-portfolio default of a centred hero, gradient blob and three equal project cards.
+
+OWN-WORLD: Drafting-film ground #E7E9E3 with lighter sheet panels #F3F4F0, blue-black ink #18202E for text and 1px structural rules, graphite #566070 secondary, hairlines #C3C8C0. One accent: label-maker tape yellow #F1D417, only as a fill behind ink text (active filter, availability label, selection, hover tape). Archivo at expanded width for display, Albert Sans for body, JetBrains Mono only for dates, tags, metrics and code. Square corners on structure, 2px radius on controls.
+
+STORY: In one viewport the reviewer learns who he is, where, what he studies, that security and networks lead, and how to reach him. Then the evidence: work rows with real numbers, internships with the deployed network drawn, the tools as keycaps, and a human side.
+
+FIRST VIEWPORT: Left 8 of 12 columns: the name set huge across two lines in expanded Archivo, a two-sentence intro, the link row (GitHub, LinkedIn, email, CV download as the primary). Right 4 columns: a ruled characteristics table (based, studies, graduating, focus, applying for, languages). A thin header bar on top with the section links.
+
+FORM: Datasheet / technical drawing set, own grounded candidate, first on the ordered list. seed: none (unavailable). The direction is pinned by the brief: editorial meets systems, 1px borders, mono metadata, one accent.
+
+Signature interaction: filtering the work list re-flows the rows with GSAP Flip while the active filter gets the tape fill; rows expand in place to show detail and the real figure. Motion grammar: one load sequence (name characters rise, table rules draw left to right, rows type in), quiet once-only reveals for rows and cards, a velocity-reactive keycap marquee.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+Unresolved: chess Elo; optional Xbox modding card.
