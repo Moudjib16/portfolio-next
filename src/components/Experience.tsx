@@ -25,7 +25,7 @@ export default function Experience() {
           gsap.set(body, { autoAlpha: 0, y: 16 });
           ScrollTrigger.create({
             trigger: entry,
-            start: "top 88%",
+            start: "top 94%",
             once: true,
             onEnter: () => {
               gsap.to(rule, { scaleX: 1, duration: 1.1 });

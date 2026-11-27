@@ -58,7 +58,7 @@ export default function OffTheClock() {
         const cards = gsap.utils.toArray<HTMLElement>("[data-card]", root.current);
         gsap.set(cards, { clipPath: "inset(0% 0% 100% 0%)" });
         ScrollTrigger.batch(cards, {
-          start: "top 88%",
+          start: "top 94%",
           once: true,
           onEnter: (batch) =>
             gsap.to(batch, {

@@ -33,7 +33,7 @@ export default function Work() {
         const rows = gsap.utils.toArray<HTMLElement>("[data-row]", root.current);
         gsap.set(rows, { autoAlpha: 0, y: 28 });
         revealTriggers.current = ScrollTrigger.batch(rows, {
-          start: "top 90%",
+          start: "top 94%",
           once: true,
           onEnter: (batch) =>
             gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07, overwrite: true }),

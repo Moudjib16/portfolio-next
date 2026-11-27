@@ -7,6 +7,7 @@ import OffTheClock from "@/components/OffTheClock";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import PointerGlow from "@/components/PointerGlow";
+import PageScroll from "@/components/PageScroll";
 
 export default function Home() {
   return (
@@ -25,6 +26,7 @@ export default function Home() {
       </main>
       <Footer />
       <PointerGlow />
+      <PageScroll />
     </>
   );
 }

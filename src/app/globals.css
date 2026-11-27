@@ -36,16 +36,10 @@
   color-scheme: light;
 }
 
+/* No scroll-behavior: smooth here; PageScroll explains why. */
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 8px);
   -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 body {
@@ -69,6 +63,11 @@ body {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+/* Sections take focus after an in-page jump; they need no ring of their own. */
+[tabindex="-1"]:focus {
+  outline: none;
 }
 
 html {
