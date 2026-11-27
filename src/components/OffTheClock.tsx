@@ -1,10 +1,111 @@
 "use client";
 
 import { useRef } from "react";
+import {
+  BookOpen,
+  ChessKnight,
+  CircuitBoard,
+  Cpu,
+  Crosshair,
+  Gamepad2,
+  HardDrive,
+  LayoutDashboard,
+  MemoryStick,
+  Save,
+  SlidersHorizontal,
+  Swords,
+  Trophy,
+} from "lucide-react";
+import { FaFutbol } from "react-icons/fa6";
 import { offTheClock } from "@/data/offTheClock";
 import type { OffTheClockCard } from "@/data/types";
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
 import Tiling from "./Tiling";
+
+/** A row of labelled parts in ruled cells. */
+function PartsStrip({ parts }: { parts: { Icon: typeof Cpu; label: string }[] }) {
+  return (
+    <ul className="grid grid-cols-4 border-l border-t border-rule">
+      {parts.map(({ Icon, label }) => (
+        <li key={label} className="flex flex-col items-center gap-2 border-b border-r border-rule py-4">
+          <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
+          <span className="font-mono text-meta text-graphite">{label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Visual({ kind }: { kind: NonNullable<OffTheClockCard["visual"]> }) {
+  if (kind === "tiling") return <Tiling />;
+
+  if (kind === "repair") {
+    return (
+      <PartsStrip
+        parts={[
+          { Icon: Cpu, label: "cpu" },
+          { Icon: MemoryStick, label: "memory" },
+          { Icon: HardDrive, label: "storage" },
+          { Icon: Gamepad2, label: "consoles" },
+        ]}
+      />
+    );
+  }
+
+  if (kind === "embedded") {
+    return (
+      <PartsStrip
+        parts={[
+          { Icon: Save, label: "nand backup" },
+          { Icon: CircuitBoard, label: "board" },
+          { Icon: SlidersHorizontal, label: "config" },
+          { Icon: LayoutDashboard, label: "dashboard" },
+        ]}
+      />
+    );
+  }
+
+  if (kind === "games") {
+    const genres = [
+      { Icon: Crosshair, label: "shooters" },
+      { Icon: Trophy, label: "esports" },
+      { Icon: BookOpen, label: "story games" },
+      { Icon: Swords, label: "Soulsborne" },
+      { Icon: Gamepad2, label: "platformers and indie" },
+    ];
+    return (
+      <ul className="flex gap-2">
+        {genres.map(({ Icon, label }) => (
+          <li
+            key={label}
+            title={label}
+            className="inline-flex size-11 items-center justify-center rounded-[2px] border border-rule"
+          >
+            <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+            <span className="sr-only">{label}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  // One rank of a chessboard, a knight on it, and a football at the end.
+  return (
+    <div className="flex items-center gap-4" aria-hidden="true">
+      <div className="grid w-full max-w-md grid-cols-8 border border-ink">
+        {Array.from({ length: 8 }, (_, i) => (
+          <span
+            key={i}
+            className={`flex aspect-square items-center justify-center ${i % 2 ? "bg-ink text-film" : "bg-sheet text-ink"}`}
+          >
+            {i === 6 && <ChessKnight size={22} strokeWidth={1.6} />}
+          </span>
+        ))}
+      </div>
+      <FaFutbol size={34} className="shrink-0" />
+    </div>
+  );
+}
 
 function Card({ card, className = "" }: { card: OffTheClockCard; className?: string }) {
   const facts = card.facts?.filter((f) => f.value.trim() !== "") ?? [];
@@ -37,9 +138,9 @@ function Card({ card, className = "" }: { card: OffTheClockCard; className?: str
           </ul>
         )}
       </div>
-      {card.visual === "tiling" && (
+      {card.visual && (
         <div className="mt-auto">
-          <Tiling />
+          <Visual kind={card.visual} />
         </div>
       )}
     </article>
@@ -48,7 +149,6 @@ function Card({ card, className = "" }: { card: OffTheClockCard; className?: str
 
 export default function OffTheClock() {
   const root = useRef<HTMLElement>(null);
-  const [lead, ...rest] = offTheClock;
 
   // Cards open from the top edge, like a sheet pulled down, once.
   useGSAP(
@@ -86,13 +186,15 @@ export default function OffTheClock() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-12 lg:items-start">
-          {lead && <Card card={lead} className="lg:col-span-7" />}
-          <div className="grid gap-4 md:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-            {rest.map((card) => (
-              <Card key={card.id} card={card} />
-            ))}
-          </div>
+        {/* The first card spans two rows on the left; the next two stack beside it; the rest share rows below. */}
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-12">
+          {offTheClock.map((card, i) => (
+            <Card
+              key={card.id}
+              card={card}
+              className={i === 0 ? "md:col-span-2 lg:col-span-7 lg:row-span-2" : i < 3 ? "lg:col-span-5" : "lg:col-span-6"}
+            />
+          ))}
         </div>
       </div>
     </section>

@@ -22,6 +22,8 @@ export const offTheClock: OffTheClockCard[] = [
       "I repair PCs, the software and the hardware, and I put together custom builds.",
       "Same with consoles: repairs and custom builds.",
     ],
+    tags: ["PC repair", "custom builds", "consoles"],
+    visual: "repair",
   },
   {
     id: "games",
@@ -30,6 +32,8 @@ export const offTheClock: OffTheClockCard[] = [
       "Shooters and esports games, story games and indie games.",
       "And anything that is hard on purpose: Soulsborne games and tough platformers.",
     ],
+    tags: ["shooters", "esports", "story", "indie", "Soulsborne", "platformers"],
+    visual: "games",
   },
   {
     id: "embedded",
@@ -38,11 +42,15 @@ export const offTheClock: OffTheClockCard[] = [
       "I like working out how older consoles were built, on hardware I own: custom dashboards, homebrew setups, NAND backups and low-level system configuration.",
       "It's curiosity about embedded systems and keeping old hardware running.",
     ],
+    tags: ["legacy consoles", "custom dashboards", "homebrew", "NAND backups", "embedded systems"],
+    visual: "embedded",
   },
   {
     id: "football-chess",
     title: "football & chess",
     body: ["I play football, and I play chess."],
+    tags: ["football", "chess"],
+    visual: "board",
     // Fill in to show it on the card, e.g. { label: "chess.com rapid", value: "1450" }
     facts: [{ label: "chess elo", value: "" }],
   },
