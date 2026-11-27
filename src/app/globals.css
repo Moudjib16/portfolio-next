@@ -87,6 +87,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* No one-word last lines in running text; headings balance instead. */
+p,
+li {
+  text-wrap: pretty;
+}
+
 /* Browser surfaces carry the palette too. */
 ::selection {
   background: var(--color-tape);
