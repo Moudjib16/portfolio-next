@@ -1,32 +1,30 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Areas from "@/components/Areas";
 import Work from "@/components/Work";
 import Experience from "@/components/Experience";
-import Skills from "@/components/Skills";
+import Stack from "@/components/Stack";
+import OffTheClock from "@/components/OffTheClock";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import Motion from "@/components/Motion";
+import PointerGlow from "@/components/PointerGlow";
 
 export default function Home() {
   return (
     <>
-      <a className="skip" href="#main">
+      <a href="#main" className="skip-link rounded-[2px] bg-ink px-4 py-3 text-small font-medium text-film">
         Skip to content
       </a>
       <Header />
       <main id="main">
         <Hero />
-        <About />
-        <Areas />
         <Work />
         <Experience />
-        <Skills />
+        <Stack />
+        <OffTheClock />
         <Contact />
       </main>
-      <Footer builtWith="Built with Next.js and GSAP" />
-      <Motion />
+      <Footer />
+      <PointerGlow />
     </>
   );
 }

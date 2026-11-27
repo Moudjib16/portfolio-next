@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+/*
+ * A datasheet for a person: drafting-film ground, blue-black ink,
+ * 1px structural rules and one accent, label-maker tape.
+ * Tape is only ever a fill behind ink text, never a text colour.
+ */
+@theme {
+  --color-film: #e7e9e3;
+  --color-sheet: #f3f4f0;
+  --color-ink: #18202e;
+  --color-graphite: #535c6b;
+  --color-rule: #c3c8c0;
+  --color-tape: #f1d417;
+
+  --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Albert Sans Variable", "Albert Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  /* Classical scale: 12, 14, 16, 18, 21, 24, 36, 48, 60, 72, 96 */
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.4;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.3125rem;
+  --text-lead--line-height: 1.45;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --gutter: clamp(16px, 4vw, 56px);
+  --header-h: 56px;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 8px);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-film);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Browser surfaces carry the palette too. */
+::selection {
+  background: var(--color-tape);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+html {
+  scrollbar-color: var(--color-graphite) var(--color-film);
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+/* Tabular numerals wherever numbers line up. */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Display voice: Archivo at its widest. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* Label-maker tape: the single accent. */
+.tape {
+  background: var(--color-tape);
+  color: var(--color-ink);
+  box-shadow: 0 1px 1.5px rgb(24 32 46 / 0.18);
+}
+
+/* A pointer-following highlight on a 1px border. Coordinates come from PointerGlow. */
+[data-glow] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-glow]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid transparent;
+  background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(24 32 46 / 0.85),
+      transparent 70%
+    )
+    border-box;
+  mask:
+    linear-gradient(#000 0 0) padding-box exclude,
+    linear-gradient(#000 0 0) border-box;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-glow]:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Keycaps in the stack strip. */
+.keycap {
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 -3px 0 rgb(24 32 46 / 0.07),
+    0 1px 2px rgb(24 32 46 / 0.1);
+  transition:
+    transform 0.18s var(--ease-out-expo),
+    background-color 0.18s var(--ease-out-expo),
+    box-shadow 0.18s var(--ease-out-expo),
+    color 0.18s;
+}
+
+.keycap:hover,
+.keycap:focus-visible,
+.keycap[data-active="true"] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--key-colour, var(--color-film));
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 rgb(24 32 46 / 0);
+}
+
+/* Hero parts wait for the entrance only when motion will play it. */
+.motion [data-hero-hide] {
+  visibility: hidden;
+  animation: hero-failsafe 0s linear 3s forwards;
+}
+
+@keyframes hero-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  transform: translateY(-160%);
+  transition: transform 0.2s var(--ease-out-expo);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Marquee: fades at the edges; without motion it becomes a wrapped grid. */
+.marquee-row {
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+html:not(.motion) .marquee-row {
+  mask-image: none;
+}
+
+html:not(.motion) .marquee-clone,
+html:not(.motion) .motion-only {
+  display: none;
+}
+
+html:not(.motion) [data-track] {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+html:not(.motion) [data-track] > ul {
+  flex-wrap: wrap;
+  padding-right: 0;
+}
