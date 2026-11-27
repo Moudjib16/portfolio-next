@@ -4,8 +4,8 @@ import { Fragment, useRef } from "react";
 import { networkPath } from "@/data/experience";
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
 
-const SHEET = "#f3f4f0";
-const TAPE = "#f1d417";
+/** Reads a colour token, so the flash follows the current light or dark theme. */
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /**
  * The university deployment as the path traffic takes, WAN to LAN.
@@ -31,8 +31,15 @@ export default function NetworkPath() {
             const t = at + i * 0.42;
             tl.fromTo(
               node,
-              { backgroundColor: SHEET },
-              { backgroundColor: TAPE, duration: 0.12, ease: "none", yoyo: true, repeat: 1 },
+              { backgroundColor: () => token("--color-sheet"), color: () => token("--color-ink") },
+              {
+                backgroundColor: () => token("--color-tape"),
+                color: () => token("--color-tape-ink"),
+                duration: 0.12,
+                ease: "none",
+                yoyo: true,
+                repeat: 1,
+              },
               t,
             );
             const link = links[i];
@@ -53,12 +60,13 @@ export default function NetworkPath() {
           });
         }
 
-        // Every node rests on the sheet colour once the packets are through.
-        tl.set(nodes, { clearProps: "backgroundColor" });
+        // Every node rests on its normal colours once the packets are through.
+        tl.set(nodes, { clearProps: "backgroundColor,color" });
 
         const el = root.current;
         if (!el) return;
-        const play = () => tl.restart();
+        // Re-read the colour tokens each run, in case the theme changed.
+        const play = () => tl.invalidate().restart();
         ScrollTrigger.create({ trigger: el, start: "top 75%", once: true, onEnter: play });
         el.addEventListener("pointerenter", play);
         return () => el.removeEventListener("pointerenter", play);

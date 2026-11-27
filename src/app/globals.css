@@ -12,6 +12,11 @@
   --color-graphite: #535c6b;
   --color-rule: #c3c8c0;
   --color-tape: #f1d417;
+  /* Text on tape stays dark in both themes. */
+  --color-tape-ink: #18202e;
+  /* The contact band and footer: the darkest surface on the page. */
+  --color-deep: #18202e;
+  --color-on-deep: #e7e9e3;
 
   --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Albert Sans Variable", "Albert Sans", ui-sans-serif, system-ui, sans-serif;
@@ -36,6 +41,35 @@
   color-scheme: light;
 }
 
+/*
+ * Dark: the same drawing at night. Ground and ink swap, tape stays tape.
+ * Applied from data-theme (set before paint from the stored choice or the
+ * system setting), or straight from the system setting when scripts are off.
+ */
+:root[data-theme="dark"] {
+  --color-film: #141a23;
+  --color-sheet: #1b222d;
+  --color-ink: #e3e6df;
+  --color-graphite: #9ba4b2;
+  --color-rule: #313a49;
+  --color-deep: #0d1118;
+  --color-on-deep: #e3e6df;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-film: #141a23;
+    --color-sheet: #1b222d;
+    --color-ink: #e3e6df;
+    --color-graphite: #9ba4b2;
+    --color-rule: #313a49;
+    --color-deep: #0d1118;
+    --color-on-deep: #e3e6df;
+    color-scheme: dark;
+  }
+}
+
 /* No scroll-behavior: smooth here; PageScroll explains why. */
 html {
   scroll-padding-top: calc(var(--header-h) + 8px);
@@ -56,7 +90,7 @@ body {
 /* Browser surfaces carry the palette too. */
 ::selection {
   background: var(--color-tape);
-  color: var(--color-ink);
+  color: var(--color-tape-ink);
 }
 
 :focus-visible {
@@ -113,7 +147,7 @@ a {
 /* Label-maker tape: the single accent. */
 .tape {
   background: var(--color-tape);
-  color: var(--color-ink);
+  color: var(--color-tape-ink);
   box-shadow: 0 1px 1.5px rgb(24 32 46 / 0.18);
 }
 
@@ -132,7 +166,7 @@ a {
   border: 1px solid transparent;
   background: radial-gradient(
       220px circle at var(--mx, 50%) var(--my, 50%),
-      rgb(24 32 46 / 0.85),
+      color-mix(in srgb, var(--color-ink) 85%, transparent),
       transparent 70%
     )
     border-box;

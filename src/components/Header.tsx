@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Mail, Menu, X } from "lucide-react";
 import { nav, profile } from "@/data/profile";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
   const [active, setActive] = useState<string>("");
@@ -68,6 +69,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <a
             href={`mailto:${profile.email}`}
             className="hidden min-h-11 items-center gap-2 rounded-[2px] bg-ink px-3.5 text-small font-medium text-film transition-transform duration-200 hover:-translate-y-px active:translate-y-px sm:inline-flex"
