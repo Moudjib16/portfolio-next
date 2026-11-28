@@ -2,6 +2,8 @@
 
 My personal site. It covers network security, machine learning and full-stack web work, and links to the repo for each project.
 
+**Live:** [portfolio-moudjib16.vercel.app](https://portfolio-moudjib16.vercel.app/)
+
 ![The top of the portfolio in light mode: the name set large, a short intro, links, and a ruled table of characteristics](docs/screenshot.png)
 
 ## Stack
