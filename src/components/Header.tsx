@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mail, Menu, X } from "lucide-react";
 import { nav, profile } from "@/data/profile";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -9,6 +9,9 @@ import ThemeToggle from "./ThemeToggle";
 export default function Header() {
   const [active, setActive] = useState<string>("");
   const [open, setOpen] = useState(false);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+  const firstMenuLinkRef = useRef<HTMLAnchorElement>(null);
+  const wasOpenRef = useRef(false);
 
   // Mark the nav item for the section in view.
   useGSAP(() => {
@@ -27,16 +30,23 @@ export default function Header() {
     });
   });
 
-  // Close the menu with Escape and lock scroll while it is open.
+  // Close the menu with Escape, lock scroll, and manage focus cleanly.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = "";
-    };
+    if (open) {
+      wasOpenRef.current = true;
+      firstMenuLinkRef.current?.focus();
+      const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+      document.addEventListener("keydown", onKey);
+      document.documentElement.style.overflow = "hidden";
+      return () => {
+        document.removeEventListener("keydown", onKey);
+        document.documentElement.style.overflow = "";
+      };
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      toggleBtnRef.current?.focus();
+    }
   }, [open]);
 
   return (
@@ -78,6 +88,7 @@ export default function Header() {
             email me
           </a>
           <button
+            ref={toggleBtnRef}
             type="button"
             className="inline-flex size-11 items-center justify-center rounded-[2px] border border-ink md:hidden"
             aria-expanded={open}
@@ -97,14 +108,19 @@ export default function Header() {
       >
         <nav aria-label="Sections" className="wrap py-6">
           <ul className="border-t border-rule">
-            {nav.map((item) => (
+            {nav.map((item, idx) => (
               <li key={item.id} className="border-b border-rule">
                 <a
+                  ref={idx === 0 ? firstMenuLinkRef : undefined}
                   href={`#${item.id}`}
+                  aria-current={active === item.id ? "true" : undefined}
                   onClick={() => setOpen(false)}
-                  className="heading flex min-h-16 items-center text-[1.75rem]"
+                  className="heading flex min-h-16 items-center justify-between text-[1.75rem]"
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {active === item.id && (
+                    <span className="tape rounded-[2px] px-2 py-0.5 font-mono text-meta">here</span>
+                  )}
                 </a>
               </li>
             ))}
