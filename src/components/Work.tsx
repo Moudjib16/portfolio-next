@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { alsoBuilt, domainLabel, projects } from "@/data/projects";
 import type { Domain } from "@/data/types";
-import { Flip, gsap, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
+import FlagshipCard from "./FlagshipCard";
 import ProjectRow from "./ProjectRow";
 
 type Filter = "all" | Domain;
@@ -14,63 +15,64 @@ const filters: { key: Filter; label: string }[] = [
   { key: "security", label: domainLabel.security },
   { key: "web", label: domainLabel.web },
   { key: "ml", label: domainLabel.ml },
+  { key: "mobile", label: domainLabel.mobile },
 ];
 
 const count = (key: Filter) =>
   key === "all" ? projects.length : projects.filter((p) => p.domain === key).length;
 
+const flagships = projects.filter((p) => p.featured);
+const ledger = projects.filter((p) => !p.featured);
+
 export default function Work() {
   const root = useRef<HTMLElement>(null);
-  const flipState = useRef<Flip.FlipState | null>(null);
-  const revealTriggers = useRef<ScrollTrigger[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
+  const [openSlugs, setOpenSlugs] = useState<Set<string>>(() => new Set([ledger[0]?.slug].filter(Boolean)));
 
-  // Rows rise in once as the list scrolls into view.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        const rows = gsap.utils.toArray<HTMLElement>("[data-row]", root.current);
-        gsap.set(rows, { autoAlpha: 0, y: 28 });
-        revealTriggers.current = ScrollTrigger.batch(rows, {
-          start: "top 94%",
+        const items = gsap.utils.toArray<HTMLElement>("[data-flagship], [data-row]", root.current);
+        gsap.set(items, { autoAlpha: 0, y: 20 });
+        ScrollTrigger.batch(items, {
+          start: "top 92%",
           once: true,
           onEnter: (batch) =>
-            gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07, overwrite: true }),
+            gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.75, stagger: 0.06, overwrite: true }),
         });
       });
     },
     { scope: root },
   );
 
-  // Filtering re-flows the rows from where they were.
-  useGSAP(
-    () => {
-      const state = flipState.current;
-      if (!state) return;
-      flipState.current = null;
-      Flip.from(state, {
-        targets: gsap.utils.toArray<HTMLElement>("[data-row]", root.current),
-        duration: 0.6,
-        ease: "expo.out",
-        absolute: true,
-        onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.5 }),
-        onLeave: (els) => gsap.to(els, { autoAlpha: 0, duration: 0.25 }),
-        onComplete: () => ScrollTrigger.refresh(),
-      });
-    },
-    { scope: root, dependencies: [filter] },
-  );
-
   const choose = (key: Filter) => {
     if (key === filter) return;
-    const rows = gsap.utils.toArray<HTMLElement>("[data-row]", root.current);
-    // Anything not revealed yet is shown now, so a filtered row never stays hidden.
-    revealTriggers.current.forEach((t) => t.kill());
-    revealTriggers.current = [];
-    gsap.set(rows, { autoAlpha: 1, y: 0 });
-    if (matchMedia(MOTION_OK).matches) flipState.current = Flip.getState(rows);
+    const items = gsap.utils.toArray<HTMLElement>("[data-flagship], [data-row]", root.current);
+    gsap.set(items, { autoAlpha: 1, y: 0 });
     setFilter(key);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  };
+
+  const toggleRow = (slug: string) => {
+    setOpenSlugs((prev) => {
+      const next = new Set(prev);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
+  };
+
+  const visibleLedger = filter === "all" ? ledger : ledger.filter((p) => p.domain === filter);
+  const allLedgerOpen = visibleLedger.length > 0 && visibleLedger.every((p) => openSlugs.has(p.slug));
+
+  const toggleAllLedger = () => {
+    setOpenSlugs((prev) => {
+      const next = new Set(prev);
+      if (allLedgerOpen) visibleLedger.forEach((p) => next.delete(p.slug));
+      else visibleLedger.forEach((p) => next.add(p.slug));
+      return next;
+    });
   };
 
   const shown = count(filter);
@@ -84,8 +86,8 @@ export default function Work() {
               selected work
             </h2>
             <p className="mt-5 max-w-[42ch] text-small text-graphite">
-              Security and networks first. Model scores come from held-out test sets, and every repo is
-              linked.
+              Flagship deployments and systems on top, followed by the full engineering ledger. Model scores come
+              from held-out test sets.
             </p>
 
             <div role="group" aria-label="Filter projects" className="mt-8 flex flex-wrap gap-1.5 lg:flex-col lg:items-start">
@@ -102,7 +104,7 @@ export default function Work() {
                     }`}
                   >
                     {f.label}
-                    <span className={`num font-mono text-meta ${on ? "text-tape-ink/75" : "text-graphite"}`}>
+                    <span className={`num font-mono text-meta ${on ? "text-tape-ink" : "text-graphite"}`}>
                       {count(f.key)}
                     </span>
                   </button>
@@ -116,24 +118,46 @@ export default function Work() {
         </div>
 
         <div className="col-span-12 mt-12 lg:col-span-9 lg:mt-0">
-          <div aria-hidden="true" className="hidden grid-cols-12 gap-x-6 px-4 pb-2 font-mono text-meta text-graphite md:grid">
-            <span className="col-span-4">project</span>
-            <span className="col-span-5">what it is</span>
-            <span className="col-span-2">evidence</span>
-          </div>
-          <ul className="border-t border-ink">
-            {projects.map((project, i) => (
-              <ProjectRow
+          {/* Tier 1: Flagship Case Studies (always open with visual evidence) */}
+          <div className="space-y-6">
+            {flagships.map((project) => (
+              <FlagshipCard
                 key={project.slug}
                 project={project}
                 hidden={filter !== "all" && project.domain !== filter}
-                defaultOpen={i === 0}
               />
             ))}
-          </ul>
+          </div>
 
-          <div className="mt-10 grid gap-x-6 gap-y-3 sm:grid-cols-[7.5rem_1fr]">
-            <p className="text-small text-graphite">Also on GitHub</p>
+          {/* Tier 2: Engineering Ledger */}
+          {visibleLedger.length > 0 && (
+            <div className="mt-14">
+              <div className="mb-2 flex items-end justify-between gap-4 md:px-4">
+                <p className="font-mono text-meta text-graphite">additional systems &amp; builds</p>
+                <button
+                  type="button"
+                  onClick={toggleAllLedger}
+                  className="print:hidden inline-flex min-h-9 items-center rounded-[2px] border border-rule px-2.5 font-mono text-meta text-graphite transition-colors hover:border-ink hover:text-ink"
+                >
+                  {allLedgerOpen ? "collapse all" : "expand all"}
+                </button>
+              </div>
+              <ul className="border-t border-ink">
+                {ledger.map((project) => (
+                  <ProjectRow
+                    key={project.slug}
+                    project={project}
+                    hidden={filter !== "all" && project.domain !== filter}
+                    open={openSlugs.has(project.slug)}
+                    onToggle={() => toggleRow(project.slug)}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="mt-10 grid gap-x-6 gap-y-3 border-t border-rule pt-8 sm:grid-cols-[8.5rem_1fr]">
+            <p className="font-mono text-meta text-graphite">also on github</p>
             <ul className="space-y-2 text-small">
               {alsoBuilt.map((item) => (
                 <li key={item.name}>
@@ -141,12 +165,26 @@ export default function Work() {
                     href={item.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="group inline-flex items-baseline gap-1.5 font-medium underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
+                    className="group inline-flex items-baseline gap-1 font-medium underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink"
                   >
                     {item.name}
-                    <ArrowUpRight size={14} aria-hidden="true" className="translate-y-0.5 transition-transform duration-200 group-hover:-translate-y-0 group-hover:translate-x-0.5" />
+                    <ArrowUpRight size={14} aria-hidden="true" className="translate-y-0.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </a>
-                  <span className="text-graphite">, {item.what}</span>
+                  {item.demoHref && (
+                    <>
+                      {" "}
+                      <a
+                        href={item.demoHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-baseline gap-0.5 font-mono text-meta text-graphite underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+                      >
+                        (live demo
+                        <ArrowUpRight size={12} aria-hidden="true" className="translate-y-0.5" />)
+                      </a>
+                    </>
+                  )}
+                  <span className="text-graphite"> — {item.what}</span>
                 </li>
               ))}
             </ul>
@@ -156,4 +194,3 @@ export default function Work() {
     </section>
   );
 }
-

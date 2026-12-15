@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Plus } from "lucide-react";
 import type { Project } from "@/data/types";
@@ -11,24 +11,26 @@ import NetworkPath from "./NetworkPath";
 export default function ProjectRow({
   project,
   hidden,
-  defaultOpen = false,
+  open,
+  onToggle,
 }: {
   project: Project;
   hidden: boolean;
-  defaultOpen?: boolean;
+  open: boolean;
+  onToggle: () => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
   const root = useRef<HTMLLIElement>(null);
   const figureRef = useRef<HTMLSpanElement>(null);
   const panelId = useId();
   const { figure } = project;
+  const portrait = Boolean(project.image && project.image.height > project.image.width);
 
   // The figure counts up each time the row opens.
   useGSAP(
     () => {
       const el = figureRef.current;
       if (!open || !el || !figure?.count || !matchMedia(MOTION_OK).matches) return;
-      const { to, decimals } = figure.count;
+      const { to, decimals, suffix = "" } = figure.count;
       const value = { n: 0 };
       gsap.to(value, {
         n: to,
@@ -36,7 +38,7 @@ export default function ProjectRow({
         ease: "expo.out",
         delay: 0.15,
         onUpdate: () => {
-          el.textContent = value.n.toFixed(decimals);
+          el.textContent = `${value.n.toFixed(decimals)}${suffix}`;
         },
         onComplete: () => {
           el.textContent = figure.value;
@@ -53,7 +55,7 @@ export default function ProjectRow({
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
-          onClick={() => setOpen((v) => !v)}
+          onClick={onToggle}
           data-glow
           className="group grid w-full grid-cols-12 items-baseline gap-x-6 gap-y-2 px-0 py-6 text-left transition-colors duration-200 hover:bg-sheet md:px-4"
         >
@@ -64,7 +66,7 @@ export default function ProjectRow({
               <span>{project.status}</span>
             </span>
           </span>
-          <span className="col-span-2 flex justify-end md:order-last md:col-span-1">
+          <span className="col-span-2 flex justify-end md:order-last md:col-span-1 print:hidden">
             <span
               className={`inline-flex size-8 items-center justify-center rounded-[2px] border border-ink transition-colors duration-200 ${
                 open ? "bg-ink text-film" : "group-hover:bg-ink group-hover:text-film"
@@ -94,7 +96,7 @@ export default function ProjectRow({
         role="region"
         aria-label={`${project.name} details`}
         inert={!open}
-        className={`grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out-expo)] ${
+        className={`grid transition-[grid-template-rows] duration-500 ease-[var(--ease-out-expo)] print:grid-rows-[1fr] ${
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
       >
@@ -155,21 +157,28 @@ export default function ProjectRow({
                 </p>
               )}
               {project.image && (
-                <div className="mt-6 overflow-hidden border border-ink bg-sheet p-2">
-                  <Image
-                    src={project.image.src}
-                    alt={project.image.alt}
-                    width={project.image.width}
-                    height={project.image.height}
-                    sizes="(min-width: 1024px) 28vw, (min-width: 768px) 40vw, 92vw"
-                    className="h-auto w-full"
-                  />
-                </div>
+                <figure className="mt-6">
+                  <div className="overflow-hidden border border-ink bg-sheet p-2">
+                    <Image
+                      src={project.image.src}
+                      alt={project.image.alt}
+                      width={project.image.width}
+                      height={project.image.height}
+                      sizes="(min-width: 1024px) 28vw, (min-width: 768px) 40vw, 92vw"
+                      className={portrait ? "mx-auto max-h-[380px] w-auto" : "h-auto w-full"}
+                    />
+                  </div>
+                  {project.image.credit && (
+                    <figcaption className="mt-2 font-mono text-meta text-graphite">
+                      {project.image.credit}
+                    </figcaption>
+                  )}
+                </figure>
               )}
             </div>
 
             {project.diagram === "network-path" && (
-              <div className="col-span-12 -mt-8">
+              <div className="col-span-12 -mt-4">
                 <NetworkPath />
               </div>
             )}
