@@ -1,173 +1,25 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  BookOpen,
-  ChessKnight,
-  CircuitBoard,
-  Cpu,
-  Crosshair,
-  Gamepad2,
-  HardDrive,
-  LayoutDashboard,
-  MemoryStick,
-  Save,
-  SlidersHorizontal,
-  Swords,
-  Trophy,
-} from "lucide-react";
-import { FaFutbol } from "react-icons/fa6";
 import { offTheClock } from "@/data/offTheClock";
-import type { OffTheClockCard } from "@/data/types";
 import { gsap, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
 import Tiling from "./Tiling";
 
-/** A row of labelled parts in ruled cells. */
-function PartsStrip({ parts }: { parts: { Icon: typeof Cpu; label: string }[] }) {
-  return (
-    <ul className="grid grid-cols-4 border-l border-t border-rule">
-      {parts.map(({ Icon, label }) => (
-        <li key={label} className="flex flex-col items-center gap-2 border-b border-r border-rule py-4">
-          <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
-          <span className="font-mono text-meta text-graphite">{label}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Visual({ kind }: { kind: NonNullable<OffTheClockCard["visual"]> }) {
-  if (kind === "tiling") return <Tiling />;
-
-  if (kind === "repair") {
-    return (
-      <PartsStrip
-        parts={[
-          { Icon: Cpu, label: "cpu" },
-          { Icon: MemoryStick, label: "memory" },
-          { Icon: HardDrive, label: "storage" },
-          { Icon: Gamepad2, label: "consoles" },
-        ]}
-      />
-    );
-  }
-
-  if (kind === "embedded") {
-    return (
-      <PartsStrip
-        parts={[
-          { Icon: Save, label: "nand backup" },
-          { Icon: CircuitBoard, label: "board" },
-          { Icon: SlidersHorizontal, label: "config" },
-          { Icon: LayoutDashboard, label: "dashboard" },
-        ]}
-      />
-    );
-  }
-
-  if (kind === "games") {
-    const genres = [
-      { Icon: Crosshair, label: "shooters" },
-      { Icon: Trophy, label: "esports" },
-      { Icon: BookOpen, label: "story games" },
-      { Icon: Swords, label: "Soulsborne" },
-      { Icon: Gamepad2, label: "platformers and indie" },
-    ];
-    return (
-      <ul className="flex gap-2">
-        {genres.map(({ Icon, label }) => (
-          <li
-            key={label}
-            title={label}
-            className="inline-flex size-11 items-center justify-center rounded-[2px] border border-rule"
-          >
-            <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
-            <span className="sr-only">{label}</span>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
-  // One rank of a chessboard, a knight on it, and a football at the end.
-  return (
-    <div className="flex items-center gap-4" aria-hidden="true">
-      <div className="grid w-full max-w-md grid-cols-8 border border-ink">
-        {Array.from({ length: 8 }, (_, i) => (
-          <span
-            key={i}
-            className={`flex aspect-square items-center justify-center ${i % 2 ? "bg-ink text-film" : "bg-sheet text-ink"}`}
-          >
-            {i === 6 && <ChessKnight size={22} strokeWidth={1.6} />}
-          </span>
-        ))}
-      </div>
-      <FaFutbol size={34} className="shrink-0" />
-    </div>
-  );
-}
-
-function Card({ card, className = "" }: { card: OffTheClockCard; className?: string }) {
-  const facts = card.facts?.filter((f) => f.value.trim() !== "") ?? [];
-  return (
-    <article data-card data-glow className={`flex flex-col gap-8 border border-ink bg-sheet p-6 md:p-8 ${className}`}>
-      <div>
-        <h3 className="heading text-[clamp(1.5rem,2.4vw,2rem)]">{card.title}</h3>
-        <div className="mt-4 max-w-[54ch] space-y-3">
-          {card.body.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </div>
-        {facts.length > 0 && (
-          <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
-            {facts.map((f) => (
-              <div key={f.label} className="flex items-baseline gap-2">
-                <dt className="text-small text-graphite">{f.label}</dt>
-                <dd className="num font-mono text-small font-semibold">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {card.tags && card.tags.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Tags">
-            {card.tags.map((t) => (
-              <li key={t} className="rounded-[2px] border border-rule bg-film px-2 py-0.5 font-mono text-meta">
-                {t}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      {card.visual && (
-        <div className="mt-auto">
-          <Visual kind={card.visual} />
-        </div>
-      )}
-    </article>
-  );
-}
-
 export default function OffTheClock() {
   const root = useRef<HTMLElement>(null);
+  const [archCard, ...rest] = offTheClock;
 
-  // Cards open from the top edge, like a sheet pulled down, once.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        const cards = gsap.utils.toArray<HTMLElement>("[data-card]", root.current);
-        gsap.set(cards, { clipPath: "inset(0% 0% 100% 0%)" });
-        ScrollTrigger.batch(cards, {
-          start: "top 94%",
+        const items = gsap.utils.toArray<HTMLElement>("[data-otc]", root.current);
+        gsap.set(items, { autoAlpha: 0, y: 18 });
+        ScrollTrigger.batch(items, {
+          start: "top 92%",
           once: true,
           onEnter: (batch) =>
-            gsap.to(batch, {
-              clipPath: "inset(0% 0% 0% 0%)",
-              duration: 1.1,
-              stagger: 0.1,
-              ease: "expo.out",
-              clearProps: "clipPath",
-            }),
+            gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.75, stagger: 0.08, overwrite: true }),
         });
       });
     },
@@ -177,24 +29,61 @@ export default function OffTheClock() {
   return (
     <section ref={root} id="off-the-clock" aria-labelledby="otc-title" className="border-t border-ink">
       <div className="wrap py-16 md:py-24">
-        <div className="grid grid-cols-12 gap-x-6">
+        <div className="grid grid-cols-12 items-end gap-x-6 gap-y-4">
           <h2 id="otc-title" className="heading col-span-12 text-[clamp(2.25rem,4.4vw,3.75rem)] lg:col-span-5">
             off the clock
           </h2>
-          <p className="col-span-12 mt-5 max-w-[50ch] text-small text-graphite lg:col-span-5 lg:col-start-8 lg:mt-0 lg:self-end">
-            The part of the week that isn&apos;t coursework or an internship.
+          <p className="col-span-12 max-w-[48ch] text-small text-graphite lg:col-span-6 lg:col-start-7">
+            What happens outside coursework and client work.
           </p>
         </div>
 
-        {/* The first card spans two rows on the left; the next two stack beside it; the rest share rows below. */}
-        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-12">
-          {offTheClock.map((card, i) => (
-            <Card
-              key={card.id}
-              card={card}
-              className={i === 0 ? "md:col-span-2 lg:col-span-7 lg:row-span-2" : i < 3 ? "lg:col-span-5" : "lg:col-span-6"}
-            />
-          ))}
+        <div className="mt-10 grid grid-cols-12 gap-6">
+          <article
+            data-otc
+            data-glow
+            className="col-span-12 flex flex-col justify-between gap-6 border border-ink bg-sheet p-5 md:p-6 lg:col-span-6"
+          >
+            <div>
+              <h3 className="heading text-[clamp(1.25rem,1.9vw,1.55rem)]">{archCard.title}</h3>
+              <div className="mt-3 max-w-[52ch] space-y-2 text-small">
+                {archCard.body.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </div>
+            <Tiling />
+          </article>
+
+          <div className="col-span-12 border-t border-ink bg-sheet lg:col-span-6">
+            {rest.map((card) => {
+              const facts = card.facts?.filter((f) => f.value.trim() !== "") ?? [];
+              return (
+                <article
+                  key={card.id}
+                  data-otc
+                  className="border-b border-l border-r border-ink p-5 md:p-6"
+                >
+                  <h3 className="heading text-[clamp(1.15rem,1.7vw,1.4rem)]">{card.title}</h3>
+                  <div className="mt-2.5 max-w-[56ch] space-y-2 text-small text-graphite">
+                    {card.body.map((p) => (
+                      <p key={p}>{p}</p>
+                    ))}
+                  </div>
+                  {facts.length > 0 && (
+                    <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+                      {facts.map((f) => (
+                        <div key={f.label} className="flex items-baseline gap-2">
+                          <dt className="font-mono text-meta text-graphite">{f.label}</dt>
+                          <dd className="num font-mono text-small font-semibold">{f.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

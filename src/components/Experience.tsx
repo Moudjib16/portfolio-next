@@ -38,6 +38,9 @@ export default function Experience() {
     { scope: root },
   );
 
+  const internships = timeline.filter((e) => e.kind === "internship");
+  const credentials = timeline.filter((e) => e.kind !== "internship");
+
   return (
     <section ref={root} id="experience" aria-labelledby="experience-title" className="border-t border-ink">
       <div className="wrap grid grid-cols-12 gap-x-6 gap-y-16 py-16 md:py-24">
@@ -46,78 +49,86 @@ export default function Experience() {
             experience
           </h2>
           <p className="mt-5 max-w-[56ch] text-small text-graphite">
-            Three internships, newest first: a hospital, a university IT department and a telecom operator, with
-            the certificates and the CTF in between.
+            Three engineering internships (newest first), followed by verified certifications and CTF work.
           </p>
 
-          <ol className="mt-10">
-            {timeline.map((entry) => {
-              const major = entry.kind === "internship";
-              const Icon = entry.kind === "certificate" ? Award : Flag;
-              return (
-                <li
-                  key={`${entry.period}-${entry.title}`}
-                  data-entry
-                  className={`relative grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-[9rem_1fr] ${major ? "py-8" : "py-5"}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    data-entry-rule
-                    className={`absolute inset-x-0 top-0 h-px ${major ? "bg-ink" : "bg-rule"}`}
-                  />
-                  <p data-entry-body className="flex gap-3 font-mono text-meta text-graphite sm:flex-col sm:gap-1">
-                    <span className="num text-ink">{entry.period}</span>
-                    <span>{kindLabel[entry.kind]}</span>
+          <ol className="mt-10 border-b border-ink">
+            {internships.map((entry) => (
+              <li
+                key={`${entry.period}-${entry.title}`}
+                data-entry
+                className="relative grid grid-cols-1 gap-x-6 gap-y-2 py-8 sm:grid-cols-[9rem_1fr]"
+              >
+                <span aria-hidden="true" data-entry-rule className="absolute inset-x-0 top-0 h-px bg-ink" />
+                <p data-entry-body className="flex gap-3 font-mono text-meta text-graphite sm:flex-col sm:gap-1">
+                  <span className="num text-ink">{entry.period}</span>
+                  <span>{kindLabel[entry.kind]}</span>
+                </p>
+                <div>
+                  <h3 data-entry-body className="heading text-[clamp(1.35rem,2vw,1.625rem)]">
+                    {entry.title}
+                  </h3>
+                  <p data-entry-body className="mt-1.5 text-small text-graphite">
+                    {entry.org}
+                    {entry.unit && `, ${entry.unit}`}
+                    {entry.place && `, ${entry.place}`}
                   </p>
-                  <div>
-                    {major ? (
-                      <>
-                        <h3 data-entry-body className="heading text-[clamp(1.35rem,2vw,1.625rem)]">
-                          {entry.title}
-                        </h3>
-                        <p data-entry-body className="mt-1.5 text-small text-graphite">
-                          {entry.org}
-                          {entry.unit && `, ${entry.unit}`}
-                          {entry.place && `, ${entry.place}`}
-                        </p>
-                        <ul data-entry-body className="mt-4 max-w-[68ch] space-y-2.5">
-                          {entry.points.map((point) => (
-                            <li key={point} className="grid grid-cols-[1.25rem_1fr]">
-                              <span aria-hidden="true" className="mt-[0.8em] h-px w-2.5 bg-ink" />
-                              <span>{point}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        {entry.stack && (
-                          <ul data-entry-body className="mt-5 flex flex-wrap gap-1.5" aria-label="Tools">
-                            {entry.stack.map((tool) => (
-                              <li key={tool} className="rounded-[2px] border border-rule px-2 py-0.5 font-mono text-meta">
-                                {tool}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                        {entry.figure === "network-path" && (
-                          <div data-entry-body>
-                            <NetworkPath />
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <div data-entry-body className="flex items-start gap-3">
-                        <Icon size={18} aria-hidden="true" className="mt-1 shrink-0" />
-                        <p>
-                          <span className="font-semibold">{entry.title}</span>
-                          <span className="text-graphite">, {entry.org}. </span>
-                          <span className="text-graphite">{entry.points.join(" ")}</span>
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
+                  <ul data-entry-body className="mt-4 max-w-[68ch] space-y-2.5">
+                    {entry.points.map((point) => (
+                      <li key={point} className="grid grid-cols-[1.25rem_1fr]">
+                        <span aria-hidden="true" className="mt-[0.8em] h-px w-2.5 bg-ink" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {entry.stack && (
+                    <ul data-entry-body className="mt-5 flex flex-wrap gap-1.5" aria-label="Tools">
+                      {entry.stack.map((tool) => (
+                        <li key={tool} className="rounded-[2px] border border-rule px-2 py-0.5 font-mono text-meta">
+                          {tool}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {entry.figure === "network-path" && (
+                    <div data-entry-body>
+                      <NetworkPath />
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
           </ol>
+
+          <div className="mt-10">
+            <h3 className="font-mono text-meta text-graphite">certifications &amp; ctf</h3>
+            <ol className="mt-3 border-b border-rule">
+              {credentials.map((entry) => {
+                const Icon = entry.kind === "certificate" ? Award : Flag;
+                return (
+                  <li
+                    key={`${entry.period}-${entry.title}`}
+                    data-entry
+                    className="relative grid grid-cols-1 gap-x-6 gap-y-2 py-4 sm:grid-cols-[9rem_1fr]"
+                  >
+                    <span aria-hidden="true" data-entry-rule className="absolute inset-x-0 top-0 h-px bg-rule" />
+                    <p data-entry-body className="flex gap-3 font-mono text-meta text-graphite sm:flex-col sm:gap-1">
+                      <span className="num text-ink">{entry.period}</span>
+                      <span>{kindLabel[entry.kind]}</span>
+                    </p>
+                    <div data-entry-body className="flex items-start gap-3">
+                      <Icon size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
+                      <p>
+                        <span className="font-semibold">{entry.title}</span>
+                        <span className="text-graphite">, {entry.org}. </span>
+                        <span className="text-graphite">{entry.points.join(" ")}</span>
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
 
         <aside aria-labelledby="education-title" className="col-span-12 lg:col-span-4">
