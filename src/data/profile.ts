@@ -15,19 +15,30 @@ export const profile = {
   github: GH,
   linkedin: "https://www.linkedin.com/in/abdelmoudjib-zerrougue-56a1aa260/",
 
-  /** Two short paragraphs under the name. */
+  /** Crisp positioning line directly under the name. */
+  headline: "Security-minded systems & full-stack engineer.",
+
+  /** Two short paragraphs under the headline. */
   intro: [
-    "I'm a final-year engineering student at ESTIN in Constantine, Algeria, studying Artificial Intelligence & Data Science. I graduate in 2027.",
-    "Last summer I set up the firewall and intrusion detection for a university network. I also build full-stack web apps and train models that I test on data they've never seen.",
+    "I set up network defenses, ship internal web software, and train ML models tested on data they have never seen. Final-year AI & Data Science engineering student at ESTIN (graduating 2027).",
+    "In 2026 I hardened a university pfSense UTM stack with nmap-verified rules and shipped an operative-report portal now running inside a Constantine hospital.",
   ],
 
-  /** The ruled table beside the name. */
+  /** The ruled spec table beside the intro (zero overlap with prose above). */
   characteristics: [
-    { label: "based in", value: "Constantine, Algeria" },
-    { label: "studying", value: "Engineering degree, AI & Data Science, ESTIN" },
-    { label: "years", value: "2022 – 2027" },
-    { label: "works on", value: "networks and security, machine learning, full-stack web" },
-    { label: "languages", value: "Arabic, French (B2), English (C1)" },
+    { label: "location", value: "Constantine, Algeria" },
+    { label: "education", value: "Diplôme d'Ingénieur, AI & Data Science · ESTIN (2022–2027)" },
+    { label: "focus", value: "networks & security, full-stack web, ML/RL, Android" },
+    { label: "languages", value: "Arabic (native), French (B2), English (C1)" },
+    { label: "availability", value: "Open to 2027 engineering roles & technical collaborations" },
+  ],
+
+  /** Four concrete numbers visible immediately above the fold. */
+  proof: [
+    { value: "3", label: "engineering internships (hospital, university, telecom)" },
+    { value: "0.968", label: "chest X-ray ROC-AUC on leak-free test split" },
+    { value: "95.8%", label: "RL packet-router win rate across 500 seeds" },
+    { value: "332", label: "unit tests in offline-first Sahl Android app" },
   ],
 
   languages: [

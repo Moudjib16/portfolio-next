@@ -5,6 +5,7 @@
  */
 import type { IconType } from "react-icons";
 import {
+  SiAndroid,
   SiArchlinux,
   SiC,
   SiCplusplus,
@@ -14,7 +15,10 @@ import {
   SiGithubactions,
   SiGnubash,
   SiGo,
+  SiGradle,
   SiJavascript,
+  SiJetpackcompose,
+  SiKotlin,
   SiLetsencrypt,
   SiMlflow,
   SiMongodb,
@@ -41,8 +45,10 @@ import {
   SiTypescript,
   SiUbuntu,
   SiVercel,
+  SiVitest,
+  SiZod,
 } from "react-icons/si";
-import { Database, Radar, ShieldCheck, Trees } from "lucide-react";
+import { BarChart3, Database, KeyRound, Radar, ShieldCheck, Trees } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
 type AnyIcon = IconType | ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
@@ -77,6 +83,7 @@ export const icons: Record<string, { Icon: AnyIcon; colour: string | null }> = {
   numpy: { Icon: SiNumpy, colour: "#4DABCF" },
   opencv: { Icon: SiOpencv, colour: "#45A6F0" },
   mlflow: { Icon: SiMlflow, colour: "#0194E2" },
+  shap: { Icon: BarChart3, colour: "#A855F7" },
   streamlit: { Icon: SiStreamlit, colour: "#FF4B4B" },
   qdrant: { Icon: SiQdrant, colour: "#DC244C" },
   nextjs: { Icon: SiNextdotjs, colour: null },
@@ -85,8 +92,15 @@ export const icons: Record<string, { Icon: AnyIcon; colour: string | null }> = {
   express: { Icon: SiExpress, colour: null },
   tailwind: { Icon: SiTailwindcss, colour: "#06B6D4" },
   prisma: { Icon: SiPrisma, colour: null },
+  authjs: { Icon: KeyRound, colour: "#7A73FF" },
+  zod: { Icon: SiZod, colour: "#3E67B1" },
+  vitest: { Icon: SiVitest, colour: "#6E9F18" },
   postgresql: { Icon: SiPostgresql, colour: "#5B8AD6" },
   mongodb: { Icon: SiMongodb, colour: "#47A248" },
   redis: { Icon: SiRedis, colour: "#FF4438" },
   stripe: { Icon: SiStripe, colour: "#7A73FF" },
+  kotlin: { Icon: SiKotlin, colour: "#7F52FF" },
+  jetpackcompose: { Icon: SiJetpackcompose, colour: "#4285F4" },
+  android: { Icon: SiAndroid, colour: "#3DDC84" },
+  gradle: { Icon: SiGradle, colour: null },
 };

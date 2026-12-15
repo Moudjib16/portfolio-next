@@ -1,6 +1,6 @@
 /** Shared shapes for everything in src/data. Components only read these. */
 
-export type Domain = "security" | "ml" | "web";
+export type Domain = "security" | "web" | "ml" | "mobile";
 
 export type Link = { label: string; href: string };
 
@@ -8,7 +8,7 @@ export type Link = { label: string; href: string };
 export type Figure = {
   value: string;
   label: string;
-  count?: { to: number; decimals: number };
+  count?: { to: number; decimals: number; suffix?: string };
 };
 
 export type Project = {
@@ -16,6 +16,8 @@ export type Project = {
   name: string;
   domain: Domain;
   status: "complete" | "in progress";
+  /** Featured projects render open as flagship case studies; others live in the compact ledger. */
+  featured?: boolean;
   /** One line: what it is. */
   what: string;
   /** The engineering, ML or security problem it solves. */

@@ -1,7 +1,6 @@
 /**
  * Tools I have actually used, from the CVs and the project repos.
  * `icon` is a key in src/lib/icons.tsx; add a new key there for a new tool.
- * Two rows of the marquee: the first two groups, then the last two.
  */
 import type { StackGroup } from "./types";
 
@@ -18,7 +17,7 @@ export const stack: StackGroup[] = [
       { name: "Ubuntu Server", role: "Hosting services in production", icon: "ubuntu" },
       { name: "Bash", role: "Glue scripts and CTF work", icon: "bash" },
       { name: "Docker", role: "Images for apps and models", icon: "docker" },
-      { name: "GitHub Actions", role: "CI for Fi Tri9i, SupportPilot and the clinic app", icon: "githubactions" },
+      { name: "GitHub Actions", role: "CI for Fi Tri9i, SupportPilot, clinic app and Sahl", icon: "githubactions" },
       { name: "Git", role: "Everything is in a repo", icon: "git" },
       { name: "Vercel", role: "Demo deployments and this site", icon: "vercel" },
     ],
@@ -26,44 +25,52 @@ export const stack: StackGroup[] = [
   {
     title: "languages",
     items: [
-      { name: "Go", role: "BitTorrent client", icon: "go" },
-      { name: "Python", role: "Models, data and CTF scripts", icon: "python" },
-      { name: "TypeScript", role: "Every web app I build", icon: "typescript" },
+      { name: "Go", role: "BitTorrent v1 client", icon: "go" },
+      { name: "Python", role: "Models, RL environments and CTF scripts", icon: "python" },
+      { name: "TypeScript", role: "Every Next.js app I build", icon: "typescript" },
       { name: "JavaScript", role: "Node services and browser extensions", icon: "javascript" },
-      { name: "C", role: "Coursework at ESTIN", icon: "c" },
+      { name: "Kotlin", role: "Sahl multi-module Android app", icon: "kotlin" },
+      { name: "SQL", role: "PostgreSQL full-text search and reporting", icon: "sql" },
+      { name: "C", role: "Systems coursework at ESTIN", icon: "c" },
       { name: "C++", role: "Coursework at ESTIN", icon: "cplusplus" },
       { name: "Java", role: "Coursework at ESTIN", icon: "java" },
-      { name: "SQL", role: "PostgreSQL full-text search and reporting", icon: "sql" },
     ],
   },
   {
     title: "machine learning & data",
     items: [
-      { name: "PyTorch", role: "Fine-tuned ResNet18 for chest X-rays", icon: "pytorch" },
+      { name: "PyTorch", role: "ResNet18 chest X-ray model & MaskablePPO routing policy", icon: "pytorch" },
       { name: "TensorFlow / Keras", role: "Deep learning coursework and practice", icon: "tensorflow" },
-      { name: "scikit-learn", role: "Baselines and cross-validation", icon: "scikitlearn" },
+      { name: "scikit-learn", role: "Baselines, calibration and cross-validation", icon: "scikitlearn" },
       { name: "XGBoost", role: "Tuned model for heart disease risk", icon: "xgboost" },
+      { name: "SHAP", role: "Per-patient feature attributions for clinical risk", icon: "shap" },
       { name: "pandas", role: "Cleaning and feature work", icon: "pandas" },
       { name: "NumPy", role: "Arrays under everything", icon: "numpy" },
-      { name: "OpenCV", role: "Image preprocessing", icon: "opencv" },
+      { name: "OpenCV", role: "Medical image preprocessing", icon: "opencv" },
       { name: "MLflow", role: "Experiment tracking", icon: "mlflow" },
-      { name: "Streamlit", role: "Demos people can try", icon: "streamlit" },
-      { name: "Qdrant", role: "Vector store for retrieval", icon: "qdrant" },
+      { name: "Streamlit", role: "Public and clinical review demos", icon: "streamlit" },
+      { name: "Qdrant", role: "Vector store for SupportPilot RAG", icon: "qdrant" },
     ],
   },
   {
-    title: "web & databases",
+    title: "web, databases & mobile",
     items: [
       { name: "Next.js", role: "Hospital portal, SupportPilot, clinic app", icon: "nextjs" },
-      { name: "React", role: "UI for everything above", icon: "react" },
+      { name: "React", role: "UI for web apps and Maze Solver", icon: "react" },
       { name: "Node.js", role: "Fi Tri9i and Blockchain-Js", icon: "nodejs" },
-      { name: "Express", role: "REST APIs", icon: "express" },
-      { name: "Tailwind CSS", role: "Styling, including this site", icon: "tailwind" },
+      { name: "Express", role: "REST APIs and server-rendered apps", icon: "express" },
+      { name: "Tailwind CSS", role: "Styling across web apps and this site", icon: "tailwind" },
       { name: "Prisma", role: "Typed access to PostgreSQL", icon: "prisma" },
-      { name: "PostgreSQL", role: "Main relational database", icon: "postgresql" },
+      { name: "Auth.js", role: "RBAC and JWT sessions in hospital & clinic portals", icon: "authjs" },
+      { name: "Zod", role: "Server-side schema validation", icon: "zod" },
+      { name: "Vitest", role: "161 tests in SupportPilot", icon: "vitest" },
+      { name: "PostgreSQL", role: "Main relational database with tsvector search", icon: "postgresql" },
       { name: "MongoDB", role: "Fi Tri9i and SupportPilot", icon: "mongodb" },
       { name: "Redis", role: "Login rate limiting", icon: "redis" },
       { name: "Stripe", role: "Subscriptions and signed webhooks", icon: "stripe" },
+      { name: "Jetpack Compose", role: "Material 3 Android UI in Sahl", icon: "jetpackcompose" },
+      { name: "Android", role: "Offline-first app architecture with Room & Hilt", icon: "android" },
+      { name: "Gradle", role: "10 isolated feature modules in Sahl", icon: "gradle" },
     ],
   },
 ];

@@ -10,47 +10,28 @@ export const offTheClock: OffTheClockCard[] = [
     id: "linux",
     title: "arch, btw",
     body: [
-      "I use Arch, and I install new distro releases when they come out to see what changed.",
-      "Most of the fun is ricing: trying window managers, tuning the terminal, and writing the small scripts that tie it all together. The setup is never finished.",
+      "Arch is my daily OS. Most of the tinkering goes into window managers, terminal workflows, and small scripts that keep the setup tidy.",
     ],
     visual: "tiling",
   },
   {
     id: "repair",
-    title: "repairs & custom builds",
+    title: "hardware repair & embedded tinkering",
     body: [
-      "I repair PCs, the software and the hardware, and I put together custom builds.",
-      "Same with consoles: repairs and custom builds.",
+      "PC software and hardware repair, custom builds, and diagnosing older consoles I own — custom dashboards, homebrew setups, and NAND backups.",
     ],
-    tags: ["PC repair", "custom builds", "consoles"],
-    visual: "repair",
   },
   {
     id: "games",
     title: "games",
     body: [
-      "Shooters and esports games, story games and indie games.",
-      "And anything that is hard on purpose: Soulsborne games and tough platformers.",
+      "Shooters, esports, story-driven indies, and games that are hard on purpose (Soulsborne titles and tight platformers).",
     ],
-    tags: ["shooters", "esports", "story", "indie", "Soulsborne", "platformers"],
-    visual: "games",
-  },
-  {
-    id: "embedded",
-    title: "hardware & embedded tinkering",
-    body: [
-      "I like working out how older consoles were built, on hardware I own: custom dashboards, homebrew setups, NAND backups and low-level system configuration.",
-      "It's curiosity about embedded systems and keeping old hardware running.",
-    ],
-    tags: ["legacy consoles", "custom dashboards", "homebrew", "NAND backups", "embedded systems"],
-    visual: "embedded",
   },
   {
     id: "football-chess",
     title: "football & chess",
-    body: ["I play football, and I play chess."],
-    tags: ["football", "chess"],
-    visual: "board",
+    body: ["Five-a-side football when I step away from the desk, and regular chess."],
     // Fill in to show it on the card, e.g. { label: "chess.com rapid", value: "1450" }
     facts: [{ label: "chess elo", value: "" }],
   },
