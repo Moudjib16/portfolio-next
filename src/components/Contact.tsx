@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import { profile } from "@/data/profile";
 import Magnetic from "./Magnetic";
+import CopyEmailButton from "./CopyEmailButton";
 
 export default function Contact() {
   return (
@@ -11,21 +12,25 @@ export default function Contact() {
           <h2 id="contact-title" className="heading text-[clamp(2.25rem,4.4vw,3.75rem)]">
             contact
           </h2>
-          <p className="mt-5 max-w-[44ch] text-on-deep/75">
-            Email is the fastest way to reach me. You can write in English, French or Arabic.
+          <p className="mt-5 max-w-[44ch] text-on-deep/80">
+            Open to 2027 engineering roles and technical collaborations across security, full-stack, and ML. Write in
+            English, French, or Arabic.
           </p>
         </div>
 
         <div className="col-span-12 lg:col-span-8">
-          <Magnetic strength={0.12} className="max-w-full">
-            <a
-              href={`mailto:${profile.email}`}
-              className="display block max-w-full text-[clamp(1.3rem,3.6vw,3.4rem)] leading-[1.1] [overflow-wrap:anywhere] underline decoration-on-deep/30 decoration-1 underline-offset-[0.18em] transition-[text-decoration-color] duration-300 hover:decoration-tape [font-stretch:100%]"
-            >
-              {profile.email.split("@")[0]}
-              <wbr />@{profile.email.split("@")[1]}
-            </a>
-          </Magnetic>
+          <div className="flex flex-wrap items-center gap-4">
+            <Magnetic strength={0.12} className="max-w-full">
+              <a
+                href={`mailto:${profile.email}`}
+                className="display block max-w-full text-[clamp(1.3rem,3.6vw,3.4rem)] leading-[1.1] [overflow-wrap:anywhere] underline decoration-on-deep/30 decoration-1 underline-offset-[0.18em] transition-[text-decoration-color] duration-300 hover:decoration-tape [font-stretch:100%]"
+              >
+                {profile.email.split("@")[0]}
+                <wbr />@{profile.email.split("@")[1]}
+              </a>
+            </Magnetic>
+            <CopyEmailButton email={profile.email} variant="deep" />
+          </div>
 
           <ul className="mt-10 grid gap-px border border-on-deep/20 bg-on-deep/20 sm:grid-cols-2">
             {[

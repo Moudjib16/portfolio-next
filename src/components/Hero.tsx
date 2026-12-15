@@ -6,6 +6,7 @@ import { FaGithub, FaLinkedinIn } from "react-icons/fa6";
 import { profile } from "@/data/profile";
 import { gsap, SplitText, useGSAP, MOTION_OK } from "@/lib/gsap";
 import Magnetic from "./Magnetic";
+import CopyEmailButton from "./CopyEmailButton";
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -24,19 +25,19 @@ export default function Hero() {
           mask: "chars",
           autoSplit: true,
           onSplit(self) {
-            // The timeline is rebuilt if fonts load late and the split re-runs.
             return tl.from(
               self.chars,
-              { yPercent: 105, duration: 1.15, stagger: 0.028 },
+              { yPercent: 105, duration: 1.0, stagger: 0.022 },
               0,
             );
           },
         });
 
-        tl.from(q("[data-intro]"), { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, 0.45)
-          .from(q("[data-links] > *"), { y: 14, autoAlpha: 0, duration: 0.7, stagger: 0.05 }, 0.65)
-          .from(q("[data-rule]"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.9, stagger: 0.06 }, 0.5)
-          .from(q("[data-cell]"), { autoAlpha: 0, x: -6, duration: 0.6, stagger: 0.05 }, 0.7);
+        tl.from(q("[data-intro]"), { y: 16, autoAlpha: 0, duration: 0.85, stagger: 0.07 }, 0.35)
+          .from(q("[data-links] > *"), { y: 12, autoAlpha: 0, duration: 0.65, stagger: 0.05 }, 0.52)
+          .from(q("[data-rule]"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.85, stagger: 0.05 }, 0.4)
+          .from(q("[data-cell]"), { autoAlpha: 0, x: -6, duration: 0.55, stagger: 0.04 }, 0.58)
+          .from(q("[data-proof]"), { y: 12, autoAlpha: 0, duration: 0.6, stagger: 0.05 }, 0.65);
       });
     },
     { scope: root },
@@ -47,22 +48,27 @@ export default function Hero() {
       ref={root}
       id="top"
       aria-label="Introduction"
-      className="wrap flex flex-col gap-12 pb-10 pt-10 md:gap-16 md:pt-14 lg:min-h-[calc(100svh-var(--header-h))] lg:justify-center lg:gap-[clamp(3rem,8vh,6rem)] lg:pb-14"
+      className="wrap flex flex-col gap-10 pb-14 pt-8 md:gap-12 md:pt-12 lg:pb-16"
     >
-      <h1
-        className="display text-[clamp(2.4rem,10.4vw,9.5rem)] [font-kerning:normal]"
-        data-hero-hide
-      >
-        <span className="block" data-name>
-          {profile.first}
-        </span>
-        <span className="block" data-name>
-          {profile.last}
-        </span>
-      </h1>
+      <div className="border-b border-ink pb-6 md:pb-8">
+        <h1
+          className="display text-[clamp(2.35rem,7.8vw,6.75rem)] [font-kerning:normal]"
+          data-hero-hide
+        >
+          <span className="block" data-name>
+            {profile.first}
+          </span>
+          <span className="block" data-name>
+            {profile.last}
+          </span>
+        </h1>
+        <p className="mt-4 max-w-[44ch] heading text-[clamp(1.25rem,2.4vw,1.9rem)] text-graphite" data-intro data-hero-hide>
+          {profile.headline}
+        </p>
+      </div>
 
-      <div className="grid grid-cols-12 gap-x-6 gap-y-12">
-        <div className="col-span-12 lg:col-span-6">
+      <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+        <div className="col-span-12 lg:col-span-7">
           <div className="max-w-[58ch] space-y-4 text-lead">
             {profile.intro.map((p) => (
               <p key={p} data-intro data-hero-hide>
@@ -71,7 +77,7 @@ export default function Hero() {
             ))}
           </div>
 
-          <div className="mt-9 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center" data-links>
+          <div className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center" data-links>
             <span data-hero-hide className="col-span-2">
               <Magnetic className="w-full sm:w-auto" innerClassName="w-full sm:w-auto">
                 <a
@@ -91,7 +97,8 @@ export default function Hero() {
                 <Magnetic strength={0.22} className="w-full sm:w-auto" innerClassName="w-full sm:w-auto">
                   <a
                     href={href}
-                    {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                    target="_blank"
+                    rel="noreferrer"
                     className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[2px] border border-ink px-4 sm:w-auto text-body font-medium transition-colors duration-200 hover:bg-sheet"
                   >
                     <Icon size={17} aria-hidden="true" />
@@ -101,27 +108,29 @@ export default function Hero() {
               </span>
             ))}
           </div>
-          <p className="mt-4 font-mono text-meta text-graphite" data-intro data-hero-hide>
-            {profile.email}
-          </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2.5" data-intro data-hero-hide>
+            <p className="font-mono text-meta text-graphite">{profile.email}</p>
+            <CopyEmailButton email={profile.email} />
+          </div>
         </div>
 
-        <div className="col-span-12 lg:col-span-5 lg:col-start-8 lg:self-end">
+        <div className="col-span-12 lg:col-span-5">
           <dl className="relative">
             <span aria-hidden="true" data-rule className="absolute inset-x-0 top-0 h-px bg-ink" />
             {profile.characteristics.map((row) => {
-              const highlight = row.label === "works on";
+              const highlight = row.label === "focus";
               return (
                 <div
                   key={row.label}
-                  className="relative grid grid-cols-[6.5rem_1fr] items-baseline gap-x-4 py-3 sm:grid-cols-[7.5rem_1fr]"
+                  className="relative grid grid-cols-[6.5rem_1fr] items-baseline gap-x-4 py-2.5 sm:grid-cols-[7.5rem_1fr]"
                 >
                   <dt className="font-mono text-meta text-graphite" data-cell data-hero-hide>
                     {row.label}
                   </dt>
                   <dd className="text-small" data-cell data-hero-hide>
                     {highlight ? (
-                      <span className="tape box-decoration-clone rounded-[2px] px-1.5 py-0.5">{row.value}</span>
+                      <span className="tape box-decoration-clone rounded-[2px] px-1.5 py-0.5 font-medium">{row.value}</span>
                     ) : (
                       row.value
                     )}
@@ -133,6 +142,16 @@ export default function Hero() {
           </dl>
         </div>
       </div>
+
+      {/* Above-the-fold proof strip: 4 verified facts in 3 seconds */}
+      <dl className="grid grid-cols-2 border-l border-t border-ink bg-sheet lg:grid-cols-4">
+        {profile.proof.map((item) => (
+          <div key={item.label} data-proof data-hero-hide className="border-b border-r border-ink p-4 md:p-5">
+            <dt className="display num text-[clamp(1.75rem,3vw,2.5rem)]">{item.value}</dt>
+            <dd className="mt-1 font-mono text-meta leading-snug text-graphite">{item.label}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
