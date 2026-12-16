@@ -1,209 +1,72 @@
 @import "tailwindcss";
 
-/*
- * A datasheet for a person: drafting-film ground, blue-black ink,
- * 1px structural rules and one accent, label-maker tape.
- * Tape is only ever a fill behind ink text, never a text colour.
- */
-@theme {
-  --color-film: #e7e9e3;
-  --color-sheet: #f3f4f0;
-  --color-ink: #18202e;
-  --color-graphite: #535c6b;
-  --color-rule: #c3c8c0;
-  --color-tape: #f1d417;
-  /* Text on tape stays dark in both themes. */
-  --color-tape-ink: #18202e;
-  /* The contact band and footer: the darkest surface on the page. */
-  --color-deep: #18202e;
-  --color-on-deep: #e7e9e3;
-
-  --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Albert Sans Variable", "Albert Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
-
-  /* Classical scale: 12, 14, 16, 18, 21, 24, 36, 48, 60, 72, 96 */
-  --text-meta: 0.75rem;
-  --text-meta--line-height: 1.4;
-  --text-small: 0.875rem;
-  --text-small--line-height: 1.5;
-  --text-body: 1.0625rem;
-  --text-body--line-height: 1.6;
-  --text-lead: 1.3125rem;
-  --text-lead--line-height: 1.45;
-
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:root {
-  --gutter: clamp(16px, 4vw, 56px);
-  --header-h: 56px;
-  color-scheme: light;
-}
-
-/*
- * Dark: the same drawing at night. Ground and ink swap, tape stays tape.
- * Applied from data-theme (set before paint from the stored choice or the
- * system setting), or straight from the system setting when scripts are off.
- */
-:root[data-theme="dark"] {
-  --color-film: #141a23;
-  --color-sheet: #1b222d;
-  --color-ink: #e3e6df;
-  --color-graphite: #9ba4b2;
-  --color-rule: #313a49;
-  --color-deep: #0d1118;
-  --color-on-deep: #e3e6df;
+:root,
+.dark {
+  --background: 60 4% 7.9%;
+  --card: 60 4% 7.9%;
+  --foreground: 52 27% 95%;
+  --card-foreground: 52 27% 95%;
+  --muted-foreground: 48 8% 67%;
+  --secondary: 60 3% 15.9%;
+  --secondary-foreground: 52 27% 95%;
+  --muted: 60 3% 15.9%;
+  --primary: 15 63% 60%;
+  --primary-foreground: 60 4% 8%;
+  --ring: 15 63% 60%;
+  --border: 60 3% 18.9%;
+  --input: 60 3% 18.9%;
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --color-film: #141a23;
-    --color-sheet: #1b222d;
-    --color-ink: #e3e6df;
-    --color-graphite: #9ba4b2;
-    --color-rule: #313a49;
-    --color-deep: #0d1118;
-    --color-on-deep: #e3e6df;
-    color-scheme: dark;
-  }
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --font-sans: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* No scroll-behavior: smooth here; PageScroll explains why. */
 html {
-  scroll-padding-top: calc(var(--header-h) + 8px);
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: hsl(var(--border)) hsl(var(--background));
 }
 
 body {
-  background: var(--color-film);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: 1.6;
-  font-kerning: normal;
-  text-rendering: optimizeLegibility;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.625;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* No one-word last lines in running text; headings balance instead. */
-p,
-li {
-  text-wrap: pretty;
-}
-
-/* Browser surfaces carry the palette too. */
 ::selection {
-  background: var(--color-tape);
-  color: var(--color-tape-ink);
+  background: hsl(var(--primary) / 0.3);
+  color: hsl(var(--foreground));
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
-/* On the deep band (contact, footer) an ink ring would vanish in light mode. */
-.bg-deep :focus-visible {
-  outline-color: var(--color-tape);
-}
-
-/* Sections take focus after an in-page jump; they need no ring of their own. */
 [tabindex="-1"]:focus {
   outline: none;
-}
-
-html {
-  scrollbar-color: var(--color-graphite) var(--color-film);
-}
-
-a {
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
-}
-
-/* Tabular numerals wherever numbers line up. */
-.num {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
-
-.wrap {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-/* Display voice: Archivo at its widest. */
-.display {
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 760;
-  letter-spacing: -0.025em;
-  line-height: 0.92;
-}
-
-.heading {
-  font-family: var(--font-display);
-  font-stretch: 112%;
-  font-weight: 680;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  text-wrap: balance;
-}
-
-/* Label-maker tape: the single accent. */
-.tape {
-  background: var(--color-tape);
-  color: var(--color-tape-ink);
-  box-shadow: 0 1px 1.5px rgb(24 32 46 / 0.18);
-}
-
-/* A pointer-following highlight on a 1px border. Coordinates come from PointerGlow. */
-[data-glow] {
-  position: relative;
-  isolation: isolate;
-}
-
-[data-glow]::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  pointer-events: none;
-  border: 1px solid transparent;
-  background: radial-gradient(
-      220px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in srgb, var(--color-ink) 85%, transparent),
-      transparent 70%
-    )
-    border-box;
-  mask:
-    linear-gradient(#000 0 0) padding-box exclude,
-    linear-gradient(#000 0 0) border-box;
-  opacity: 0;
-  transition: opacity 0.25s var(--ease-out-expo);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  [data-glow]:hover::after {
-    opacity: 1;
-  }
-}
-
-/* Hero parts wait for the entrance only when motion will play it. */
-.motion [data-hero-hide] {
-  visibility: hidden;
-  animation: hero-failsafe 0s linear 3s forwards;
-}
-
-@keyframes hero-failsafe {
-  to {
-    visibility: visible;
-  }
 }
 
 .skip-link {
@@ -212,48 +75,80 @@ a {
   top: 12px;
   z-index: 100;
   transform: translateY(-160%);
-  transition: transform 0.2s var(--ease-out-expo);
+  transition: transform 0.18s ease-out;
 }
 
 .skip-link:focus-visible {
   transform: none;
 }
 
-@media print {
-  :root,
-  :root[data-theme="dark"] {
-    --color-film: #ffffff;
-    --color-sheet: #f8f9f7;
-    --color-ink: #18202e;
-    --color-graphite: #454d59;
-    --color-rule: #c3c8c0;
-    --color-deep: #f8f9f7;
-    --color-on-deep: #18202e;
+@keyframes aurora-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hero-aurora {
+  background-image: repeating-linear-gradient(
+    100deg,
+    hsl(15 63% 60% / 0.16) 0%,
+    hsl(15 63% 60% / 0.04) 10%,
+    transparent 18%,
+    hsl(32 45% 50% / 0.1) 26%,
+    transparent 34%
+  );
+  background-size: 300% 200%;
+  filter: blur(12px);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 15%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 15%, transparent 75%);
+  animation: aurora-drift 45s linear infinite;
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(circle, hsl(var(--border) / 0.75) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.terminal-cursor {
+  animation: cursor-blink 1.05s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  header,
-  .skip-link,
-  .motion-only {
-    display: none !important;
+  .hero-aurora {
+    animation: none;
   }
 
-  [data-hero-hide],
-  [data-proof],
-  [data-flagship],
-  [data-row],
-  [data-entry],
-  [data-entry-body],
-  [data-otc] {
-    visibility: visible !important;
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
+  .terminal-cursor {
+    animation: none;
+    opacity: 1;
   }
 
-  [data-flagship],
-  [data-row],
-  [data-entry],
-  [data-otc] {
-    break-inside: avoid;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
   }
 }

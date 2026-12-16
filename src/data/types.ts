@@ -1,71 +1,117 @@
-/** Shared shapes for everything in src/data. Components only read these. */
+export type IllustrationKey =
+  | "university-utm"
+  | "bittorrent-go"
+  | "packet-router-rl"
+  | "hospital-portal"
+  | "ctf-writeups"
+  | "sahl-android"
+  | "supportpilot";
 
-export type Domain = "security" | "web" | "ml" | "mobile";
-
-export type Link = { label: string; href: string };
-
-/** A figure from the project itself. `count` animates the numeric part. */
-export type Figure = {
-  value: string;
+export interface NavCommand {
+  id: string;
+  command: string;
   label: string;
-  count?: { to: number; decimals: number; suffix?: string };
-};
+  description: string;
+}
 
-export type Project = {
-  slug: string;
-  name: string;
-  domain: Domain;
-  status: "complete" | "in progress";
-  /** Featured projects render open as flagship case studies; others live in the compact ledger. */
-  featured?: boolean;
-  /** One line: what it is. */
-  what: string;
-  /** The engineering, ML or security problem it solves. */
-  angle: string;
-  points: string[];
-  figure?: Figure;
-  stack: string[];
-  links: Link[];
-  image?: { src: string; alt: string; width: number; height: number; credit?: string };
-  /** Draws a figure across the open row, e.g. the network path. */
-  diagram?: "network-path";
-  note?: string;
-};
+export interface TerminalEntry {
+  command: string;
+  output: string;
+}
 
-export type TimelineKind = "internship" | "certificate" | "competition";
+export interface HighlightMetric {
+  label: string;
+  before: string;
+  after: string;
+}
 
-export type TimelineEntry = {
-  kind: TimelineKind;
-  /** Shown in mono, left column. */
-  period: string;
+export interface ExperienceItem {
   title: string;
-  org: string;
-  unit?: string;
-  place?: string;
-  points: string[];
-  stack?: string[];
-  /** Draws the network path figure under this entry. */
-  figure?: "network-path";
-};
+  period: string;
+  organization: string;
+  location: string;
+  bullets: string[];
+  stack: string[];
+}
 
-export type StackItem = {
-  name: string;
-  /** Shown on hover / focus: what I use it for. */
-  role: string;
-  /** Key into the icon map in src/lib/icons.tsx. */
-  icon: string;
-};
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
 
-export type StackGroup = { title: string; items: StackItem[] };
+export interface TechGroup {
+  group: string;
+  items: string[];
+}
 
-export type OffTheClockCard = {
+export interface ArchitectureNode {
+  title: string;
+  detail: string;
+  accent?: boolean;
+}
+
+export interface ArchitectureStage {
+  stage: string;
+  nodes: ArchitectureNode[];
+}
+
+export interface ProjectItem {
   id: string;
   title: string;
-  body: string[];
-  /** Optional chips under the text. */
-  tags?: string[];
-  /** Picks the drawing on the card: "tiling" is the interactive window-manager demo. */
-  visual?: "tiling" | "repair" | "games" | "embedded" | "board";
-  /** Optional facts that only render when filled in. */
-  facts?: { label: string; value: string }[];
-};
+  summary: string;
+  metric: string;
+  stack: string[];
+  illustration: IllustrationKey;
+  repoNote?: string;
+  links: ProjectLink[];
+  details: {
+    metrics: string[];
+    problem: string;
+    whatItDoes: string[];
+    verification: string[];
+    techGroups: TechGroup[];
+  };
+  architecture: {
+    stages: ArchitectureStage[];
+    walkthrough: string[];
+    decisions: string[];
+  };
+}
+
+export interface AlsoBuiltItem {
+  name: string;
+  detail?: string;
+  href: string;
+}
+
+export interface SkillItem {
+  name: string;
+  usage: string;
+}
+
+export interface SkillCategory {
+  category: string;
+  skills: SkillItem[];
+}
+
+export interface CertificationItem {
+  issuer: string;
+  title: string;
+  detail: string;
+}
+
+export interface LanguageItem {
+  name: string;
+  level: string;
+}
+
+export interface EducationData {
+  school: string;
+  shortName: string;
+  period: string;
+  degree: string;
+  coursework: string[];
+  pfe: string;
+  certifications: CertificationItem[];
+  languages: LanguageItem[];
+}

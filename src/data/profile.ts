@@ -1,60 +1,107 @@
-/**
- * Who I am, how to reach me, and the characteristics table in the intro.
- * Every fact here is checked against my CV.
- */
-
-const GH = "https://github.com/Moudjib16";
+import type { NavCommand, TerminalEntry } from "./types";
 
 export const profile = {
   name: "Abdelmoudjib Zerrougue",
-  first: "Abdelmoudjib",
-  last: "Zerrougue",
-  initials: "az",
+  monogram: "AZ",
   location: "Constantine, Algeria",
   email: "zerrouguemoudjib@gmail.com",
-  github: GH,
+  github: "https://github.com/Moudjib16",
   linkedin: "https://www.linkedin.com/in/abdelmoudjib-zerrougue-56a1aa260/",
+  siteUrl: "https://portfolio-moudjib16.vercel.app",
 
-  /** Crisp positioning line directly under the name. */
-  headline: "Security-minded systems & full-stack engineer.",
+  identity: {
+    greeting: "Welcome to my portfolio",
+    cwd: "~/moudjib",
+    role: "security & network infrastructure · Constantine, Algeria",
+    status: "open to security, infrastructure & systems work",
+  },
 
-  /** Two short paragraphs under the headline. */
-  intro: [
-    "I set up network defenses, ship internal web software, and train ML models tested on data they have never seen. Final-year AI & Data Science engineering student at ESTIN (graduating 2027).",
-    "In 2026 I hardened a university pfSense UTM stack with nmap-verified rules and shipped an operative-report portal now running inside a Constantine hospital.",
+  heroHeadline: [
+    { text: "I'm Abdelmoudjib,", muted: false },
+    { text: "an engineer who", muted: true },
+    { text: "hardens networks", muted: false },
+    { text: "and ships reliable systems.", muted: true },
+  ] as const,
+
+  commandPlaceholders: [
+    'Try "/projects"',
+    'Try "/experience"',
+    'Try "/skills"',
+    'Try "/contact"',
   ],
 
-  /** The ruled spec table beside the intro (zero overlap with prose above). */
-  characteristics: [
-    { label: "location", value: "Constantine, Algeria" },
-    { label: "education", value: "Diplôme d'Ingénieur, AI & Data Science · ESTIN (2022–2027)" },
-    { label: "focus", value: "networks & security, full-stack web, ML/RL, Android" },
-    { label: "languages", value: "Arabic (native), French (B2), English (C1)" },
-    { label: "availability", value: "Open to 2027 engineering roles & technical collaborations" },
+  aboutParagraphs: [
+    "Final-year AI & Data Science engineering student at ESTIN (Constantine, Algeria, graduating 2027) focused on network defense, Linux service hosting, and software with strict access boundaries.",
+    "Hands-on across the stack: deployed and nmap-verified a pfSense UTM firewall stack on a university network, shipped a role-based operative-report portal running on a hospital intranet, and built low-level networking tools in Go alongside audited ML/RL systems.",
   ],
 
-  /** Four concrete numbers visible immediately above the fold. */
-  proof: [
-    { value: "3", label: "engineering internships (hospital, university, telecom)" },
-    { value: "0.968", label: "chest X-ray ROC-AUC on leak-free test split" },
-    { value: "95.8%", label: "RL packet-router win rate across 500 seeds" },
-    { value: "332", label: "unit tests in offline-first Sahl Android app" },
-  ],
+  terminalLines: [
+    {
+      command: "whoami",
+      output: "abdelmoudjib zerrougue · security & systems",
+    },
+    {
+      command: "cat focus.txt",
+      output: "network defense, linux infra, tls/pki, go & next.js",
+    },
+    {
+      command: "cat homelab.txt",
+      output: "arch linux daily driver · pfsense/vlan lab · picoctf (55 write-ups)",
+    },
+    {
+      command: "echo $STATUS",
+      output: "building & hardening infrastructure",
+    },
+  ] satisfies TerminalEntry[],
 
-  languages: [
-    { name: "Arabic", level: "native" },
-    { name: "French", level: "B2, TCF 484/699" },
-    { name: "English", level: "C1, EF SET" },
-  ],
-
-  /** Fixed so the page stays fully static. */
-  year: 2026,
+  contact: {
+    availability: "Open to security, infrastructure & systems engineering collaborations",
+    headline: "Let's build something resilient.",
+    subtext: "Constantine, Algeria · Network security, Linux infrastructure, and production systems.",
+  },
 } as const;
 
-export const nav = [
-  { id: "work", label: "work" },
-  { id: "experience", label: "experience" },
-  { id: "stack", label: "stack" },
-  { id: "off-the-clock", label: "off the clock" },
-  { id: "contact", label: "contact" },
-] as const;
+export const navCommands: NavCommand[] = [
+  {
+    id: "about",
+    command: "/about",
+    label: "about",
+    description: "Background, focus areas, and zsh environment",
+  },
+  {
+    id: "experience",
+    command: "/experience",
+    label: "experience",
+    description: "University UTM, hospital intranet, and telecom ops",
+  },
+  {
+    id: "projects",
+    command: "/projects",
+    label: "projects",
+    description: "Firewall stack, Go BitTorrent client, RL router, hospital portal",
+  },
+  {
+    id: "labs",
+    command: "/labs",
+    label: "labs",
+    description: "CTF write-ups, offline Android modules, and multi-tenant SaaS",
+  },
+  {
+    id: "skills",
+    command: "/skills",
+    label: "skills",
+    description: "Interactive stack matrix mapped to production usage",
+  },
+  {
+    id: "education",
+    command: "/education",
+    label: "education",
+    description: "ESTIN engineering degree, coursework, PFE, and certifications",
+  },
+  {
+    id: "contact",
+    command: "/contact",
+    label: "contact",
+    description: "Direct email, copyable address, GitHub, and LinkedIn",
+  },
+];

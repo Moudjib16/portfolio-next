@@ -1,24 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/albert-sans/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 import { profile } from "@/data/profile";
 
-const siteUrl = "https://portfolio-moudjib16.vercel.app";
-const title = `${profile.name}: security, networks, ML, web & mobile`;
+const title = `${profile.name} — Security, Network Infrastructure & Systems`;
 const description =
-  "Final-year AI & Data Science engineering student at ESTIN, Constantine. Firewall and IDS deployment, full-stack web apps, ML/RL models, and offline-first Android software, with every repo linked.";
+  "Engineering portfolio of Abdelmoudjib Zerrougue. Network defense, Linux infrastructure, TLS/PKI, Go networking tools, and reliable production systems.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(profile.siteUrl),
   title,
   description,
   alternates: { canonical: "/" },
   authors: [{ name: profile.name, url: profile.github }],
   openGraph: {
     type: "website",
-    url: siteUrl,
+    url: profile.siteUrl,
     title,
     description,
     locale: "en_US",
@@ -34,7 +31,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  url: siteUrl,
+  url: profile.siteUrl,
   email: `mailto:${profile.email}`,
   sameAs: [profile.github, profile.linkedin],
   address: {
@@ -48,40 +45,25 @@ const jsonLd = {
   },
   knowsAbout: [
     "Network Security",
+    "Linux Infrastructure",
     "pfSense",
     "Suricata",
-    "Machine Learning",
-    "Deep Learning",
-    "Reinforcement Learning",
+    "TLS / PKI",
+    "Go",
     "Next.js",
     "TypeScript",
-    "Go",
-    "Kotlin",
+    "PostgreSQL",
   ],
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e7e9e3" },
-    { media: "(prefers-color-scheme: dark)", color: "#141a23" },
-  ],
+  themeColor: "#151513",
 };
-
-/**
- * Runs before paint:
- * - the theme: the stored choice, otherwise the system setting;
- * - the motion flag: hero parts start hidden only when motion will reveal them.
- */
-const boot = `(function(){var d=document.documentElement,s=null;try{s=localStorage.getItem("theme")}catch(e){}
-if(s!=="light"&&s!=="dark"){s=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
-d.dataset.theme=s;
-try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches)d.classList.add("motion")}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: boot }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>{children}</body>
