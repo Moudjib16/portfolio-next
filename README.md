@@ -1,23 +1,20 @@
-# Abdelmoudjib Zerrougue: portfolio
+# Abdelmoudjib Zerrougue — Portfolio
 
-My personal site. It covers network security, machine learning and full-stack web work, and links to the repo for each project.
+Personal engineering portfolio focused on network security, Linux infrastructure, and reliable production systems.
 
 **Live:** [portfolio-moudjib16.vercel.app](https://portfolio-moudjib16.vercel.app/)
 
-![The top of the portfolio in light mode: the name set large, a short intro, links, and a ruled table of characteristics](docs/screenshot.png)
-
 ## Stack
 
-- **Next.js 16** (App Router, fully static) with **React 19**
+- **Next.js 16** (App Router, static build) with **React 19**
 - **TypeScript**
 - **Tailwind CSS 4**
-- **GSAP 3** with ScrollTrigger, Flip and SplitText, through `@gsap/react`
-- Fonts self-hosted through Fontsource; icons from `lucide-react` and `react-icons`
+- Self-hosted **JetBrains Mono** via Fontsource; icons from `lucide-react`
 - Deployed on **Vercel**
 
 ## Run it locally
 
-You need Node.js 20 or newer.
+Requires Node.js 20 or newer.
 
 ```bash
 git clone https://github.com/Moudjib16/portfolio-next.git
@@ -34,39 +31,21 @@ npm run build    # production build
 npm start        # serve the production build
 ```
 
-No environment variables are needed.
-
-## Design
-
-The page reads like a component datasheet: a title block with my name, a ruled table of characteristics, the work as a filterable list, internships as a revision history. Drafting-film grey ground, blue-black ink, 1px rules, and one accent, label-maker yellow, used only as a fill behind text. A dark theme follows the system setting and can be toggled.
-
-Type: Archivo at its widest for headings, Albert Sans for body text, JetBrains Mono for dates, tags and numbers.
-
-Motion (all through `useGSAP`, so it cleans up on unmount):
-
-- **Load:** the name rises letter by letter, the table's rules draw across, the links settle in.
-- **Work:** rows rise in once; the filter re-flows them with Flip; a row opens in place and its key number counts up. In the firewall row, packets cross the network diagram once, and again on hover.
-- **Experience:** each entry's rule draws as it enters.
-- **Stack:** two keycap marquees that speed up with scroll and stop on hover, focus or the pause button.
-- **Off the clock:** cards open from the top edge; the tiling window manager re-tiles with Flip.
-- Magnetic primary links and a border highlight that follows the pointer.
-
-With `prefers-reduced-motion: reduce`, nothing moves and everything is visible.
+No environment variables are required.
 
 ## Editing content
 
-Everything on the page comes from `src/data/`:
+All portfolio content lives in typed modules under `src/data/`:
 
-| File | What it holds |
+| File | Contents |
 | --- | --- |
-| `profile.ts` | name, intro, links, the characteristics table, languages |
-| `projects.ts` | selected work (order = display order), plus "also on GitHub" |
-| `experience.ts` | internships, certificates, the CTF, education, the network diagram |
-| `stack.ts` | the tools in the marquee; `icon` is a key in `src/lib/icons.tsx` |
-| `offTheClock.ts` | the personal cards; fill in `chess elo` to show it |
-
-Project figures live in `public/films/`. The X-ray image is from Kermany et al., Chest X-Ray Images (Pneumonia), CC BY 4.0.
+| `profile.ts` | Identity card, hero headline, slash commands, about copy, and `zsh` lines |
+| `experience.ts` | Perimeter/intranet highlight metrics and internship history |
+| `projects.ts` | Featured projects, verification details, and architecture flows |
+| `labs.ts` | Security labs, mobile/SaaS case studies, and additional GitHub links |
+| `skills.ts` | Categorized skills matrix mapped to production and lab usage |
+| `education.ts` | ESTIN degree, coursework, final-year project, certifications, and languages |
 
 ## Deploy
 
-The repository is connected to Vercel; every push to `main` redeploys. Framework preset: Next.js, root directory `./`, no environment variables.
+Connected to Vercel on `main`. Framework preset: Next.js, root directory `./`, no environment variables required.

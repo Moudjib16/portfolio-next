@@ -1,10 +1,13 @@
 import AboutSection from "@/components/AboutSection";
+import ContactSection from "@/components/ContactSection";
+import EducationSection from "@/components/EducationSection";
 import ExperienceSection from "@/components/ExperienceSection";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import LabsSection from "@/components/LabsSection";
 import Navbar from "@/components/Navbar";
 import ProjectsSection from "@/components/ProjectsSection";
+import SkillsSection from "@/components/SkillsSection";
 
 export default function Home() {
   return (
@@ -29,6 +32,9 @@ export default function Home() {
 
             <ProjectsSection />
             <LabsSection />
+            <SkillsSection />
+            <EducationSection />
+            <ContactSection />
           </div>
         </div>
       </main>
