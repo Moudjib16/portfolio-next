@@ -115,10 +115,7 @@ export default function CommandPrompt() {
       setQuery("/");
       setActiveIndex(0);
       setOpen(true);
-
-      window.requestAnimationFrame(() => {
-        inputRef.current?.focus({ preventScroll: true });
-      });
+      inputRef.current?.focus({ preventScroll: true });
     };
 
     window.addEventListener("keydown", onGlobalKeyDown);
