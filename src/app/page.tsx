@@ -1,3 +1,5 @@
+import AboutSection from "@/components/AboutSection";
+import ExperienceSection from "@/components/ExperienceSection";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
@@ -14,6 +16,16 @@ export default function Home() {
       <Navbar />
       <main id="main">
         <Hero />
+
+        <div className="relative">
+          <div className="bg-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div className="relative mx-auto max-w-[1100px] space-y-24 px-5 py-20 sm:space-y-28 sm:py-24">
+            <div className="lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-14">
+              <AboutSection />
+              <ExperienceSection />
+            </div>
+          </div>
+        </div>
       </main>
       <Footer />
     </>
