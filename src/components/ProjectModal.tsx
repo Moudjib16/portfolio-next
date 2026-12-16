@@ -1,0 +1,352 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowRight, ExternalLink, X } from "lucide-react";
+import ProjectIllustration from "@/components/ProjectIllustrations";
+import type { ProjectItem } from "@/data/types";
+
+interface ProjectModalProps {
+  project: ProjectItem | null;
+  onClose: () => void;
+  restoreFocusTo: HTMLElement | null;
+}
+
+type ModalTab = "details" | "architecture";
+
+export default function ProjectModal({ project, onClose, restoreFocusTo }: ProjectModalProps) {
+  const [activeTab, setActiveTab] = useState<ModalTab>("details");
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!project) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const rafId = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      restoreFocusTo?.focus();
+    };
+  }, [project, onClose, restoreFocusTo]);
+
+  if (!project) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <p className="mb-1 text-[11px] text-muted-foreground">
+              <span className="text-primary" aria-hidden="true">
+                ●
+              </span>{" "}
+              <span className="font-semibold text-foreground">Inspect</span> ({project.id})
+            </p>
+            <h3 id="project-modal-title" className="text-lg font-semibold text-foreground sm:text-xl">
+              {project.title}
+            </h3>
+          </div>
+
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close project details"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-secondary/70 px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/70 hover:text-foreground"
+          >
+            <span>esc</span>
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Project inspection views"
+          className="flex items-center gap-2 border-b border-border bg-secondary/30 px-5 py-2.5 sm:px-6"
+        >
+          {(["details", "architecture"] as const).map((tab) => {
+            const isSelected = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                id={`tab-${tab}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`panel-${tab}`}
+                onClick={() => setActiveTab(tab)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  isSelected
+                    ? "bg-primary text-primary-foreground"
+                    : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {`// ${tab}`}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
+          {activeTab === "details" ? (
+            <div
+              id="panel-details"
+              role="tabpanel"
+              aria-labelledby="tab-details"
+              className="space-y-6"
+            >
+              <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {project.summary}
+              </p>
+
+              <ul className="flex flex-wrap gap-2">
+                {project.details.metrics.map((metric) => (
+                  <li
+                    key={metric}
+                    className="rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary"
+                  >
+                    {metric}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="aspect-video overflow-hidden rounded-xl border border-border bg-[#11110F]">
+                <ProjectIllustration kind={project.illustration} />
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-primary">{"// problem"}</h4>
+                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {project.details.problem}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-primary">{"// what it does"}</h4>
+                <ul className="space-y-2 border-l border-border pl-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {project.details.whatItDoes.map((item) => (
+                    <li key={item} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-4 top-0 font-semibold text-primary"
+                      >
+                        &gt;
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-primary">
+                  {"// verification & results"}
+                </h4>
+                <ul className="space-y-2 border-l border-border pl-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {project.details.verification.map((item) => (
+                    <li key={item} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-4 top-0 font-semibold text-primary"
+                      >
+                        &gt;
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-xs font-semibold text-primary">{"// tech stack"}</h4>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {project.details.techGroups.map((group) => (
+                    <div
+                      key={group.group}
+                      className="rounded-lg border border-border bg-secondary/40 p-3"
+                    >
+                      <p className="mb-2 text-[11px] font-semibold text-foreground">
+                        {group.group}
+                      </p>
+                      <ul className="flex flex-wrap gap-1.5">
+                        {group.items.map((item) => (
+                          <li
+                            key={item}
+                            className="rounded border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground"
+                          >
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div
+              id="panel-architecture"
+              role="tabpanel"
+              aria-labelledby="tab-architecture"
+              className="space-y-6"
+            >
+              <div className="rounded-xl border border-border bg-[#11110F] p-4 sm:p-5">
+                <p className="mb-4 text-[11px] text-muted-foreground">
+                  {"// data & control flow"}
+                </p>
+
+                <div className="flex flex-col items-stretch gap-2 lg:flex-row lg:items-center">
+                  {project.architecture.stages.map((stage, idx) => (
+                    <div
+                      key={stage.stage}
+                      className="flex flex-1 flex-col items-stretch gap-2 lg:flex-row lg:items-center"
+                    >
+                      <div className="flex-1 rounded-lg border border-dashed border-border bg-card/80 p-3">
+                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          {stage.stage}
+                        </p>
+                        <div className="space-y-2">
+                          {stage.nodes.map((node) => (
+                            <div
+                              key={node.title}
+                              className={`rounded-md border px-2.5 py-2 ${
+                                node.accent
+                                  ? "border-primary/70 bg-primary/10"
+                                  : "border-border bg-secondary/60"
+                              }`}
+                            >
+                              <p className="text-xs font-semibold text-foreground">
+                                {node.title}
+                              </p>
+                              <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                                {node.detail}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {idx < project.architecture.stages.length - 1 ? (
+                        <div
+                          aria-hidden="true"
+                          className="flex items-center justify-center py-0.5 text-primary lg:px-1"
+                        >
+                          <ArrowDown className="h-4 w-4 lg:hidden" />
+                          <ArrowRight className="hidden h-4 w-4 lg:block" />
+                        </div>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-primary">{"// walkthrough"}</h4>
+                <ul className="space-y-2 border-l border-border pl-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {project.architecture.walkthrough.map((step) => (
+                    <li key={step} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-4 top-0 font-semibold text-primary"
+                      >
+                        &gt;
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="text-xs font-semibold text-primary">
+                  {"// key design decisions"}
+                </h4>
+                <ul className="space-y-2 border-l border-border pl-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {project.architecture.decisions.map((decision) => (
+                    <li key={decision} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-4 top-0 font-semibold text-primary"
+                      >
+                        &gt;
+                      </span>
+                      <span>{decision}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary/30 px-5 py-3.5 sm:px-6">
+          <div className="text-xs text-muted-foreground">
+            {project.repoNote ? <span>{project.repoNote}</span> : <span>Verified implementation</span>}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {project.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/70 hover:text-primary"
+              >
+                <span>{link.label}</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

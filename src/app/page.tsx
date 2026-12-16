@@ -2,7 +2,9 @@ import AboutSection from "@/components/AboutSection";
 import ExperienceSection from "@/components/ExperienceSection";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
+import LabsSection from "@/components/LabsSection";
 import Navbar from "@/components/Navbar";
+import ProjectsSection from "@/components/ProjectsSection";
 
 export default function Home() {
   return (
@@ -24,6 +26,9 @@ export default function Home() {
               <AboutSection />
               <ExperienceSection />
             </div>
+
+            <ProjectsSection />
+            <LabsSection />
           </div>
         </div>
       </main>
