@@ -14,7 +14,7 @@ export default function Home() {
     <>
       <a
         href="#main"
-        className="skip-link rounded-md bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+        className="skip-link rounded-md bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground"
       >
         Skip to content
       </a>
@@ -23,7 +23,7 @@ export default function Home() {
         <Hero />
 
         <div className="relative">
-          <div className="bg-dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div className="bg-blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="relative mx-auto max-w-[1100px] space-y-24 px-5 py-20 sm:space-y-28 sm:py-24">
             <div className="lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-14">
               <AboutSection />

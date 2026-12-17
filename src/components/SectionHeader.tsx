@@ -3,8 +3,6 @@ interface SectionHeaderProps {
   eyebrow?: string;
   heading: string;
   subtitle?: string;
-  command?: string;
-  arg?: string;
 }
 
 const DEFAULT_TELEMETRY: Record<string, { index: string; eyebrow: string; title: string }> = {
