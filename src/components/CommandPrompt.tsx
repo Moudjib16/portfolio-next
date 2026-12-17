@@ -19,6 +19,13 @@ const PALETTE_ITEMS: PaletteAction[] = [
   })),
   {
     kind: "filter",
+    id: "filter-all",
+    command: "filter:all",
+    description: "Reset project filter to show all tracks",
+    track: "All",
+  },
+  {
+    kind: "filter",
     id: "filter-security",
     command: "filter:security",
     description: "Filter projects to Security track",
@@ -65,6 +72,7 @@ export default function CommandPrompt() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [shellOutput, setShellOutput] = useState<string | null>(null);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
@@ -100,6 +108,7 @@ export default function CommandPrompt() {
   const closePalette = useCallback((restoreFocus = true) => {
     setOpen(false);
     setQuery("");
+    setShellOutput(null);
     if (restoreFocus && lastFocusedRef.current) {
       const target = lastFocusedRef.current;
       lastFocusedRef.current = null;
@@ -130,7 +139,6 @@ export default function CommandPrompt() {
       }
 
       if (item.kind === "filter") {
-        setShellOutput(`Applied project track filter: ${item.track}`);
         closePalette(false);
         window.dispatchEvent(
           new CustomEvent("portfolio:filter-projects", {
@@ -167,6 +175,28 @@ export default function CommandPrompt() {
       if (open && event.key === "Escape") {
         event.preventDefault();
         closePalette(true);
+        return;
+      }
+
+      if (open && event.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusable.length > 0) {
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          const active = document.activeElement;
+
+          if (event.shiftKey) {
+            if (active === first || !dialogRef.current.contains(active)) {
+              event.preventDefault();
+              last.focus();
+            }
+          } else if (active === last || !dialogRef.current.contains(active)) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
         return;
       }
 
@@ -269,14 +299,19 @@ export default function CommandPrompt() {
     }
   };
 
+  const activeDescendantId =
+    open && safeActiveIndex >= 0 && filteredItems[safeActiveIndex]
+      ? `palette-option-${filteredItems[safeActiveIndex].id}`
+      : undefined;
+
+  useEffect(() => {
+    if (!open || !activeDescendantId) return;
+    document.getElementById(activeDescendantId)?.scrollIntoView({ block: "nearest" });
+  }, [open, activeDescendantId]);
+
   if (!open) {
     return null;
   }
-
-  const activeDescendantId =
-    safeActiveIndex >= 0 && filteredItems[safeActiveIndex]
-      ? `palette-option-${filteredItems[safeActiveIndex].id}`
-      : undefined;
 
   return (
     <div
@@ -288,6 +323,7 @@ export default function CommandPrompt() {
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Command and route jump palette"
