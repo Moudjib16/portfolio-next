@@ -1,20 +1,21 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Layers } from "lucide-react";
 import ProjectIllustration from "@/components/ProjectIllustrations";
+import type { ProjectModalTab } from "@/components/ProjectModal";
 import type { ProjectItem } from "@/data/types";
 
 interface ProjectCardProps {
   project: ProjectItem;
-  onInspect: (project: ProjectItem, triggerEl: HTMLElement | null) => void;
+  compact?: boolean;
+  onInspect: (project: ProjectItem, triggerEl: HTMLElement | null, tab?: ProjectModalTab) => void;
 }
 
-export default function ProjectCard({ project, onInspect }: ProjectCardProps) {
+export default function ProjectCard({ project, compact = false, onInspect }: ProjectCardProps) {
+  const verifiedReadout = project.details.metrics.join(" · ");
+
   return (
-    <article
-      onClick={(event) => onInspect(project, event.currentTarget)}
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-200 hover:border-primary/50"
-    >
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-200 hover:border-primary/50">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[3px] bg-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100"
@@ -32,18 +33,39 @@ export default function ProjectCard({ project, onInspect }: ProjectCardProps) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="mb-2.5 flex flex-wrap items-start justify-between gap-2">
+        <div
+          className={`mb-2.5 flex gap-2 ${
+            compact
+              ? "flex-col items-start"
+              : "flex-wrap items-start justify-between"
+          }`}
+        >
           <h3 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
-            {project.title}
+            <button
+              type="button"
+              onClick={(event) => onInspect(project, event.currentTarget, "overview")}
+              className="text-left focus:outline-none focus-visible:underline"
+            >
+              {project.title}
+            </button>
           </h3>
           <span className="shrink-0 rounded-md border border-primary/35 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-medium text-primary">
             {project.metric}
           </span>
         </div>
 
-        <p className="mb-4 font-sans text-sm leading-relaxed text-muted-foreground">
+        <p className="mb-3 font-sans text-sm leading-relaxed text-muted-foreground">
           {project.summary}
         </p>
+
+        {verifiedReadout ? (
+          <p className="mb-4 truncate rounded-md border border-border/70 bg-background/60 px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground">
+            <span className="mr-1.5 text-status-live" aria-hidden="true">
+              ✓
+            </span>
+            <span title={verifiedReadout}>{verifiedReadout}</span>
+          </p>
+        ) : null}
 
         <ul className="mb-5 flex flex-wrap gap-1.5" aria-label={`${project.title} stack`}>
           {project.stack.map((tech) => (
@@ -59,10 +81,7 @@ export default function ProjectCard({ project, onInspect }: ProjectCardProps) {
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/80 pt-3.5">
           <button
             type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onInspect(project, event.currentTarget);
-            }}
+            onClick={(event) => onInspect(project, event.currentTarget, "overview")}
             className="rounded-md border border-border bg-secondary px-3 py-1.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary/70 hover:text-primary"
           >
             Inspect Spec
@@ -76,16 +95,22 @@ export default function ProjectCard({ project, onInspect }: ProjectCardProps) {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(event) => event.stopPropagation()}
                   className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/70 hover:text-foreground"
                 >
                   <span>{link.label}</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               ))
-            ) : project.repoNote ? (
-              <span className="font-mono text-[11px] text-muted-foreground">{project.repoNote}</span>
-            ) : null}
+            ) : (
+              <button
+                type="button"
+                onClick={(event) => onInspect(project, event.currentTarget, "architecture")}
+                className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1.5 font-mono text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary/15"
+              >
+                <Layers className="h-3 w-3" aria-hidden="true" />
+                <span>Architecture</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

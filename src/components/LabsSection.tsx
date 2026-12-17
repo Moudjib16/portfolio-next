@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import ProjectCard from "@/components/ProjectCard";
-import ProjectModal from "@/components/ProjectModal";
+import ProjectModal, { type ProjectModalTab } from "@/components/ProjectModal";
 import SectionHeader from "@/components/SectionHeader";
 import { alsoOnGithub, labs } from "@/data/labs";
 import type { ProjectItem } from "@/data/types";
 
 export default function LabsSection() {
   const [selected, setSelected] = useState<ProjectItem | null>(null);
+  const [modalTab, setModalTab] = useState<ProjectModalTab>("overview");
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
 
   return (
@@ -26,8 +27,10 @@ export default function LabsSection() {
           <ProjectCard
             key={lab.id}
             project={lab}
-            onInspect={(item, el) => {
+            compact
+            onInspect={(item, el, tab = "overview") => {
               setTriggerEl(el);
+              setModalTab(tab);
               setSelected(item);
             }}
           />
@@ -64,8 +67,8 @@ export default function LabsSection() {
       </div>
 
       <ProjectModal
-        key={selected?.id ?? "closed"}
         project={selected}
+        initialTab={modalTab}
         onClose={() => setSelected(null)}
         restoreFocusTo={triggerEl}
       />

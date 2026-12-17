@@ -2,24 +2,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ProjectCard from "@/components/ProjectCard";
-import ProjectModal from "@/components/ProjectModal";
+import ProjectModal, { type ProjectModalTab } from "@/components/ProjectModal";
 import SectionHeader from "@/components/SectionHeader";
 import { projects } from "@/data/projects";
 import type { ProjectItem } from "@/data/types";
 
-const TRACKS = ["All", "Security", "Cloud & Network", "Systems & Go", "AI / ML"] as const;
+const TRACKS = ["All", "Security", "Cloud & Network", "Systems & Go"] as const;
 type DomainTrack = (typeof TRACKS)[number];
 
 const PROJECT_TRACKS: Record<string, DomainTrack[]> = {
   "university-utm": ["Security", "Cloud & Network"],
   "bittorrent-go": ["Systems & Go", "Cloud & Network"],
-  "packet-router-rl": ["Security", "AI / ML"],
+  "packet-router-rl": ["Security"],
   "hospital-portal": ["Security", "Cloud & Network", "Systems & Go"],
 };
 
 export default function ProjectsSection() {
   const [activeTrack, setActiveTrack] = useState<DomainTrack>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
+  const [modalTab, setModalTab] = useState<ProjectModalTab>("overview");
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -93,8 +94,9 @@ export default function ProjectsSection() {
           <ProjectCard
             key={project.id}
             project={project}
-            onInspect={(item, el) => {
+            onInspect={(item, el, tab = "overview") => {
               setTriggerEl(el);
+              setModalTab(tab);
               setSelected(item);
             }}
           />
@@ -102,8 +104,8 @@ export default function ProjectsSection() {
       </div>
 
       <ProjectModal
-        key={selected?.id ?? "closed"}
         project={selected}
+        initialTab={modalTab}
         onClose={() => setSelected(null)}
         restoreFocusTo={triggerEl}
       />

@@ -161,10 +161,6 @@ export const skillCategories: SkillCategory[] = [
         usage: "stored workspace documents and conversations in SupportPilot and trip data in Fi Tri9i",
       },
       {
-        name: "Redis",
-        usage: "used for rate limiting and session state in full-stack systems projects",
-      },
-      {
         name: "Auth.js",
         usage: "implemented JWT sessions and RBAC in the hospital operative-report portal",
       },
