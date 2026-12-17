@@ -1,31 +1,42 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ExternalLink, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import ProjectIllustration from "@/components/ProjectIllustrations";
 import type { ProjectItem } from "@/data/types";
 
+export type ProjectModalTab = "overview" | "architecture";
+
 interface ProjectModalProps {
   project: ProjectItem | null;
+  initialTab?: ProjectModalTab;
   onClose: () => void;
   restoreFocusTo: HTMLElement | null;
 }
 
-type ModalTab = "overview" | "architecture";
-
-const TABS: { id: ModalTab; label: string }[] = [
+const TABS: { id: ProjectModalTab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "architecture", label: "Architecture & Verification" },
 ];
 
-export default function ProjectModal({ project, onClose, restoreFocusTo }: ProjectModalProps) {
-  const [activeTab, setActiveTab] = useState<ModalTab>("overview");
+interface ProjectModalContentProps {
+  project: ProjectItem;
+  initialTab: ProjectModalTab;
+  onClose: () => void;
+  restoreFocusTo: HTMLElement | null;
+}
+
+function ProjectModalContent({
+  project,
+  initialTab,
+  onClose,
+  restoreFocusTo,
+}: ProjectModalContentProps) {
+  const [activeTab, setActiveTab] = useState<ProjectModalTab>(initialTab);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!project) return;
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -66,9 +77,7 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
       document.body.style.overflow = previousOverflow;
       restoreFocusTo?.focus();
     };
-  }, [project, onClose, restoreFocusTo]);
-
-  if (!project) return null;
+  }, [onClose, restoreFocusTo]);
 
   return (
     <div
@@ -234,24 +243,40 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
             >
               <div className="rounded-xl border border-border bg-[#0B0F14] p-4 sm:p-5">
                 <p className="mb-4 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-                  DATA &amp; CONTROL FLOW
+                  DATA &amp; CONTROL FLOW ({project.architecture.stages.length} STAGES)
                 </p>
 
-                <div className="flex flex-col items-stretch gap-2 lg:flex-row lg:items-center">
-                  {project.architecture.stages.map((stage, idx) => (
-                    <div
-                      key={stage.stage}
-                      className="flex flex-1 flex-col items-stretch gap-2 lg:flex-row lg:items-center"
-                    >
-                      <div className="flex-1 rounded-lg border border-dashed border-border bg-card/85 p-3">
-                        <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          {stage.stage}
-                        </p>
-                        <div className="space-y-2">
+                <ol className="grid gap-3 sm:grid-cols-2">
+                  {project.architecture.stages.map((stage, idx) => {
+                    const stageNumber = String(idx + 1).padStart(2, "0");
+                    const stageTitle = stage.stage.replace(/^\d+\s*[·.-]\s*/, "");
+                    const isLastOdd =
+                      idx === project.architecture.stages.length - 1 &&
+                      project.architecture.stages.length % 2 === 1;
+                    return (
+                      <li
+                        key={stage.stage}
+                        className={`rounded-lg border border-dashed border-border bg-card/85 p-3.5 ${
+                          isLastOdd ? "sm:col-span-2" : ""
+                        }`}
+                      >
+                        <div className="mb-2.5 flex items-center gap-2">
+                          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-primary/40 bg-primary/10 px-1.5 font-mono text-[10px] font-semibold text-primary">
+                            {stageNumber}
+                          </span>
+                          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                            {stageTitle}
+                          </p>
+                        </div>
+                        <div
+                          className={`grid gap-2 ${
+                            isLastOdd && stage.nodes.length > 1 ? "sm:grid-cols-2" : ""
+                          }`}
+                        >
                           {stage.nodes.map((node) => (
                             <div
                               key={node.title}
-                              className={`rounded-md border px-2.5 py-2 ${
+                              className={`rounded-md border px-3 py-2 ${
                                 node.accent
                                   ? "border-primary/70 bg-primary/10"
                                   : "border-border bg-secondary/70"
@@ -260,26 +285,16 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
                               <p className="font-mono text-xs font-semibold text-foreground">
                                 {node.title}
                               </p>
-                              <p className="mt-0.5 font-sans text-[11px] leading-snug text-muted-foreground">
+                              <p className="mt-0.5 font-sans text-xs leading-snug text-muted-foreground">
                                 {node.detail}
                               </p>
                             </div>
                           ))}
                         </div>
-                      </div>
-
-                      {idx < project.architecture.stages.length - 1 ? (
-                        <div
-                          aria-hidden="true"
-                          className="flex items-center justify-center py-0.5 text-primary lg:px-1"
-                        >
-                          <ArrowDown className="h-4 w-4 lg:hidden" />
-                          <ArrowRight className="hidden h-4 w-4 lg:block" />
-                        </div>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
 
               <div className="space-y-2">
@@ -365,5 +380,24 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ProjectModal({
+  project,
+  initialTab = "overview",
+  onClose,
+  restoreFocusTo,
+}: ProjectModalProps) {
+  if (!project) return null;
+
+  return (
+    <ProjectModalContent
+      key={`${project.id}-${initialTab}`}
+      project={project}
+      initialTab={initialTab}
+      onClose={onClose}
+      restoreFocusTo={restoreFocusTo}
+    />
   );
 }

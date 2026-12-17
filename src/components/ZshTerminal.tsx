@@ -9,11 +9,14 @@ interface ShellEntry {
   command: string;
   lines: string[];
   status?: "ok" | "err";
+  tabular?: boolean;
 }
 
 const QUICK_COMMANDS = ["whoami", "uname -a", "ss -tulpn", "cat certs.txt"] as const;
 
-function resolveCommand(raw: string): { lines: string[]; status: "ok" | "err" } | "CLEAR" {
+function resolveCommand(
+  raw: string,
+): { lines: string[]; status: "ok" | "err"; tabular?: boolean } | "CLEAR" {
   const cmd = raw.trim().replace(/\s+/g, " ").toLowerCase();
 
   if (cmd === "clear") {
@@ -45,12 +48,13 @@ function resolveCommand(raw: string): { lines: string[]; status: "ok" | "err" } 
   if (cmd === "ss -tulpn") {
     return {
       status: "ok",
+      tabular: true,
       lines: [
-        "PROTO STATE  LOCAL:PORT        SERVICE",
-        "tcp   LISTEN 0.0.0.0:443       nginx (Odoo Single Window · Let's Encrypt TLS)",
-        "tcp   LISTEN 10.0.10.1:3128    squid (transparent TLS proxy · internal CA)",
-        "tcp   LISTEN 10.0.20.5:5432    postgres (hospital intranet portal · LAN-only)",
-        "udp   UNCONN 0.0.0.0:2055      ntopng / suricata (WAN IPS + LAN IDS)",
+        "PROTO STATE  LOCAL:PORT      SERVICE",
+        "tcp   LISTEN 0.0.0.0:443     nginx (Odoo Single Window · Let's Encrypt TLS)",
+        "tcp   LISTEN lan:3128        squid (transparent TLS proxy · internal CA)",
+        "tcp   LISTEN lan-only:5432   postgres (hospital intranet portal · LAN-only)",
+        "udp   UNCONN 0.0.0.0:2055    ntopng / suricata (WAN IPS + LAN IDS)",
       ],
     };
   }
@@ -127,7 +131,13 @@ export default function ZshTerminal() {
     const id = nextIdRef.current++;
     setEntries((prev) => [
       ...prev.slice(-4),
-      { id, command: trimmed, lines: result.lines, status: result.status },
+      {
+        id,
+        command: trimmed,
+        lines: result.lines,
+        status: result.status,
+        tabular: result.tabular,
+      },
     ]);
 
     window.requestAnimationFrame(() => {
@@ -216,22 +226,30 @@ export default function ZshTerminal() {
                 </span>
                 <span className="font-medium">{entry.command}</span>
               </div>
-              <div className="space-y-0.5 pl-4">
-                {entry.lines.map((line) => (
-                  <p
-                    key={line}
-                    className={
-                      entry.status === "err"
-                        ? "text-amber-400"
-                        : line.startsWith("[PASS]")
-                          ? "text-status-live"
-                          : "break-words text-muted-foreground"
-                    }
-                  >
-                    {line}
-                  </p>
-                ))}
-              </div>
+              {entry.tabular ? (
+                <div className="overflow-x-auto pl-4">
+                  <pre className="whitespace-pre font-mono text-xs leading-relaxed text-muted-foreground">
+                    {entry.lines.join("\n")}
+                  </pre>
+                </div>
+              ) : (
+                <div className="space-y-0.5 pl-4">
+                  {entry.lines.map((line) => (
+                    <p
+                      key={line}
+                      className={
+                        entry.status === "err"
+                          ? "text-amber-400"
+                          : line.startsWith("[PASS]")
+                            ? "text-status-live"
+                            : "break-words text-muted-foreground"
+                      }
+                    >
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              )}
             </div>
           ))
         )}

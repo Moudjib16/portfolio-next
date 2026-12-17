@@ -94,7 +94,7 @@ export default function Navbar() {
           <span className="sm:hidden">Abdelmoudjib</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-5 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex">
           {navCommands.map((item) => {
             const isActive = activeId === item.id;
             return (
@@ -149,7 +149,7 @@ export default function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card/80 text-foreground transition-colors hover:border-primary/60 hover:text-primary md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card/80 text-foreground transition-colors hover:border-primary/60 hover:text-primary lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -164,7 +164,7 @@ export default function Navbar() {
         <nav
           id="mobile-nav"
           aria-label="Mobile navigation"
-          className="border-t border-border bg-background/95 px-5 py-4 backdrop-blur-md md:hidden"
+          className="border-t border-border bg-background/95 px-5 py-4 backdrop-blur-md lg:hidden"
         >
           <div className="mb-3 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-status-live" />
