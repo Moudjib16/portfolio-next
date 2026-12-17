@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { Space_Grotesk } from "next/font/google";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 import { profile } from "@/data/profile";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
 
 const title = `${profile.name} — Security, Network Infrastructure & Systems`;
 const description =
@@ -57,12 +65,12 @@ const jsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#151513",
+  themeColor: "#0B0F14",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`dark ${spaceGrotesk.variable}`}>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>

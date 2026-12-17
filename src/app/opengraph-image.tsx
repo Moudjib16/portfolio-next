@@ -15,41 +15,94 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#151513",
-          color: "#F5F4EE",
+          backgroundColor: "#0B0F14",
+          backgroundImage:
+            "linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px)",
+          backgroundSize: "40px 40px",
+          color: "#F1F5F9",
           padding: "56px 64px",
-          fontFamily: "monospace",
-          border: "2px solid #31312E",
+          fontFamily: "sans-serif",
+          border: "2px solid #1E293B",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 48,
+                height: 48,
+                borderRadius: 10,
+                backgroundColor: "#111720",
+                border: "1.5px solid #22D3EE",
+                fontFamily: "monospace",
+                fontSize: 22,
+                fontWeight: 700,
+                color: "#22D3EE",
+              }}
+            >
+              {profile.monogram}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                backgroundColor: "#111720",
+                border: "1px solid #1E293B",
+                borderRadius: 8,
+                padding: "8px 16px",
+                fontFamily: "monospace",
+                fontSize: 20,
+                color: "#94A3B8",
+              }}
+            >
+              <span style={{ color: "#34D399" }}>●</span>
+              <span style={{ color: "#F1F5F9" }}>STATUS: AVAILABLE</span>
+            </div>
+          </div>
+
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              gap: 12,
-              backgroundColor: "#292927",
-              border: "1px solid #31312E",
-              borderRadius: 8,
-              padding: "8px 16px",
-              fontSize: 22,
-              color: "#F5F4EE",
+              fontFamily: "monospace",
+              fontSize: 19,
+              color: "#94A3B8",
             }}
           >
-            <span style={{ color: "#D97757" }}>●</span>
-            <span>cwd: {profile.identity.cwd}</span>
-          </div>
-          <div style={{ display: "flex", fontSize: 20, color: "#B1AFA6" }}>
             {profile.location}
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ display: "flex", fontSize: 68, fontWeight: 700, lineHeight: 1.08, letterSpacing: "-0.02em" }}>
+          <div
+            style={{
+              display: "flex",
+              fontFamily: "monospace",
+              fontSize: 18,
+              letterSpacing: "0.14em",
+              color: "#22D3EE",
+              textTransform: "uppercase",
+            }}
+          >
+            SYSTEMS · SECURITY · CLOUD · NETWORK INFRASTRUCTURE
+          </div>
+          <div
+            style={{
+              display: "flex",
+              fontSize: 66,
+              fontWeight: 700,
+              lineHeight: 1.08,
+              letterSpacing: "-0.02em",
+              color: "#F1F5F9",
+            }}
+          >
             {profile.name}
           </div>
-          <div style={{ display: "flex", fontSize: 28, color: "#B1AFA6", maxWidth: 960, lineHeight: 1.4 }}>
-            Security, network infrastructure, Linux hosting, and reliable systems engineering.
+          <div style={{ display: "flex", fontSize: 27, color: "#94A3B8", maxWidth: 960, lineHeight: 1.4 }}>
+            Network defense, Linux infrastructure, TLS/PKI, Go networking tools, and reliable production systems.
           </div>
         </div>
 
@@ -58,22 +111,23 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid #31312E",
+            borderTop: "1px solid #1E293B",
             paddingTop: 24,
-            fontSize: 22,
+            fontFamily: "monospace",
+            fontSize: 21,
           }}
         >
-          <span style={{ color: "#B1AFA6" }}>github.com/Moudjib16</span>
+          <span style={{ color: "#94A3B8" }}>github.com/Moudjib16</span>
           <span
             style={{
-              backgroundColor: "#D97757",
-              color: "#151513",
-              padding: "6px 14px",
+              backgroundColor: "#22D3EE",
+              color: "#06121A",
+              padding: "6px 16px",
               borderRadius: 6,
               fontWeight: 700,
             }}
           >
-            /projects · /labs
+            /projects · /labs · /skills
           </span>
         </div>
       </div>
