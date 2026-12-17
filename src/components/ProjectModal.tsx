@@ -11,10 +11,15 @@ interface ProjectModalProps {
   restoreFocusTo: HTMLElement | null;
 }
 
-type ModalTab = "details" | "architecture";
+type ModalTab = "overview" | "architecture";
+
+const TABS: { id: ModalTab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "architecture", label: "Architecture & Verification" },
+];
 
 export default function ProjectModal({ project, onClose, restoreFocusTo }: ProjectModalProps) {
-  const [activeTab, setActiveTab] = useState<ModalTab>("details");
+  const [activeTab, setActiveTab] = useState<ModalTab>("overview");
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -67,7 +72,7 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -83,13 +88,16 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="mb-1 text-[11px] text-muted-foreground">
-              <span className="text-primary" aria-hidden="true">
-                ●
-              </span>{" "}
-              <span className="font-semibold text-foreground">Inspect</span> ({project.id})
+            <p className="mb-1 flex items-center gap-2 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+              <span className="h-1.5 w-1.5 rounded-[2px] bg-primary" aria-hidden="true" />
+              <span className="text-primary">SPEC</span>
+              <span aria-hidden="true">{"//"}</span>
+              <span>{project.id}</span>
             </p>
-            <h3 id="project-modal-title" className="text-lg font-semibold text-foreground sm:text-xl">
+            <h3
+              id="project-modal-title"
+              className="font-sans text-lg font-bold tracking-tight text-foreground sm:text-xl"
+            >
               {project.title}
             </h3>
           </div>
@@ -98,8 +106,8 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Close project details"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-secondary/70 px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/70 hover:text-foreground"
+            aria-label="Close project specification"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-secondary/80 px-2.5 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/70 hover:text-foreground"
           >
             <span>esc</span>
             <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -108,41 +116,41 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
 
         <div
           role="tablist"
-          aria-label="Project inspection views"
-          className="flex items-center gap-2 border-b border-border bg-secondary/30 px-5 py-2.5 sm:px-6"
+          aria-label="Project specification views"
+          className="flex items-center gap-2 border-b border-border bg-background/60 px-5 py-2.5 sm:px-6"
         >
-          {(["details", "architecture"] as const).map((tab) => {
-            const isSelected = activeTab === tab;
+          {TABS.map((tab) => {
+            const isSelected = activeTab === tab.id;
             return (
               <button
-                key={tab}
-                id={`tab-${tab}`}
+                key={tab.id}
+                id={`tab-${tab.id}`}
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                aria-controls={`panel-${tab}`}
-                onClick={() => setActiveTab(tab)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                aria-controls={`panel-${tab.id}`}
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
                   isSelected
                     ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                    : "border border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
                 }`}
               >
-                {`// ${tab}`}
+                {tab.label}
               </button>
             );
           })}
         </div>
 
         <div className="overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
-          {activeTab === "details" ? (
+          {activeTab === "overview" ? (
             <div
-              id="panel-details"
+              id="panel-overview"
               role="tabpanel"
-              aria-labelledby="tab-details"
+              aria-labelledby="tab-overview"
               className="space-y-6"
             >
-              <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              <p className="font-sans text-sm leading-relaxed text-muted-foreground">
                 {project.summary}
               </p>
 
@@ -150,51 +158,36 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
                 {project.details.metrics.map((metric) => (
                   <li
                     key={metric}
-                    className="rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] font-medium text-primary"
+                    className="rounded-md border border-primary/35 bg-primary/10 px-2.5 py-1 font-mono text-[11px] font-medium text-primary"
                   >
                     {metric}
                   </li>
                 ))}
               </ul>
 
-              <div className="aspect-video overflow-hidden rounded-xl border border-border bg-[#11110F]">
+              <div className="aspect-video overflow-hidden rounded-xl border border-border bg-[#0B0F14]">
                 <ProjectIllustration kind={project.illustration} />
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-primary">{"// problem"}</h4>
-                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                <h4 className="font-mono text-xs font-semibold tracking-wider text-primary uppercase">
+                  01 // Problem Context
+                </h4>
+                <p className="font-sans text-sm leading-relaxed text-muted-foreground">
                   {project.details.problem}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-primary">{"// what it does"}</h4>
-                <ul className="space-y-2 border-l border-border pl-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                <h4 className="font-mono text-xs font-semibold tracking-wider text-primary uppercase">
+                  02 // Core Capabilities
+                </h4>
+                <ul className="space-y-2 border-l border-border pl-4 font-sans text-sm leading-relaxed text-muted-foreground">
                   {project.details.whatItDoes.map((item) => (
                     <li key={item} className="relative">
                       <span
                         aria-hidden="true"
-                        className="absolute -left-4 top-0 font-semibold text-primary"
-                      >
-                        &gt;
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-primary">
-                  {"// verification & results"}
-                </h4>
-                <ul className="space-y-2 border-l border-border pl-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  {project.details.verification.map((item) => (
-                    <li key={item} className="relative">
-                      <span
-                        aria-hidden="true"
-                        className="absolute -left-4 top-0 font-semibold text-primary"
+                        className="absolute -left-4 top-0 font-mono text-xs font-semibold text-primary"
                       >
                         &gt;
                       </span>
@@ -205,21 +198,23 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold text-primary">{"// tech stack"}</h4>
+                <h4 className="font-mono text-xs font-semibold tracking-wider text-primary uppercase">
+                  03 // Technical Stack
+                </h4>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {project.details.techGroups.map((group) => (
                     <div
                       key={group.group}
-                      className="rounded-lg border border-border bg-secondary/40 p-3"
+                      className="rounded-lg border border-border bg-background/60 p-3"
                     >
-                      <p className="mb-2 text-[11px] font-semibold text-foreground">
+                      <p className="mb-2 font-mono text-[11px] font-semibold text-foreground">
                         {group.group}
                       </p>
                       <ul className="flex flex-wrap gap-1.5">
                         {group.items.map((item) => (
                           <li
                             key={item}
-                            className="rounded border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground"
+                            className="rounded border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
                           >
                             {item}
                           </li>
@@ -237,9 +232,9 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
               aria-labelledby="tab-architecture"
               className="space-y-6"
             >
-              <div className="rounded-xl border border-border bg-[#11110F] p-4 sm:p-5">
-                <p className="mb-4 text-[11px] text-muted-foreground">
-                  {"// data & control flow"}
+              <div className="rounded-xl border border-border bg-[#0B0F14] p-4 sm:p-5">
+                <p className="mb-4 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                  DATA &amp; CONTROL FLOW
                 </p>
 
                 <div className="flex flex-col items-stretch gap-2 lg:flex-row lg:items-center">
@@ -248,8 +243,8 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
                       key={stage.stage}
                       className="flex flex-1 flex-col items-stretch gap-2 lg:flex-row lg:items-center"
                     >
-                      <div className="flex-1 rounded-lg border border-dashed border-border bg-card/80 p-3">
-                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <div className="flex-1 rounded-lg border border-dashed border-border bg-card/85 p-3">
+                        <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                           {stage.stage}
                         </p>
                         <div className="space-y-2">
@@ -259,13 +254,13 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
                               className={`rounded-md border px-2.5 py-2 ${
                                 node.accent
                                   ? "border-primary/70 bg-primary/10"
-                                  : "border-border bg-secondary/60"
+                                  : "border-border bg-secondary/70"
                               }`}
                             >
-                              <p className="text-xs font-semibold text-foreground">
+                              <p className="font-mono text-xs font-semibold text-foreground">
                                 {node.title}
                               </p>
-                              <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                              <p className="mt-0.5 font-sans text-[11px] leading-snug text-muted-foreground">
                                 {node.detail}
                               </p>
                             </div>
@@ -288,13 +283,15 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-primary">{"// walkthrough"}</h4>
-                <ul className="space-y-2 border-l border-border pl-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                <h4 className="font-mono text-xs font-semibold tracking-wider text-primary uppercase">
+                  01 // Execution Walkthrough
+                </h4>
+                <ul className="space-y-2 border-l border-border pl-4 font-sans text-sm leading-relaxed text-muted-foreground">
                   {project.architecture.walkthrough.map((step) => (
                     <li key={step} className="relative">
                       <span
                         aria-hidden="true"
-                        className="absolute -left-4 top-0 font-semibold text-primary"
+                        className="absolute -left-4 top-0 font-mono text-xs font-semibold text-primary"
                       >
                         &gt;
                       </span>
@@ -305,15 +302,34 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-semibold text-primary">
-                  {"// key design decisions"}
+                <h4 className="font-mono text-xs font-semibold tracking-wider text-status-live uppercase">
+                  02 // Verification &amp; Results
                 </h4>
-                <ul className="space-y-2 border-l border-border pl-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                <ul className="space-y-2 border-l border-status-live/40 pl-4 font-sans text-sm leading-relaxed text-muted-foreground">
+                  {project.details.verification.map((item) => (
+                    <li key={item} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-4 top-0 font-mono text-xs font-semibold text-status-live"
+                      >
+                        +
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-mono text-xs font-semibold tracking-wider text-primary uppercase">
+                  03 // Key Design Decisions
+                </h4>
+                <ul className="space-y-2 border-l border-border pl-4 font-sans text-sm leading-relaxed text-muted-foreground">
                   {project.architecture.decisions.map((decision) => (
                     <li key={decision} className="relative">
                       <span
                         aria-hidden="true"
-                        className="absolute -left-4 top-0 font-semibold text-primary"
+                        className="absolute -left-4 top-0 font-mono text-xs font-semibold text-primary"
                       >
                         &gt;
                       </span>
@@ -326,8 +342,9 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary/30 px-5 py-3.5 sm:px-6">
-          <div className="text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/60 px-5 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-status-live" aria-hidden="true" />
             {project.repoNote ? <span>{project.repoNote}</span> : <span>Verified implementation</span>}
           </div>
 
@@ -338,7 +355,7 @@ export default function ProjectModal({ project, onClose, restoreFocusTo }: Proje
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/70 hover:text-primary"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary/70 hover:text-primary"
               >
                 <span>{link.label}</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

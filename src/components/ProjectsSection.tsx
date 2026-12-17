@@ -1,27 +1,95 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ProjectCard from "@/components/ProjectCard";
 import ProjectModal from "@/components/ProjectModal";
 import SectionHeader from "@/components/SectionHeader";
 import { projects } from "@/data/projects";
 import type { ProjectItem } from "@/data/types";
 
+const TRACKS = ["All", "Security", "Cloud & Network", "Systems & Go", "AI / ML"] as const;
+type DomainTrack = (typeof TRACKS)[number];
+
+const PROJECT_TRACKS: Record<string, DomainTrack[]> = {
+  "university-utm": ["Security", "Cloud & Network"],
+  "bittorrent-go": ["Systems & Go", "Cloud & Network"],
+  "packet-router-rl": ["Security", "AI / ML"],
+  "hospital-portal": ["Security", "Cloud & Network", "Systems & Go"],
+};
+
 export default function ProjectsSection() {
+  const [activeTrack, setActiveTrack] = useState<DomainTrack>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const handleFilterEvent = (event: Event) => {
+      const custom = event as CustomEvent<{ track?: string }>;
+      const requested = custom.detail?.track;
+      if (requested && (TRACKS as readonly string[]).includes(requested)) {
+        setActiveTrack(requested as DomainTrack);
+      }
+    };
+
+    window.addEventListener("portfolio:filter-projects", handleFilterEvent);
+    return () => window.removeEventListener("portfolio:filter-projects", handleFilterEvent);
+  }, []);
+
+  const filteredProjects = useMemo(() => {
+    if (activeTrack === "All") return projects;
+    return projects.filter((project) => PROJECT_TRACKS[project.id]?.includes(activeTrack));
+  }, [activeTrack]);
+
+  const countForTrack = (track: DomainTrack) => {
+    if (track === "All") return projects.length;
+    return projects.filter((project) => PROJECT_TRACKS[project.id]?.includes(track)).length;
+  };
 
   return (
     <section id="projects">
       <SectionHeader
-        command="Glob"
-        arg="projects/*"
-        heading="/projects"
-        subtitle="Click a project to inspect the details and system architecture."
+        index="03"
+        eyebrow="SYSTEMS & SECURITY"
+        heading="Systems & Security"
+        subtitle="Filter by engineering track or inspect any project for architecture, verification, and design decisions."
       />
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {projects.map((project) => (
+      <div
+        role="group"
+        aria-label="Filter projects by engineering domain"
+        className="mb-6 flex flex-wrap items-center gap-2"
+      >
+        {TRACKS.map((track) => {
+          const isActive = activeTrack === track;
+          return (
+            <button
+              key={track}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setActiveTrack(track)}
+              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-xs transition-all duration-200 ${
+                isActive
+                  ? "border-primary bg-primary/15 text-primary shadow-sm"
+                  : "border-border bg-card/80 text-muted-foreground hover:border-primary/50 hover:text-foreground"
+              }`}
+            >
+              <span>{track}</span>
+              <span
+                className={`rounded px-1.5 py-0.5 text-[10px] ${
+                  isActive
+                    ? "bg-primary/20 text-primary"
+                    : "bg-secondary text-muted-foreground"
+                }`}
+              >
+                {countForTrack(track)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-6 transition-all duration-300 sm:grid-cols-2">
+        {filteredProjects.map((project) => (
           <ProjectCard
             key={project.id}
             project={project}
