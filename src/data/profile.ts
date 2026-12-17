@@ -9,26 +9,12 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/abdelmoudjib-zerrougue-56a1aa260/",
   siteUrl: "https://portfolio-moudjib16.vercel.app",
 
-  identity: {
-    greeting: "Welcome to my portfolio",
-    cwd: "~/moudjib",
-    role: "security & network infrastructure · Constantine, Algeria",
-    status: "open to security, infrastructure & systems work",
-  },
-
   heroHeadline: [
     { text: "I'm Abdelmoudjib,", muted: false },
     { text: "an engineer who", muted: true },
     { text: "hardens networks", muted: false },
     { text: "and ships reliable systems.", muted: true },
   ] as const,
-
-  commandPlaceholders: [
-    'Try "/projects"',
-    'Try "/experience"',
-    'Try "/skills"',
-    'Try "/contact"',
-  ],
 
   aboutParagraphs: [
     "Final-year AI & Data Science engineering student at ESTIN (Constantine, Algeria, graduating 2027) focused on network defense, Linux service hosting, and software with strict access boundaries.",

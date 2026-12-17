@@ -3,8 +3,8 @@ import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
 
 const IDENTITY_ITEMS = [
-  { label: "Security & Infra · DZ", highlight: true },
-  { label: "sec / cloud / net", highlight: false },
+  { label: "Security / Cloud / Net", highlight: true },
+  { label: "Constantine, DZ", highlight: false },
   { label: "ESTIN '27", highlight: false },
   { label: "EN C1", highlight: false },
 ] as const;
@@ -13,22 +13,22 @@ const VERIFIED_SNAPSHOT = [
   {
     label: "Perimeter UTM",
     summary: "pfSense 2.7 + Suricata IPS/IDS, nmap-verified (Constantine 3)",
-    href: "#projects",
+    href: "#project-university-utm",
   },
   {
     label: "Intranet App",
     summary: "LAN-only RBAC hospital portal in active use (EHS Sidi Mabrouk)",
-    href: "#projects",
+    href: "#project-hospital-portal",
   },
   {
     label: "Systems / Go",
     summary: "BitTorrent v1 CLI (~2,200 LOC, 29 offline tests)",
-    href: "#projects",
+    href: "#project-bittorrent-go",
   },
   {
     label: "Security Labs",
     summary: "55 picoCTF write-ups + NexTrace CTF 2025",
-    href: "#labs",
+    href: "#project-ctf-writeups",
   },
 ] as const;
 

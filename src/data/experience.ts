@@ -20,7 +20,7 @@ export const experiences: ExperienceItem[] = [
     organization: "EHS Mother & Child Hospital of Sidi Mabrouk — Obstetrics & Gynecology Dept.",
     location: "Constantine",
     bullets: [
-      "Built and deployed the internal web portal replacing paper operative reports (patient records, caesarean and scheduled-operation reports, statistics dashboard, print-ready PDFs) — detailed under Hospital Operative-Report Portal in Systems & Security.",
+      "Built and deployed the internal web portal replacing paper operative reports (patient records, caesarean and scheduled-operation reports, statistics dashboard, print-ready PDFs) — detailed under Operative Report Portal in Systems & Security.",
       "Implemented role-based access control (ADMIN / DOCTOR), bcrypt password hashing, JWT sessions via Auth.js v5, server-side validation, and accent-tolerant French full-text search on PostgreSQL tsvector.",
       "Deployed on the hospital's internal server and database (LAN-only), with a separate public demo on Vercel + Neon.",
     ],
