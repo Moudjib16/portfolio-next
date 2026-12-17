@@ -12,10 +12,17 @@ interface ProjectCardProps {
 }
 
 export default function ProjectCard({ project, compact = false, onInspect }: ProjectCardProps) {
-  const verifiedReadout = project.details.metrics.join(" · ");
+  const primaryMetric = project.metric.trim().toLowerCase();
+  const extraMetrics = project.details.metrics.filter(
+    (entry) => entry.trim().toLowerCase() !== primaryMetric,
+  );
+  const verifiedReadout = extraMetrics.join(" · ");
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-200 hover:border-primary/50">
+    <article
+      id={`project-${project.id}`}
+      className="group relative flex scroll-mt-24 flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-200 hover:border-primary/50"
+    >
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[3px] bg-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100"
@@ -25,12 +32,19 @@ export default function ProjectCard({ project, compact = false, onInspect }: Pro
         className="pointer-events-none absolute right-2.5 top-2.5 z-10 h-2.5 w-2.5 border-r-2 border-t-2 border-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
 
-      <div className="aspect-video overflow-hidden border-b border-border bg-[#0B0F14]">
-        <ProjectIllustration
-          kind={project.illustration}
-          className="transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transform-none"
-        />
-      </div>
+      <button
+        type="button"
+        onClick={(event) => onInspect(project, event.currentTarget, "overview")}
+        aria-label={`Inspect ${project.title}`}
+        className="block w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      >
+        <div className="aspect-video overflow-hidden border-b border-border bg-[#0B0F14]">
+          <ProjectIllustration
+            kind={project.illustration}
+            className="transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transform-none"
+          />
+        </div>
+      </button>
 
       <div className="flex flex-1 flex-col p-5">
         <div
@@ -102,14 +116,19 @@ export default function ProjectCard({ project, compact = false, onInspect }: Pro
                 </a>
               ))
             ) : (
-              <button
-                type="button"
-                onClick={(event) => onInspect(project, event.currentTarget, "architecture")}
-                className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1.5 font-mono text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary/15"
-              >
-                <Layers className="h-3 w-3" aria-hidden="true" />
-                <span>Architecture</span>
-              </button>
+              <>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Internal infra
+                </span>
+                <button
+                  type="button"
+                  onClick={(event) => onInspect(project, event.currentTarget, "architecture")}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1.5 font-mono text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary/15"
+                >
+                  <Layers className="h-3 w-3" aria-hidden="true" />
+                  <span>Architecture</span>
+                </button>
+              </>
             )}
           </div>
         </div>

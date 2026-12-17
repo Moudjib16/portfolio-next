@@ -22,7 +22,7 @@ export default function LabsSection() {
         subtitle="Security write-ups, offline-first mobile architecture, and multi-tenant systems."
       />
 
-      <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {labs.map((lab) => (
           <ProjectCard
             key={lab.id}
