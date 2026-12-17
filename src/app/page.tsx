@@ -1,4 +1,5 @@
 import AboutSection from "@/components/AboutSection";
+import CommandPrompt from "@/components/CommandPrompt";
 import ContactSection from "@/components/ContactSection";
 import EducationSection from "@/components/EducationSection";
 import ExperienceSection from "@/components/ExperienceSection";
@@ -19,6 +20,7 @@ export default function Home() {
         Skip to content
       </a>
       <Navbar />
+      <CommandPrompt />
       <main id="main">
         <Hero />
 

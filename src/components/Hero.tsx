@@ -1,6 +1,5 @@
 import { ArrowDownRight, Mail } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
-import CommandPrompt from "@/components/CommandPrompt";
 import { profile } from "@/data/profile";
 
 const IDENTITY_ITEMS = [
@@ -53,10 +52,6 @@ export default function Hero() {
             {profile.location} — network defense, Linux infrastructure, TLS/PKI, Go networking tools,
             and production systems built with strict access boundaries.
           </p>
-
-          <div className="mb-8">
-            <CommandPrompt />
-          </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <a

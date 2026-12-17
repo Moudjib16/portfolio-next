@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
 
 type PaletteAction =
@@ -53,12 +54,6 @@ const PALETTE_ITEMS: PaletteAction[] = [
   },
 ];
 
-const PLACEHOLDERS = [
-  'Jump to "/projects" or "filter:security"',
-  'Try "/experience", "filter:cloud", or "whoami"',
-  'Try "/skills", "filter:systems", or "/contact"',
-];
-
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -68,11 +63,10 @@ export default function CommandPrompt() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [placeholder, setPlaceholder] = useState<string>(PLACEHOLDERS[0]);
   const [shellOutput, setShellOutput] = useState<string | null>(null);
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   const filteredItems = useMemo(() => {
     const clean = query.trim().toLowerCase();
@@ -103,20 +97,41 @@ export default function CommandPrompt() {
     }
   }, []);
 
+  const closePalette = useCallback((restoreFocus = true) => {
+    setOpen(false);
+    setQuery("");
+    if (restoreFocus && lastFocusedRef.current) {
+      const target = lastFocusedRef.current;
+      lastFocusedRef.current = null;
+      requestAnimationFrame(() => {
+        target.focus({ preventScroll: true });
+      });
+    } else {
+      lastFocusedRef.current = null;
+    }
+  }, []);
+
+  const openPalette = useCallback((initialQuery = "") => {
+    if (document.activeElement instanceof HTMLElement) {
+      lastFocusedRef.current = document.activeElement;
+    }
+    setQuery(initialQuery);
+    setActiveIndex(0);
+    setOpen(true);
+  }, []);
+
   const executeItem = useCallback(
     (item: PaletteAction) => {
-      setOpen(false);
-      setQuery("");
-      inputRef.current?.blur();
-
       if (item.kind === "route") {
         setShellOutput(null);
+        closePalette(false);
         scrollToId(item.targetId);
         return;
       }
 
       if (item.kind === "filter") {
         setShellOutput(`Applied project track filter: ${item.track}`);
+        closePalette(false);
         window.dispatchEvent(
           new CustomEvent("portfolio:filter-projects", {
             detail: { track: item.track },
@@ -127,85 +142,61 @@ export default function CommandPrompt() {
       }
 
       if (item.shellCmd === "whoami") {
+        setQuery("");
+        setActiveIndex(0);
         setShellOutput(
           `${profile.name} · ${profile.location} · Systems, Security, Cloud & Network Infrastructure · ESTIN '27 · EN C1 (EF SET)`,
         );
+        inputRef.current?.focus({ preventScroll: true });
         return;
       }
 
+      setQuery("");
+      setActiveIndex(0);
       setShellOutput(null);
+      inputRef.current?.focus({ preventScroll: true });
     },
-    [scrollToId],
+    [closePalette, scrollToId],
   );
-
-  const focusPalette = useCallback((initialQuery = "") => {
-    containerRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-      block: "center",
-    });
-    setQuery(initialQuery);
-    setActiveIndex(0);
-    setOpen(true);
-    inputRef.current?.focus({ preventScroll: true });
-  }, []);
-
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      return;
-    }
-
-    let promptIdx = 0;
-    let charIdx = PLACEHOLDERS[0].length;
-    let deleting = false;
-    let timerId: ReturnType<typeof setTimeout>;
-
-    const tick = () => {
-      const current = PLACEHOLDERS[promptIdx];
-
-      if (!deleting) {
-        if (charIdx < current.length) {
-          charIdx += 1;
-          setPlaceholder(current.slice(0, charIdx));
-          timerId = setTimeout(tick, 45);
-        } else {
-          deleting = true;
-          timerId = setTimeout(tick, 2200);
-        }
-      } else if (charIdx > 0) {
-        charIdx -= 1;
-        setPlaceholder(current.slice(0, charIdx));
-        timerId = setTimeout(tick, 22);
-      } else {
-        deleting = false;
-        promptIdx = (promptIdx + 1) % PLACEHOLDERS.length;
-        timerId = setTimeout(tick, 240);
-      }
-    };
-
-    timerId = setTimeout(tick, 2200);
-    return () => clearTimeout(timerId);
-  }, []);
 
   useEffect(() => {
     const onGlobalKeyDown = (event: KeyboardEvent) => {
       const isCtrlK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
       const isSlash = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey;
 
-      if (!isCtrlK && !isSlash) {
+      if (open && event.key === "Escape") {
+        event.preventDefault();
+        closePalette(true);
         return;
       }
 
-      if (isSlash) {
-        const target = event.target as HTMLElement | null;
-        if (
-          target &&
-          (target.tagName === "INPUT" ||
-            target.tagName === "TEXTAREA" ||
-            target.tagName === "SELECT" ||
-            target.isContentEditable)
-        ) {
+      if (isCtrlK) {
+        if (open) {
+          event.preventDefault();
+          closePalette(true);
           return;
         }
+        if (document.querySelector('[role="dialog"]')) {
+          return;
+        }
+        event.preventDefault();
+        openPalette("");
+        return;
+      }
+
+      if (!isSlash || open) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
       }
 
       if (document.querySelector('[role="dialog"]')) {
@@ -213,11 +204,18 @@ export default function CommandPrompt() {
       }
 
       event.preventDefault();
-      focusPalette(isSlash ? "/" : "");
+      openPalette("/");
     };
 
     const onOpenEvent = () => {
-      focusPalette("");
+      if (open) {
+        closePalette(true);
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) {
+        return;
+      }
+      openPalette("");
     };
 
     window.addEventListener("keydown", onGlobalKeyDown);
@@ -226,135 +224,137 @@ export default function CommandPrompt() {
       window.removeEventListener("keydown", onGlobalKeyDown);
       window.removeEventListener("portfolio:open-palette", onOpenEvent);
     };
-  }, [focusPalette]);
+  }, [open, openPalette, closePalette]);
 
   useEffect(() => {
     if (!open) return;
 
-    const onPointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
+    const frameId = requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (input) {
+        input.focus({ preventScroll: true });
+        const len = input.value.length;
+        input.setSelectionRange(len, len);
+      }
+    });
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [open]);
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      if (!open) {
-        setOpen(true);
-        setActiveIndex(0);
-        return;
-      }
       if (filteredItems.length > 0) {
         setActiveIndex((prev) => (prev + 1) % filteredItems.length);
       }
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      if (!open) {
-        setOpen(true);
-        setActiveIndex(Math.max(0, filteredItems.length - 1));
-        return;
-      }
       if (filteredItems.length > 0) {
         setActiveIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length);
       }
     } else if (event.key === "Enter") {
-      if (open && safeActiveIndex >= 0 && filteredItems[safeActiveIndex]) {
+      if (safeActiveIndex >= 0 && filteredItems[safeActiveIndex]) {
         event.preventDefault();
         executeItem(filteredItems[safeActiveIndex]);
       }
     } else if (event.key === "Escape") {
       event.preventDefault();
-      setOpen(false);
-      setQuery("");
-      inputRef.current?.blur();
+      closePalette(true);
     }
   };
 
+  if (!open) {
+    return null;
+  }
+
   const activeDescendantId =
-    open && safeActiveIndex >= 0 && filteredItems[safeActiveIndex]
+    safeActiveIndex >= 0 && filteredItems[safeActiveIndex]
       ? `palette-option-${filteredItems[safeActiveIndex].id}`
       : undefined;
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-background/75 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[15vh]"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          closePalette(true);
+        }
+      }}
+    >
       <div
-        className={`flex items-center gap-3 rounded-xl border bg-card/90 px-4 py-3 font-mono transition-colors backdrop-blur-sm ${
-          open ? "border-primary ring-1 ring-primary/40" : "border-border hover:border-primary/40"
-        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command and route jump palette"
+        className="w-full max-w-2xl overflow-hidden rounded-xl border border-border bg-card shadow-2xl"
       >
-        <span className="select-none text-xs font-semibold text-primary" aria-hidden="true">
-          $&gt;
-        </span>
-        <input
-          ref={inputRef}
-          type="text"
-          role="combobox"
-          aria-label="Shell and route jump palette"
-          aria-expanded={open}
-          aria-controls="command-palette-list"
-          aria-autocomplete="list"
-          aria-activedescendant={activeDescendantId}
-          value={query}
-          placeholder={placeholder}
-          onFocus={() => {
-            setOpen(true);
-            setActiveIndex(0);
-          }}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-            setActiveIndex(0);
-          }}
-          onKeyDown={handleInputKeyDown}
-          className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm"
-        />
-        <div className="hidden shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground sm:flex">
-          <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 text-[10px] text-foreground">
-            Ctrl+K
-          </kbd>
-          <span>or</span>
-          <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 text-[10px] text-foreground">
-            /
-          </kbd>
-        </div>
-      </div>
-
-      {shellOutput ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="mt-2 flex items-start justify-between gap-3 rounded-lg border border-primary/30 bg-card/90 px-3.5 py-2 font-mono text-xs text-foreground"
-        >
-          <p className="leading-relaxed">
-            <span className="mr-2 text-status-live" aria-hidden="true">
-              [OK]
-            </span>
-            {shellOutput}
-          </p>
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 font-mono">
+          <span className="select-none text-xs font-semibold text-primary" aria-hidden="true">
+            $&gt;
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            role="combobox"
+            aria-label="Shell and route jump palette"
+            aria-expanded={true}
+            aria-controls="command-palette-list"
+            aria-autocomplete="list"
+            aria-activedescendant={activeDescendantId}
+            value={query}
+            placeholder='Jump to "/projects", "filter:security", or "whoami"...'
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={handleInputKeyDown}
+            className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm"
+          />
           <button
             type="button"
-            onClick={() => setShellOutput(null)}
-            className="shrink-0 text-[11px] text-muted-foreground transition-colors hover:text-primary"
+            onClick={() => closePalette(true)}
+            aria-label="Close command palette"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/70 text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
           >
-            clear
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
-      ) : null}
 
-      {open ? (
+        {shellOutput ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-start justify-between gap-3 border-b border-border bg-secondary/40 px-4 py-2.5 font-mono text-xs text-foreground"
+          >
+            <p className="leading-relaxed">
+              <span className="mr-2 text-status-live" aria-hidden="true">
+                [OK]
+              </span>
+              {shellOutput}
+            </p>
+            <button
+              type="button"
+              onClick={() => setShellOutput(null)}
+              className="shrink-0 text-[11px] text-muted-foreground transition-colors hover:text-primary"
+            >
+              clear
+            </button>
+          </div>
+        ) : null}
+
         <ul
           id="command-palette-list"
           role="listbox"
           aria-label="Available routes, filters, and shell commands"
-          className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 max-h-72 overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-2xl"
+          className="max-h-80 overflow-y-auto p-1.5"
         >
           {filteredItems.length === 0 ? (
-            <li className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
+            <li className="px-3 py-3 font-mono text-xs text-muted-foreground">
               No matching command. Try <span className="text-foreground">/projects</span>,{" "}
               <span className="text-foreground">filter:security</span>, or{" "}
               <span className="text-foreground">whoami</span>.
@@ -401,7 +401,30 @@ export default function CommandPrompt() {
             })
           )}
         </ul>
-      ) : null}
+
+        <div className="flex items-center justify-between border-t border-border bg-secondary/30 px-4 py-2 font-mono text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-3">
+            <span>
+              <kbd className="rounded border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
+                ↑↓
+              </kbd>{" "}
+              navigate
+            </span>
+            <span>
+              <kbd className="rounded border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
+                ↵
+              </kbd>{" "}
+              run
+            </span>
+          </div>
+          <span>
+            <kbd className="rounded border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
+              Esc
+            </kbd>{" "}
+            close
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
