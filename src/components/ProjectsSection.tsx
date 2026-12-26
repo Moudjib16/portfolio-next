@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ProjectCard from "@/components/ProjectCard";
 import ProjectModal, { type ProjectModalTab } from "@/components/ProjectModal";
 import SectionHeader from "@/components/SectionHeader";
 import { projects } from "@/data/projects";
 import type { ProjectItem } from "@/data/types";
+import { gsap, HYPR_EASE, HYPR_FAST, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const TRACKS = ["All", "Security", "Cloud & Network", "Systems & Go"] as const;
 type DomainTrack = (typeof TRACKS)[number];
@@ -24,6 +25,8 @@ export default function ProjectsSection() {
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [modalTab, setModalTab] = useState<ProjectModalTab>("overview");
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const hasMountedRef = useRef(false);
 
   useEffect(() => {
     const handleFilterEvent = (event: Event) => {
@@ -42,6 +45,34 @@ export default function ProjectsSection() {
     if (activeTrack === "All") return projects;
     return projects.filter((project) => PROJECT_TRACKS[project.id]?.includes(activeTrack));
   }, [activeTrack]);
+
+  // Hyprland re-tile entrance when switching engineering tracks
+  useGSAP(
+    () => {
+      if (!hasMountedRef.current) {
+        hasMountedRef.current = true;
+        return;
+      }
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".project-tile", {
+          y: 12,
+          scale: 0.985,
+          opacity: 0,
+          duration: HYPR_FAST + 0.06,
+          stagger: 0.05,
+          ease: HYPR_EASE,
+          overwrite: true,
+          clearProps: "transform,opacity",
+        });
+      });
+
+      ScrollTrigger.refresh();
+      return () => mm.revert();
+    },
+    { dependencies: [activeTrack], scope: gridRef },
+  );
 
   const countForTrack = (track: DomainTrack) => {
     if (track === "All") return projects.length;
@@ -91,17 +122,18 @@ export default function ProjectsSection() {
         })}
       </div>
 
-      <div className="grid gap-6 transition-all duration-300 sm:grid-cols-2">
+      <div ref={gridRef} className="grid gap-6 sm:grid-cols-2">
         {filteredProjects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            onInspect={(item, el, tab = "overview") => {
-              setTriggerEl(el);
-              setModalTab(tab);
-              setSelected(item);
-            }}
-          />
+          <div key={project.id} className="project-tile hypr-reveal flex">
+            <ProjectCard
+              project={project}
+              onInspect={(item, el, tab = "overview") => {
+                setTriggerEl(el);
+                setModalTab(tab);
+                setSelected(item);
+              }}
+            />
+          </div>
         ))}
       </div>
 

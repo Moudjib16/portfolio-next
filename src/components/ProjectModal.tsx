@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
 import ProjectIllustration from "@/components/ProjectIllustrations";
 import type { ProjectItem } from "@/data/types";
+import { gsap, HYPR_EASE, HYPR_FAST, useGSAP } from "@/lib/gsap";
 
 export type ProjectModalTab = "overview" | "architecture";
 
@@ -33,8 +34,36 @@ function ProjectModalContent({
   restoreFocusTo,
 }: ProjectModalContentProps) {
   const [activeTab, setActiveTab] = useState<ProjectModalTab>(initialTab);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (backdropRef.current) {
+          gsap.from(backdropRef.current, {
+            opacity: 0,
+            duration: 0.2,
+            ease: "power2.out",
+          });
+        }
+        if (dialogRef.current) {
+          gsap.from(dialogRef.current, {
+            y: 16,
+            scale: 0.96,
+            opacity: 0,
+            duration: HYPR_FAST,
+            ease: HYPR_EASE,
+            clearProps: "transform,opacity",
+          });
+        }
+      });
+      return () => mm.revert();
+    },
+    { scope: backdropRef },
+  );
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -81,7 +110,8 @@ function ProjectModalContent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      ref={backdropRef}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -93,7 +123,7 @@ function ProjectModalContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-modal-title"
-        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-primary/50 bg-card shadow-2xl"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
           <div className="min-w-0">

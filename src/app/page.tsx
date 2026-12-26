@@ -5,6 +5,7 @@ import EducationSection from "@/components/EducationSection";
 import ExperienceSection from "@/components/ExperienceSection";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
+import HyprlandMotion from "@/components/HyprlandMotion";
 import LabsSection from "@/components/LabsSection";
 import Navbar from "@/components/Navbar";
 import ProjectsSection from "@/components/ProjectsSection";
@@ -26,18 +27,24 @@ export default function Home() {
 
         <div className="relative">
           <div className="bg-blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-          <div className="relative mx-auto max-w-[1100px] space-y-24 px-5 py-20 sm:space-y-28 sm:py-24">
-            <div className="lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-14">
+          <HyprlandMotion className="relative mx-auto max-w-[1100px] space-y-24 px-5 py-20 sm:space-y-28 sm:py-24">
+            <div className="hypr-reveal lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-14">
               <AboutSection />
               <ExperienceSection />
             </div>
 
             <ProjectsSection />
             <LabsSection />
-            <SkillsSection />
-            <EducationSection />
-            <ContactSection />
-          </div>
+            <div className="hypr-reveal">
+              <SkillsSection />
+            </div>
+            <div className="hypr-reveal">
+              <EducationSection />
+            </div>
+            <div className="hypr-reveal">
+              <ContactSection />
+            </div>
+          </HyprlandMotion>
         </div>
       </main>
       <Footer />

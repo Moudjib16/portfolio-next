@@ -1,6 +1,10 @@
+"use client";
+
+import { useRef } from "react";
 import { ArrowDownRight, ArrowUpRight, Mail, ShieldCheck } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
+import { gsap, HYPR_EASE, HYPR_WINDOW, useGSAP } from "@/lib/gsap";
 
 const IDENTITY_ITEMS = [
   { label: "Security · Cloud · Net", highlight: true },
@@ -32,8 +36,55 @@ const VERIFIED_SNAPSHOT = [
 ] as const;
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: HYPR_EASE } });
+
+        tl.from(".hero-pane", {
+          y: 18,
+          scale: 0.985,
+          opacity: 0,
+          duration: HYPR_WINDOW + 0.08,
+          stagger: 0.08,
+          clearProps: "transform,opacity",
+        })
+          .from(
+            ".hero-stagger",
+            {
+              y: 12,
+              opacity: 0,
+              duration: 0.45,
+              stagger: 0.05,
+              clearProps: "transform,opacity",
+            },
+            "-=0.4",
+          )
+          .from(
+            ".hero-proof-item",
+            {
+              x: 10,
+              opacity: 0,
+              duration: 0.4,
+              stagger: 0.05,
+              clearProps: "transform,opacity",
+            },
+            "-=0.38",
+          );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden border-b border-border/70 py-10 sm:py-16"
     >
@@ -42,9 +93,9 @@ export default function Hero() {
 
       <div className="relative z-10 mx-auto w-full max-w-[1100px] px-5">
         <div className="grid gap-4 lg:grid-cols-[1.22fr_0.78fr] lg:items-stretch">
-          <div className="flex flex-col justify-between rounded-lg border border-primary/55 bg-card/90 p-6 sm:p-8">
+          <div className="hero-pane flex flex-col justify-between rounded-lg border border-primary/55 bg-card/90 p-6 sm:p-8 will-change-transform">
             <div>
-              <div className="mb-6 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-md border border-border bg-background/75 px-3 py-1.5 font-mono text-[11px]">
+              <div className="hero-stagger mb-6 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-md border border-border bg-background/75 px-3 py-1.5 font-mono text-[11px]">
                 <span className="inline-flex items-center gap-1.5 text-status-live">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-status-live" />
                   <span className="font-semibold">ONLINE</span>
@@ -61,7 +112,7 @@ export default function Hero() {
                 ))}
               </div>
 
-              <h1 className="mb-4 font-sans text-3xl font-bold leading-[1.12] tracking-tight sm:text-5xl md:text-[3.1rem]">
+              <h1 className="hero-stagger mb-4 font-sans text-3xl font-bold leading-[1.12] tracking-tight sm:text-5xl md:text-[3.1rem]">
                 {profile.heroHeadline.map((line) => (
                   <span
                     key={line.text}
@@ -72,21 +123,21 @@ export default function Hero() {
                 ))}
               </h1>
 
-              <p className="mb-3 max-w-xl font-sans text-sm leading-relaxed text-muted-foreground sm:text-base">
+              <p className="hero-stagger mb-3 max-w-xl font-sans text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Primary focus in network defense, cloud security, Linux infrastructure, and Go
                 systems tooling — backed by university and hospital deployments.
               </p>
 
-              <p className="mb-7 max-w-xl font-mono text-xs leading-relaxed text-accent-rose/90">
+              <p className="hero-stagger mb-7 max-w-xl font-mono text-xs leading-relaxed text-accent-rose/90">
                 Side domains: full-stack intranet software (Next.js/PostgreSQL), offline-first
                 Android (Kotlin), and applied ML/RL.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="hero-stagger flex flex-wrap items-center gap-2.5">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 font-sans text-sm font-semibold text-background transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 font-sans text-sm font-semibold text-background transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-95"
               >
                 <span>View Systems Work</span>
                 <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
@@ -128,7 +179,7 @@ export default function Hero() {
 
           <aside
             aria-label="Verified systems snapshot"
-            className="flex flex-col justify-between rounded-lg border border-border bg-card/85 p-5 sm:p-6"
+            className="hero-pane flex flex-col justify-between rounded-lg border border-border bg-card/85 p-5 sm:p-6 will-change-transform"
           >
             <div>
               <div className="mb-4 flex items-center justify-between gap-3 border-b border-border/80 pb-3">
@@ -145,7 +196,7 @@ export default function Hero() {
 
               <ul className="divide-y divide-border/70">
                 {VERIFIED_SNAPSHOT.map((item) => (
-                  <li key={item.label}>
+                  <li key={item.label} className="hero-proof-item">
                     <a
                       href={item.href}
                       className="group flex items-start justify-between gap-3 py-3 first:pt-1 last:pb-1 transition-colors"

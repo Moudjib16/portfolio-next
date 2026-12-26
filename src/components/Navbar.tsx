@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, Terminal, X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
+import { gsap, HYPR_EASE, HYPR_FAST, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 export default function Navbar() {
   const [activeId, setActiveId] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
     const sections = navCommands
@@ -71,14 +78,97 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
+  // Waybar entrance + hairline scroll progress indicator
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".waybar-shell", {
+          y: -12,
+          opacity: 0,
+          duration: 0.5,
+          ease: HYPR_EASE,
+          clearProps: "transform,opacity",
+        });
+
+        if (progressRef.current) {
+          gsap.fromTo(
+            progressRef.current,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: document.documentElement,
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 0.25,
+              },
+            },
+          );
+        }
+      });
+
+      return () => mm.revert();
+    },
+    { scope: headerRef },
+  );
+
+  // Hyprland Waybar active workspace pill glide
+  useGSAP(
+    () => {
+      const indicator = indicatorRef.current;
+      if (!indicator) return;
+
+      const activeLink = activeId ? linkRefs.current[activeId] : null;
+      if (!activeLink) {
+        gsap.to(indicator, {
+          opacity: 0,
+          duration: 0.2,
+          ease: HYPR_EASE,
+          overwrite: true,
+        });
+        return;
+      }
+
+      gsap.to(indicator, {
+        x: activeLink.offsetLeft,
+        width: activeLink.offsetWidth,
+        opacity: 1,
+        duration: HYPR_FAST,
+        ease: HYPR_EASE,
+        overwrite: true,
+      });
+    },
+    { dependencies: [activeId], scope: navRef },
+  );
+
+  // Keep workspace pill aligned on viewport resize
+  useEffect(() => {
+    const onResize = () => {
+      const indicator = indicatorRef.current;
+      const activeLink = activeId ? linkRefs.current[activeId] : null;
+      if (indicator && activeLink) {
+        gsap.set(indicator, {
+          x: activeLink.offsetLeft,
+          width: activeLink.offsetWidth,
+        });
+      }
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [activeId]);
+
   const triggerPalette = () => {
     setMobileOpen(false);
     window.dispatchEvent(new CustomEvent("portfolio:open-palette"));
   };
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
-      <div className="mx-auto flex h-12 max-w-[1100px] items-center justify-between gap-3 rounded-lg border border-border/90 bg-card/85 px-3.5 backdrop-blur-md">
+    <header ref={headerRef} className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div className="waybar-shell relative mx-auto flex h-12 max-w-[1100px] items-center justify-between gap-3 overflow-hidden rounded-lg border border-border/90 bg-card/85 px-3.5 backdrop-blur-md">
         <a
           href="#top"
           onClick={() => setMobileOpen(false)}
@@ -94,19 +184,27 @@ export default function Navbar() {
           <span className="sm:hidden">moudjib</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+        <nav ref={navRef} aria-label="Primary" className="relative hidden items-center gap-1 lg:flex">
+          <span
+            ref={indicatorRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 rounded-md border border-primary/50 bg-primary/15 opacity-0 will-change-transform"
+          />
           {navCommands.map((item, idx) => {
             const isActive = activeId === item.id;
             const num = String(idx + 1).padStart(2, "0");
             return (
               <a
                 key={item.id}
+                ref={(el) => {
+                  linkRefs.current[item.id] = el;
+                }}
                 href={`#${item.id}`}
                 aria-current={isActive ? "location" : undefined}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                className={`relative z-10 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors ${
                   isActive
-                    ? "border-primary/50 bg-primary/15 text-primary"
-                    : "border-transparent text-muted-foreground hover:border-border/70 hover:bg-secondary/60 hover:text-foreground"
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <span
@@ -159,6 +257,12 @@ export default function Navbar() {
             )}
           </button>
         </div>
+
+        <span
+          ref={progressRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-primary/70 will-change-transform"
+        />
       </div>
 
       {mobileOpen ? (

@@ -75,7 +75,7 @@ export default function LabsSection() {
         {SIDE_DOMAIN_PANES.map((pane) => (
           <div
             key={pane.domain}
-            className="rounded-lg border border-border bg-card/85 p-5"
+            className="hypr-reveal rounded-lg border border-border bg-card/85 p-5"
           >
             <div className="mb-3 flex items-center justify-between border-b border-border/70 pb-2.5">
               <h3 className="font-mono text-xs font-semibold tracking-wider text-accent-rose uppercase">
@@ -120,16 +120,17 @@ export default function LabsSection() {
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {labs.map((lab) => (
-          <ProjectCard
-            key={lab.id}
-            project={lab}
-            compact
-            onInspect={(item, el, tab = "overview") => {
-              setTriggerEl(el);
-              setModalTab(tab);
-              setSelected(item);
-            }}
-          />
+          <div key={lab.id} className="hypr-reveal flex">
+            <ProjectCard
+              project={lab}
+              compact
+              onInspect={(item, el, tab = "overview") => {
+                setTriggerEl(el);
+                setModalTab(tab);
+                setSelected(item);
+              }}
+            />
+          </div>
         ))}
       </div>
 
