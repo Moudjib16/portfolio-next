@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Command } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
-import { gsap, HYPR_EASE, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE } from "@/lib/gsap";
 import { smoothScrollToId } from "@/lib/scroll";
 
 type HeroPaneId = "home" | "terminal" | "netflow-ids-xai" | "gcp-posture-scanner";
@@ -38,7 +38,6 @@ const TERMINAL_LINES = [
 ] as const;
 
 export default function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<HTMLElement>(null);
@@ -48,254 +47,296 @@ export default function Hero() {
   const userInteractedRef = useRef(false);
   const [focusedPane, setFocusedPane] = useState<HeroPaneId>("home");
 
-  const setAutoFocus = (pane: HeroPaneId) => {
-    if (!userInteractedRef.current) {
-      setFocusedPane(pane);
+  useEffect(() => {
+    const stage = stageRef.current;
+    const w1 = homeRef.current;
+    const w2 = terminalRef.current;
+    const w3 = rightBottomRef.current;
+    const w4 = leftBottomRef.current;
+    if (!stage || !w1 || !w2 || !w3 || !w4) return;
+
+    const allPanes: Record<HeroPaneId, HTMLElement> = {
+      home: w1,
+      terminal: w2,
+      "netflow-ids-xai": w3,
+      "gcp-posture-scanner": w4,
+    };
+
+    const setDomActive = (active: HeroPaneId) => {
+      if (userInteractedRef.current) return;
+      (Object.keys(allPanes) as HeroPaneId[]).forEach((key) => {
+        allPanes[key].setAttribute("data-active", key === active ? "true" : "false");
+      });
+    };
+
+    const setFinalResponsive = () => {
+      gsap.set(w1, {
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: "calc(50% - 4px)",
+        height: "calc(58% - 4px)",
+        opacity: 1,
+        scale: 1,
+        pointerEvents: "auto",
+      });
+      gsap.set(w2, {
+        position: "absolute",
+        left: "calc(50% + 4px)",
+        top: 0,
+        width: "calc(50% - 4px)",
+        height: "calc(58% - 4px)",
+        opacity: 1,
+        scale: 1,
+        pointerEvents: "auto",
+      });
+      gsap.set(w4, {
+        position: "absolute",
+        left: 0,
+        top: "calc(58% + 4px)",
+        width: "calc(50% - 4px)",
+        height: "calc(42% - 4px)",
+        opacity: 1,
+        scale: 1,
+        pointerEvents: "auto",
+      });
+      gsap.set(w3, {
+        position: "absolute",
+        left: "calc(50% + 4px)",
+        top: "calc(58% + 4px)",
+        width: "calc(50% - 4px)",
+        height: "calc(42% - 4px)",
+        opacity: 1,
+        scale: 1,
+        pointerEvents: "auto",
+      });
+    };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isDesktopStage = window.matchMedia("(min-width: 768px)").matches;
+
+    if (reducedMotion) {
+      if (isDesktopStage) setFinalResponsive();
+      return;
     }
-  };
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      // Desktop (>= 1024px): Authentic Hyprland dwindle tiling sequence
-      // 1) Window 1 takes 100% of the workspace
-      // 2) Splits 50/50 -> Window 1 shrinks to left 50%, Window 2 pops into right 50%
-      // 3) Splits 50 / 25 / 25 -> Window 2 shrinks to top-right 25%, Window 3 pops into bottom-right 25%
-      // 4) Splits to 4 windows -> Window 1 shrinks to top-left 25%, Window 4 pops into bottom-left 25%
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-        const stage = stageRef.current;
-        const w1 = homeRef.current;
-        const w2 = terminalRef.current;
-        const w3 = rightBottomRef.current;
-        const w4 = leftBottomRef.current;
-        if (!stage || !w1 || !w2 || !w3 || !w4) return;
-
-        const hasDeepHash =
-          typeof window !== "undefined" &&
-          Boolean(window.location.hash) &&
-          window.location.hash !== "#top";
-
-        const setFinalResponsive = () => {
-          gsap.set(w1, {
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: "calc(50% - 4px)",
-            height: "calc(58% - 4px)",
-            opacity: 1,
-            scale: 1,
-            pointerEvents: "auto",
-          });
-          gsap.set(w2, {
-            position: "absolute",
-            left: "calc(50% + 4px)",
-            top: 0,
-            width: "calc(50% - 4px)",
-            height: "calc(58% - 4px)",
-            opacity: 1,
-            scale: 1,
-            pointerEvents: "auto",
-          });
-          gsap.set(w4, {
-            position: "absolute",
-            left: 0,
-            top: "calc(58% + 4px)",
-            width: "calc(50% - 4px)",
-            height: "calc(42% - 4px)",
-            opacity: 1,
-            scale: 1,
-            pointerEvents: "auto",
-          });
-          gsap.set(w3, {
-            position: "absolute",
-            left: "calc(50% + 4px)",
-            top: "calc(58% + 4px)",
-            width: "calc(50% - 4px)",
-            height: "calc(42% - 4px)",
-            opacity: 1,
-            scale: 1,
-            pointerEvents: "auto",
-          });
-        };
-
-        if (hasDeepHash) {
-          setFinalResponsive();
-          return;
-        }
-
-        const gap = 8;
-        const W = stage.clientWidth;
-        const H = stage.clientHeight;
-        const halfW = (W - gap) / 2;
-        const rightX = halfW + gap;
-        const topH = Math.round((H - gap) * 0.58);
-        const botY = topH + gap;
-        const botH = H - gap - topH;
-
-        const termLines = w2.querySelectorAll(".hero-term-line");
-
-        // Initial positions before Stage 1
-        gsap.set(w1, {
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: W,
-          height: H,
-          scale: 0.62,
-          opacity: 0,
-          transformOrigin: "center center",
-          pointerEvents: "auto",
-        });
-        gsap.set(w2, {
-          position: "absolute",
-          left: rightX,
-          top: 0,
-          width: halfW,
-          height: H,
-          scale: 0.62,
-          opacity: 0,
-          transformOrigin: "center center",
-          pointerEvents: "none",
-        });
-        gsap.set(w3, {
-          position: "absolute",
-          left: rightX,
-          top: botY,
-          width: halfW,
-          height: botH,
-          scale: 0.62,
-          opacity: 0,
-          transformOrigin: "center center",
-          pointerEvents: "none",
-        });
-        gsap.set(w4, {
-          position: "absolute",
-          left: 0,
-          top: botY,
-          width: halfW,
-          height: botH,
-          scale: 0.62,
-          opacity: 0,
-          transformOrigin: "center center",
-          pointerEvents: "none",
-        });
-        gsap.set(termLines, { x: 8, opacity: 0 });
-
-        const tl = gsap.timeline({
-          defaults: { ease: HYPR_EASE },
-          onComplete: () => {
-            setFinalResponsive();
-            setAutoFocus("home");
-          },
-        });
-
-        // Stage 1: Window 1 pops in taking 100% of the desktop workspace
-        tl.to(w1, {
+    if (!isDesktopStage) {
+      const panes = [w1, w2, w4, w3];
+      const tween = gsap.fromTo(
+        panes,
+        { scale: 0.78, opacity: 0, transformOrigin: "center center" },
+        {
           scale: 1,
           opacity: 1,
           duration: 0.48,
-        })
-          // Hold cleanly so the single full window reads clearly
-          .addLabel("split5050", "+=0.34")
-          .call(() => setAutoFocus("terminal"), [], "split5050")
-          // Stage 2: 50 / 50 split — Window 1 glides to left 50%, Window 2 pops into right 50%
-          .to(
-            w1,
-            {
-              width: halfW,
-              duration: 0.52,
-            },
-            "split5050",
-          )
-          .to(
-            w2,
-            {
-              scale: 1,
-              opacity: 1,
-              pointerEvents: "auto",
-              duration: 0.48,
-            },
-            "split5050+=0.03",
-          )
-          .to(
-            termLines,
-            {
-              x: 0,
-              opacity: 1,
-              duration: 0.28,
-              stagger: 0.04,
-            },
-            "split5050+=0.12",
-          )
-          // Stage 3: 50 / 25 / 25 split — Window 2 glides to top-right 25%, Window 3 pops into bottom-right 25%
-          .addLabel("split502525", "+=0.34")
-          .call(() => setAutoFocus("netflow-ids-xai"), [], "split502525")
-          .to(
-            w2,
-            {
-              height: topH,
-              duration: 0.52,
-            },
-            "split502525",
-          )
-          .to(
-            w3,
-            {
-              scale: 1,
-              opacity: 1,
-              pointerEvents: "auto",
-              duration: 0.48,
-            },
-            "split502525+=0.03",
-          )
-          // Stage 4: 4 windows — Window 1 glides to top-left 25%, Window 4 pops into bottom-left 25%
-          .addLabel("splitFour", "+=0.34")
-          .call(() => setAutoFocus("gcp-posture-scanner"), [], "splitFour")
-          .to(
-            w1,
-            {
-              height: topH,
-              duration: 0.52,
-            },
-            "splitFour",
-          )
-          .to(
-            w4,
-            {
-              scale: 1,
-              opacity: 1,
-              pointerEvents: "auto",
-              duration: 0.48,
-            },
-            "splitFour+=0.03",
-          )
-          .to({}, { duration: 0.3 });
+          stagger: 0.08,
+          ease: HYPR_EASE,
+          clearProps: "transform,opacity",
+        },
+      );
+      return () => {
+        tween.kill();
+      };
+    }
+
+    // Skip only if the user already scrolled well below the hero before mount
+    if (window.scrollY > 360) {
+      setFinalResponsive();
+      return;
+    }
+
+    let tl: gsap.core.Timeline | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+    let started = false;
+
+    const startSequence = () => {
+      if (started) return;
+      started = true;
+
+      const gap = 8;
+      const W = stage.clientWidth;
+      const H = stage.clientHeight;
+      if (W < 300 || H < 300) {
+        setFinalResponsive();
+        return;
+      }
+
+      const halfW = (W - gap) / 2;
+      const rightX = halfW + gap;
+      const topH = Math.round((H - gap) * 0.58);
+      const botY = topH + gap;
+      const botH = H - gap - topH;
+
+      const termLines = w2.querySelectorAll(".hero-term-line");
+
+      // Stage 1 initial layout: ONLY Window 1 fills 100% of the workspace
+      gsap.set(w1, {
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: W,
+        height: H,
+        scale: 1,
+        opacity: 1,
+        transformOrigin: "center center",
+        pointerEvents: "auto",
+      });
+      gsap.set(w2, {
+        position: "absolute",
+        left: rightX,
+        top: 0,
+        width: halfW,
+        height: H,
+        scale: 0.6,
+        opacity: 0,
+        transformOrigin: "center center",
+        pointerEvents: "none",
+      });
+      gsap.set(w3, {
+        position: "absolute",
+        left: rightX,
+        top: botY,
+        width: halfW,
+        height: botH,
+        scale: 0.6,
+        opacity: 0,
+        transformOrigin: "center center",
+        pointerEvents: "none",
+      });
+      gsap.set(w4, {
+        position: "absolute",
+        left: 0,
+        top: botY,
+        width: halfW,
+        height: botH,
+        scale: 0.6,
+        opacity: 0,
+        transformOrigin: "center center",
+        pointerEvents: "none",
+      });
+      gsap.set(termLines, { x: 8, opacity: 0 });
+      setDomActive("home");
+
+      // Authentic Hyprland dwindle timeline:
+      // 1) 100% single window -> hold 0.55s
+      // 2) 50 / 50 horizontal split (W1 -> left 50%, W2 pops in right 50%)
+      // 3) 50 / 25 / 25 vertical split on right (W2 -> top-right 25%, W3 pops in bottom-right 25%)
+      // 4) 4 windows (W1 -> top-left 25%, W4 pops in bottom-left 25%)
+      tl = gsap.timeline({
+        defaults: { ease: HYPR_EASE },
+        onComplete: () => {
+          setFinalResponsive();
+          if (!userInteractedRef.current) {
+            setDomActive("home");
+            setFocusedPane("home");
+          }
+        },
       });
 
-      // Mobile / tablet (< 1024px): clean staggered popin on stacked tiles
-      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
-        const panes = [homeRef.current, terminalRef.current, leftBottomRef.current, rightBottomRef.current].filter(
-          (el): el is HTMLElement => el !== null,
-        );
-        gsap.fromTo(
-          panes,
-          { scale: 0.78, opacity: 0, transformOrigin: "center center" },
+      tl.to({}, { duration: 0.55 })
+        // Stage 2: 50 / 50 split
+        .addLabel("split5050")
+        .call(() => setDomActive("terminal"), [], "split5050")
+        .to(
+          w1,
+          {
+            width: halfW,
+            duration: 0.62,
+          },
+          "split5050",
+        )
+        .to(
+          w2,
           {
             scale: 1,
             opacity: 1,
-            duration: 0.48,
-            stagger: 0.08,
-            ease: HYPR_EASE,
-            clearProps: "transform,opacity",
+            pointerEvents: "auto",
+            duration: 0.58,
           },
-        );
-      });
+          "split5050+=0.04",
+        )
+        .to(
+          termLines,
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.3,
+            stagger: 0.045,
+          },
+          "split5050+=0.14",
+        )
+        // Stage 3: 50 / 25 / 25 split (Window 1 stays 50% full height on left!)
+        .addLabel("split502525", "+=0.38")
+        .call(() => setDomActive("netflow-ids-xai"), [], "split502525")
+        .to(
+          w2,
+          {
+            height: topH,
+            duration: 0.62,
+          },
+          "split502525",
+        )
+        .to(
+          w3,
+          {
+            scale: 1,
+            opacity: 1,
+            pointerEvents: "auto",
+            duration: 0.58,
+          },
+          "split502525+=0.04",
+        )
+        // Stage 4: 4 windows (Window 1 splits vertically into top-left + bottom-left)
+        .addLabel("splitFour", "+=0.38")
+        .call(() => setDomActive("gcp-posture-scanner"), [], "splitFour")
+        .to(
+          w1,
+          {
+            height: topH,
+            duration: 0.62,
+          },
+          "splitFour",
+        )
+        .to(
+          w4,
+          {
+            scale: 1,
+            opacity: 1,
+            pointerEvents: "auto",
+            duration: 0.58,
+          },
+          "splitFour+=0.04",
+        )
+        .to({}, { duration: 0.3 });
+    };
 
-      return () => mm.revert();
-    },
-    { scope: sectionRef },
-  );
+    const scheduleStart = () => {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(startSequence);
+      });
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        document.removeEventListener("visibilitychange", onVisibility);
+        scheduleStart();
+      }
+    };
+
+    if (document.visibilityState === "visible") {
+      scheduleStart();
+    } else {
+      document.addEventListener("visibilitychange", onVisibility);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      document.removeEventListener("visibilitychange", onVisibility);
+      tl?.kill();
+    };
+  }, []);
 
   const handleFocusPane = (pane: HeroPaneId) => {
     userInteractedRef.current = true;
@@ -308,22 +349,21 @@ export default function Hero() {
 
   return (
     <section
-      ref={sectionRef}
       id="top"
       className="relative flex min-h-[calc(100svh-2.5rem)] items-center py-3 sm:py-4"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1160px] px-3 sm:px-4">
         <div
           ref={stageRef}
-          className="grid grid-cols-1 gap-2 lg:relative lg:block lg:h-[min(calc(100svh-4.75rem),640px)] lg:min-h-[560px]"
+          className="grid grid-cols-1 gap-2 md:relative md:block md:h-[min(calc(100svh-4.75rem),640px)] md:min-h-[540px]"
         >
-          {/* Window 1: [01/home] — starts full-size on desktop from first paint (zero 4-window flash) */}
+          {/* Window 1: [01/home] — starts full-size on desktop from first paint */}
           <div
             ref={homeRef}
             data-active={focusedPane === "home"}
             onMouseEnter={() => handleFocusPane("home")}
             onFocus={() => handleFocusPane("home")}
-            className="hero-dwindle-w1 hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform lg:absolute lg:left-0 lg:top-0 lg:h-full lg:w-full"
+            className="hero-dwindle-w1 hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform md:absolute md:left-0 md:top-0 md:h-full md:w-full"
           >
             <div className="flex flex-1 flex-col justify-center px-6 py-6 sm:px-8 sm:py-7">
               <div className="max-w-lg">
@@ -414,7 +454,7 @@ export default function Hero() {
             data-active={focusedPane === "terminal"}
             onMouseEnter={() => handleFocusPane("terminal")}
             onFocus={() => handleFocusPane("terminal")}
-            className="hero-dwindle-w2 hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform lg:pointer-events-none lg:absolute lg:left-[calc(50%+4px)] lg:top-0 lg:h-full lg:w-[calc(50%-4px)] lg:opacity-0"
+            className="hero-dwindle-w2 hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform md:pointer-events-none md:absolute md:left-[calc(50%+4px)] md:top-0 md:h-full md:w-[calc(50%-4px)] md:opacity-0"
           >
             <div className="flex flex-1 flex-col justify-between p-6 font-mono text-[13px] leading-relaxed sm:p-7">
               <div>
@@ -473,7 +513,7 @@ export default function Hero() {
             data-active={focusedPane === HERO_TILES.gcp.id}
             onMouseEnter={() => handleFocusPane(HERO_TILES.gcp.id)}
             onFocus={() => handleFocusPane(HERO_TILES.gcp.id)}
-            className="hero-dwindle-w4 hypr-pane-static group flex flex-col justify-between overflow-hidden p-5 will-change-transform sm:p-6 lg:pointer-events-none lg:absolute lg:left-0 lg:top-[calc(58%+4px)] lg:h-[calc(42%-4px)] lg:w-[calc(50%-4px)] lg:opacity-0"
+            className="hero-dwindle-w4 hypr-pane-static group flex flex-col justify-between overflow-hidden p-5 will-change-transform sm:p-6 md:pointer-events-none md:absolute md:left-0 md:top-[calc(58%+4px)] md:h-[calc(42%-4px)] md:w-[calc(50%-4px)] md:opacity-0"
           >
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -519,7 +559,7 @@ export default function Hero() {
             data-active={focusedPane === HERO_TILES.netflow.id}
             onMouseEnter={() => handleFocusPane(HERO_TILES.netflow.id)}
             onFocus={() => handleFocusPane(HERO_TILES.netflow.id)}
-            className="hero-dwindle-w3 hypr-pane-static group flex flex-col justify-between overflow-hidden p-5 will-change-transform sm:p-6 lg:pointer-events-none lg:absolute lg:left-[calc(50%+4px)] lg:top-[calc(58%+4px)] lg:h-[calc(42%-4px)] lg:w-[calc(50%-4px)] lg:opacity-0"
+            className="hero-dwindle-w3 hypr-pane-static group flex flex-col justify-between overflow-hidden p-5 will-change-transform sm:p-6 md:pointer-events-none md:absolute md:left-[calc(50%+4px)] md:top-[calc(58%+4px)] md:h-[calc(42%-4px)] md:w-[calc(50%-4px)] md:opacity-0"
           >
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
