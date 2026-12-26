@@ -246,50 +246,50 @@ export default function Hero() {
         },
       });
 
-      tl.to({}, { duration: 0.55 })
+      tl.to({}, { duration: 0.28 })
         // Stage 2: 50 / 50 split
         .addLabel("split5050")
         .call(() => setDomActive("terminal"), [], "split5050")
-        .to(w1, { width: halfW, duration: 0.62 }, "split5050")
+        .to(w1, { width: halfW, duration: 0.4 }, "split5050")
         .to(
           w2,
-          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.58 },
-          "split5050+=0.04",
+          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.38 },
+          "split5050+=0.02",
         )
         .to(
           termLines,
-          { x: 0, opacity: 1, duration: 0.28, stagger: 0.04 },
-          "split5050+=0.14",
+          { x: 0, opacity: 1, duration: 0.2, stagger: 0.025 },
+          "split5050+=0.08",
         )
         // Stage 3: 50 / 25 / 25 split (fastfetch pops into bottom-right)
-        .addLabel("split502525", "+=0.38")
+        .addLabel("split502525", "+=0.18")
         .call(() => setDomActive("fastfetch"), [], "split502525")
-        .to(w2, { height: topH, duration: 0.62 }, "split502525")
+        .to(w2, { height: topH, duration: 0.4 }, "split502525")
         .to(
           w3,
-          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.58 },
-          "split502525+=0.04",
+          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.38 },
+          "split502525+=0.02",
         )
         .to(
           fetchLines,
-          { x: 0, opacity: 1, duration: 0.26, stagger: 0.035 },
-          "split502525+=0.14",
+          { x: 0, opacity: 1, duration: 0.18, stagger: 0.02 },
+          "split502525+=0.08",
         )
         // Stage 4: 4 windows (beyond-code pops into bottom-left, splitting W1)
-        .addLabel("splitFour", "+=0.38")
+        .addLabel("splitFour", "+=0.18")
         .call(() => setDomActive("life"), [], "splitFour")
-        .to(w1, { height: topH, duration: 0.62 }, "splitFour")
+        .to(w1, { height: topH, duration: 0.4 }, "splitFour")
         .to(
           w4,
-          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.58 },
-          "splitFour+=0.04",
+          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.38 },
+          "splitFour+=0.02",
         )
         .to(
           lifeLines,
-          { x: 0, opacity: 1, duration: 0.26, stagger: 0.04 },
-          "splitFour+=0.14",
+          { x: 0, opacity: 1, duration: 0.18, stagger: 0.025 },
+          "splitFour+=0.08",
         )
-        .to({}, { duration: 0.3 });
+        .to({}, { duration: 0.18 });
     };
 
     const scheduleStart = () => {

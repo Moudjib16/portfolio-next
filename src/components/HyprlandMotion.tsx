@@ -26,9 +26,9 @@ export default function HyprlandMotion({ children, className }: HyprlandMotionPr
           gsap.to(batch, {
             opacity: 1,
             scale: 1,
-            duration: 0.52,
+            duration: 0.4,
             ease: HYPR_EASE,
-            stagger: 0.055,
+            stagger: 0.04,
             overwrite: true,
             clearProps: "transform,opacity",
           });
