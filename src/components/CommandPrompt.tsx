@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
+import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WIN_OUT, useGSAP } from "@/lib/gsap";
 
 type PaletteAction =
   | { kind: "route"; id: string; command: string; description: string; targetId: string }
   | { kind: "filter"; id: string; command: string; description: string; track: string }
+  | { kind: "theme"; id: string; command: string; description: string; themeId: "tokyo-night" | "catppuccin" | "rose-pine" }
   | { kind: "shell"; id: string; command: string; description: string; shellCmd: "whoami" | "clear" };
 
 const PALETTE_ITEMS: PaletteAction[] = [
@@ -46,6 +48,27 @@ const PALETTE_ITEMS: PaletteAction[] = [
     track: "Systems & Go",
   },
   {
+    kind: "theme",
+    id: "theme-tokyo",
+    command: "theme:tokyo-night",
+    description: "Switch Omarchy rice to Tokyo Night",
+    themeId: "tokyo-night",
+  },
+  {
+    kind: "theme",
+    id: "theme-mocha",
+    command: "theme:catppuccin",
+    description: "Switch Omarchy rice to Catppuccin Mocha",
+    themeId: "catppuccin",
+  },
+  {
+    kind: "theme",
+    id: "theme-rose",
+    command: "theme:rose-pine",
+    description: "Switch Omarchy rice to Rosé Pine",
+    themeId: "rose-pine",
+  },
+  {
     kind: "shell",
     id: "shell-whoami",
     command: "whoami",
@@ -72,9 +95,11 @@ export default function CommandPrompt() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [shellOutput, setShellOutput] = useState<string | null>(null);
 
+  const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const closingRef = useRef(false);
 
   const filteredItems = useMemo(() => {
     const clean = query.trim().toLowerCase();
@@ -105,7 +130,8 @@ export default function CommandPrompt() {
     }
   }, []);
 
-  const closePalette = useCallback((restoreFocus = true) => {
+  const finishClose = useCallback((restoreFocus: boolean) => {
+    closingRef.current = false;
     setOpen(false);
     setQuery("");
     setShellOutput(null);
@@ -120,7 +146,33 @@ export default function CommandPrompt() {
     }
   }, []);
 
+  const closePalette = useCallback(
+    (restoreFocus = true) => {
+      if (closingRef.current) return;
+      if (prefersReducedMotion() || !dialogRef.current || !backdropRef.current) {
+        finishClose(restoreFocus);
+        return;
+      }
+
+      closingRef.current = true;
+      gsap.to(backdropRef.current, {
+        opacity: 0,
+        duration: HYPR_WIN_OUT,
+        ease: "none",
+      });
+      gsap.to(dialogRef.current, {
+        scale: 0.94,
+        opacity: 0,
+        duration: HYPR_WIN_OUT,
+        ease: "none",
+        onComplete: () => finishClose(restoreFocus),
+      });
+    },
+    [finishClose],
+  );
+
   const openPalette = useCallback((initialQuery = "") => {
+    closingRef.current = false;
     if (document.activeElement instanceof HTMLElement) {
       lastFocusedRef.current = document.activeElement;
     }
@@ -128,6 +180,39 @@ export default function CommandPrompt() {
     setActiveIndex(0);
     setOpen(true);
   }, []);
+
+  // Omarchy menu popin 60% animation (matching looknfeel.lua omarchy-menu layer rule)
+  useGSAP(
+    () => {
+      if (!open) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (backdropRef.current) {
+          gsap.fromTo(
+            backdropRef.current,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.2, ease: HYPR_EASE },
+          );
+        }
+        if (dialogRef.current) {
+          gsap.fromTo(
+            dialogRef.current,
+            { scale: 0.91, y: -6, opacity: 0 },
+            {
+              scale: 1,
+              y: 0,
+              opacity: 1,
+              duration: HYPR_MENU,
+              ease: HYPR_EASE,
+              clearProps: "transform,opacity",
+            },
+          );
+        }
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [open], scope: backdropRef },
+  );
 
   const executeItem = useCallback(
     (item: PaletteAction) => {
@@ -149,11 +234,21 @@ export default function CommandPrompt() {
         return;
       }
 
+      if (item.kind === "theme") {
+        window.dispatchEvent(
+          new CustomEvent("portfolio:set-theme", {
+            detail: { theme: item.themeId },
+          }),
+        );
+        closePalette(true);
+        return;
+      }
+
       if (item.shellCmd === "whoami") {
         setQuery("");
         setActiveIndex(0);
         setShellOutput(
-          `${profile.name} · ${profile.location} · Systems, Security, Cloud & Network Infrastructure · ESTIN '27 · EN C1 (EF SET)`,
+          `${profile.name} · ${profile.location} · Systems, Security, Cloud & Network Infrastructure · ESTIN Béjaïa '27`,
         );
         inputRef.current?.focus({ preventScroll: true });
         return;
@@ -315,7 +410,8 @@ export default function CommandPrompt() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-background/75 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[15vh]"
+      ref={backdropRef}
+      className="fixed inset-0 z-50 flex items-start justify-center bg-bg-deep/75 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[15vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           closePalette(true);
@@ -327,11 +423,12 @@ export default function CommandPrompt() {
         role="dialog"
         aria-modal="true"
         aria-label="Command and route jump palette"
-        className="w-full max-w-2xl overflow-hidden rounded-xl border border-border bg-card shadow-2xl"
+        data-active="true"
+        className="hypr-pane-static w-full max-w-2xl overflow-hidden will-change-transform"
       >
-        <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 font-mono">
+        <div className="flex items-center gap-3 border-b border-border/80 px-4 py-3 font-mono">
           <span className="select-none text-xs font-semibold text-primary" aria-hidden="true">
-            $&gt;
+            ❯
           </span>
           <input
             ref={inputRef}
@@ -343,7 +440,7 @@ export default function CommandPrompt() {
             aria-autocomplete="list"
             aria-activedescendant={activeDescendantId}
             value={query}
-            placeholder='Jump to "/projects", "filter:security", or "whoami"...'
+            placeholder='Jump to "/projects", "filter:security", "theme:tokyo", or "whoami"...'
             onChange={(event) => {
               setQuery(event.target.value);
               setActiveIndex(0);
@@ -355,7 +452,7 @@ export default function CommandPrompt() {
             type="button"
             onClick={() => closePalette(true)}
             aria-label="Close command palette"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/70 text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-border bg-secondary/70 text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -365,7 +462,7 @@ export default function CommandPrompt() {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-start justify-between gap-3 border-b border-border bg-secondary/40 px-4 py-2.5 font-mono text-xs text-foreground"
+            className="flex items-start justify-between gap-3 border-b border-border/80 bg-secondary/45 px-4 py-2.5 font-mono text-xs text-foreground"
           >
             <p className="leading-relaxed">
               <span className="mr-2 text-status-live" aria-hidden="true">
@@ -386,13 +483,14 @@ export default function CommandPrompt() {
         <ul
           id="command-palette-list"
           role="listbox"
-          aria-label="Available routes, filters, and shell commands"
+          aria-label="Available routes, filters, themes, and shell commands"
           className="max-h-80 overflow-y-auto p-1.5"
         >
           {filteredItems.length === 0 ? (
             <li className="px-3 py-3 font-mono text-xs text-muted-foreground">
               No matching command. Try <span className="text-foreground">/projects</span>,{" "}
-              <span className="text-foreground">filter:security</span>, or{" "}
+              <span className="text-foreground">filter:security</span>,{" "}
+              <span className="text-foreground">theme:tokyo</span>, or{" "}
               <span className="text-foreground">whoami</span>.
             </li>
           ) : (
@@ -409,7 +507,7 @@ export default function CommandPrompt() {
                     event.preventDefault();
                     executeItem(item);
                   }}
-                  className={`flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 text-xs transition-colors ${
+                  className={`flex cursor-pointer items-center justify-between gap-4 rounded-[4px] px-3 py-2 text-xs transition-colors ${
                     selected
                       ? "bg-secondary text-foreground"
                       : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
@@ -417,12 +515,14 @@ export default function CommandPrompt() {
                 >
                   <div className="flex shrink-0 items-center gap-2 font-mono">
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] uppercase ${
+                      className={`rounded-[3px] px-1.5 py-0.5 text-[10px] uppercase ${
                         item.kind === "filter"
                           ? "bg-primary/15 text-primary"
-                          : item.kind === "shell"
-                            ? "bg-status-live/15 text-status-live"
-                            : "bg-background text-muted-foreground"
+                          : item.kind === "theme"
+                            ? "bg-accent-rose/15 text-accent-rose"
+                            : item.kind === "shell"
+                              ? "bg-status-live/15 text-status-live"
+                              : "bg-bg-deep text-muted-foreground"
                       }`}
                     >
                       {item.kind}
@@ -438,23 +538,23 @@ export default function CommandPrompt() {
           )}
         </ul>
 
-        <div className="flex items-center justify-between border-t border-border bg-secondary/30 px-4 py-2 font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between border-t border-border/80 bg-bg-deep/70 px-4 py-2 font-mono text-[11px] text-muted-foreground">
           <div className="flex items-center gap-3">
             <span>
-              <kbd className="rounded border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
+              <kbd className="rounded-[3px] border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
                 ↑↓
               </kbd>{" "}
               navigate
             </span>
             <span>
-              <kbd className="rounded border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
+              <kbd className="rounded-[3px] border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
                 ↵
               </kbd>{" "}
               run
             </span>
           </div>
           <span>
-            <kbd className="rounded border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
+            <kbd className="rounded-[3px] border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
               Esc
             </kbd>{" "}
             close

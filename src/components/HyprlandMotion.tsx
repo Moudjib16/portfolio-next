@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, HYPR_EASE, HYPR_WINDOW, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, HYPR_WIN_IN, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 interface HyprlandMotionProps {
   children: ReactNode;
@@ -19,20 +19,21 @@ export default function HyprlandMotion({ children, className }: HyprlandMotionPr
         const targets = gsap.utils.toArray<HTMLElement>(".hypr-reveal", scopeRef.current);
         if (targets.length === 0) return;
 
-        gsap.set(targets, { opacity: 0, y: 20, scale: 0.985 });
+        // Mirrors Hyprland windowsIn (popin 87% -> subtle scale pop + clean easeOutQuint)
+        gsap.set(targets, { opacity: 0, y: 14, scale: 0.96 });
 
         ScrollTrigger.batch(targets, {
-          start: "top 88%",
+          start: "top 90%",
           once: true,
-          interval: 0.08,
+          interval: 0.06,
           onEnter: (batch) => {
             gsap.to(batch, {
               opacity: 1,
               y: 0,
               scale: 1,
-              duration: HYPR_WINDOW,
+              duration: HYPR_WIN_IN + 0.08,
               ease: HYPR_EASE,
-              stagger: 0.06,
+              stagger: 0.05,
               overwrite: true,
               clearProps: "transform,opacity",
             });

@@ -2,9 +2,66 @@
 
 :root,
 .dark,
+[data-theme="tokyo-night"] {
+  /* Tokyo Night (Active Omarchy rice) */
+  --background: #13141c;
+  --bg-deep: #0e0e14;
+  --card: #1a1b26;
+  --foreground: #c0caf5;
+  --card-foreground: #a9b1d6;
+  --muted-foreground: #7a84ab;
+  --secondary: #24283b;
+  --secondary-foreground: #c0caf5;
+  --muted: #292e42;
+  --primary: #7aa2f7;
+  --primary-foreground: #13141c;
+  --accent-rose: #bb9af7;
+  --accent-cyan: #0db9d7;
+  --accent-red: #f7768e;
+  --accent-yellow: #e0af68;
+  --status-live: #9ece6a;
+  --ring: #7aa2f7;
+  --border: #414868;
+  --input: #414868;
+  --hypr-active: #7aa2f7;
+  --hypr-inactive: rgba(89, 89, 89, 0.67);
+  --surface-alpha: 0.9;
+  --wallpaper-filter: saturate(0.95) brightness(0.72);
+  color-scheme: dark;
+}
+
+[data-theme="catppuccin"] {
+  /* Catppuccin Mocha (Omarchy) */
+  --background: #161622;
+  --bg-deep: #101019;
+  --card: #1e1e2e;
+  --foreground: #cdd6f4;
+  --card-foreground: #bac2de;
+  --muted-foreground: #9399b2;
+  --secondary: #313244;
+  --secondary-foreground: #cdd6f4;
+  --muted: #45475a;
+  --primary: #89b4fa;
+  --primary-foreground: #101019;
+  --accent-rose: #cba6f7;
+  --accent-cyan: #94e2d5;
+  --accent-red: #f38ba8;
+  --accent-yellow: #f9e2af;
+  --status-live: #a6e3a1;
+  --ring: #89b4fa;
+  --border: #45475a;
+  --input: #45475a;
+  --hypr-active: #89b4fa;
+  --hypr-inactive: rgba(88, 91, 112, 0.65);
+  --surface-alpha: 0.91;
+  --wallpaper-filter: saturate(0.85) hue-rotate(-14deg) brightness(0.68);
+  color-scheme: dark;
+}
+
 [data-theme="rose-pine"] {
-  /* Rosé Pine (Omarchy / Hyprland) */
+  /* Rosé Pine (Omarchy) */
   --background: #191724;
+  --bg-deep: #13111c;
   --card: #1f1d2e;
   --foreground: #e0def4;
   --card-foreground: #e0def4;
@@ -15,61 +72,40 @@
   --primary: #c4a7e7;
   --primary-foreground: #191724;
   --accent-rose: #ebbcba;
+  --accent-cyan: #9ccfd8;
+  --accent-red: #eb6f92;
+  --accent-yellow: #f6c177;
   --status-live: #9ccfd8;
   --ring: #c4a7e7;
   --border: #403d52;
   --input: #403d52;
+  --hypr-active: #c4a7e7;
+  --hypr-inactive: rgba(82, 79, 103, 0.68);
+  --surface-alpha: 0.91;
+  --wallpaper-filter: saturate(0.75) hue-rotate(12deg) brightness(0.64);
   color-scheme: dark;
 }
 
-[data-theme="mocha"] {
-  /* Catppuccin Mocha (Mauve & Peach) */
-  --background: #11111b;
-  --card: #1e1e2e;
-  --foreground: #cdd6f4;
-  --card-foreground: #cdd6f4;
-  --muted-foreground: #a6adc8;
-  --secondary: #24273a;
-  --secondary-foreground: #cdd6f4;
-  --muted: #24273a;
-  --primary: #cba6f7;
-  --primary-foreground: #11111b;
-  --accent-rose: #fab387;
-  --status-live: #a6e3a1;
-  --ring: #cba6f7;
-  --border: #45475a;
-  --input: #45475a;
-  color-scheme: dark;
-}
-
-[data-theme="tokyo"] {
-  /* Tokyo Night Storm (Indigo & Violet) */
-  --background: #13141f;
-  --card: #1a1b26;
-  --foreground: #c0caf5;
-  --card-foreground: #c0caf5;
-  --muted-foreground: #787c99;
-  --secondary: #24283b;
-  --secondary-foreground: #c0caf5;
-  --muted: #24283b;
-  --primary: #bb9af7;
-  --primary-foreground: #13141f;
-  --accent-rose: #7aa2f7;
-  --status-live: #9ece6a;
-  --ring: #bb9af7;
-  --border: #3b4261;
-  --input: #3b4261;
-  color-scheme: dark;
+:root {
+  /* Exact Hyprland bezier curves from Omarchy looknfeel.lua */
+  --ease-hypr: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-hypr-quick: cubic-bezier(0.15, 0, 0.1, 1);
+  --ease-hypr-linear: cubic-bezier(0.5, 0.5, 0.75, 1);
+  --hypr-radius: 6px;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-bg-deep: var(--bg-deep);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent-rose: var(--accent-rose);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-red: var(--accent-red);
+  --color-accent-yellow: var(--accent-yellow);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -85,7 +121,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: 56px;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--border) var(--background);
@@ -96,13 +132,13 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: rgba(196, 167, 231, 0.28);
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
   color: var(--foreground);
 }
 
@@ -121,27 +157,43 @@ body {
   top: 12px;
   z-index: 100;
   transform: translateY(-160%);
-  transition: transform 0.18s ease-out;
+  transition: transform 0.18s var(--ease-hypr);
 }
 
 .skip-link:focus-visible {
   transform: none;
 }
 
-/* Calm, low-contrast plum atmosphere (no neon bloom) */
-.hero-blueprint-glow {
-  background-image:
-    radial-gradient(ellipse 72% 50% at 22% 0%, rgba(196, 167, 231, 0.09) 0%, rgba(196, 167, 231, 0.02) 48%, transparent 76%),
-    radial-gradient(ellipse 46% 38% at 82% 12%, rgba(235, 188, 186, 0.05) 0%, transparent 70%);
+/* Authentic Hyprland tiled window surface:
+   2px border, 6px rounding, blur glass, crisp border transition (431ms easeOutQuint), zero drop shadow */
+.hypr-pane {
+  border-radius: var(--hypr-radius);
+  border: 2px solid var(--hypr-inactive);
+  background-color: color-mix(in srgb, var(--card) 90%, transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  transition:
+    border-color 431ms var(--ease-hypr),
+    background-color 260ms var(--ease-hypr);
 }
 
-.bg-blueprint-grid {
-  background-image:
-    linear-gradient(to right, rgba(144, 140, 170, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(144, 140, 170, 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
+.hypr-pane:hover,
+.hypr-pane:focus-within,
+.hypr-pane[data-active="true"] {
+  border-color: var(--hypr-active);
+}
+
+.hypr-pane-static {
+  border-radius: var(--hypr-radius);
+  border: 2px solid var(--hypr-inactive);
+  background-color: color-mix(in srgb, var(--card) 90%, transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  transition: border-color 431ms var(--ease-hypr);
+}
+
+.hypr-pane-static[data-active="true"] {
+  border-color: var(--hypr-active);
 }
 
 @keyframes cursor-blink {

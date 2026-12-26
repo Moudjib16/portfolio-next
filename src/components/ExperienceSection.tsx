@@ -10,11 +10,11 @@ export default function ExperienceSection() {
         heading="Infrastructure & Experience"
       />
 
-      <div className="mb-10 grid gap-3 sm:grid-cols-2">
+      <div className="mb-6 grid gap-3 sm:grid-cols-2">
         {highlightMetrics.map((metric) => (
           <div
             key={metric.label}
-            className="rounded-xl border border-border border-l-2 border-l-primary bg-card/90 p-4"
+            className="hypr-pane p-4"
           >
             <p className="mb-2 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
               {metric.label}
@@ -30,23 +30,24 @@ export default function ExperienceSection() {
         ))}
       </div>
 
-      <div className="relative space-y-10 border-l border-border pl-6 sm:pl-7">
+      <div className="space-y-3">
         {experiences.map((role, idx) => (
-          <article key={`${role.title}-${role.period}`} className="relative space-y-3">
-            <span
-              aria-hidden="true"
-              className={`absolute -left-[30px] top-1.5 h-2.5 w-2.5 rounded-[2px] border sm:-left-[34px] ${
-                idx === 0
-                  ? "border-primary bg-primary"
-                  : "border-primary/70 bg-background"
-              }`}
-            />
-
+          <article key={`${role.title}-${role.period}`} className="hypr-pane space-y-3 p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-sans text-base font-bold tracking-tight text-foreground sm:text-lg">
-                {role.title}
-              </h3>
-              <span className="rounded border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-medium text-primary">
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-[2px] border ${
+                    idx === 0
+                      ? "border-primary bg-primary"
+                      : "border-primary/70 bg-transparent"
+                  }`}
+                />
+                <h3 className="font-sans text-base font-bold tracking-tight text-foreground sm:text-lg">
+                  {role.title}
+                </h3>
+              </div>
+              <span className="rounded-[4px] border border-primary/35 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-medium text-primary">
                 {role.period}
               </span>
             </div>
@@ -55,7 +56,7 @@ export default function ExperienceSection() {
               {role.organization} · {role.location}
             </p>
 
-            <ul className="space-y-2.5 font-sans text-sm leading-relaxed text-muted-foreground">
+            <ul className="space-y-2 font-sans text-sm leading-relaxed text-card-foreground/85">
               {role.bullets.map((bullet) => (
                 <li key={bullet} className="relative pl-4">
                   <span
@@ -73,7 +74,7 @@ export default function ExperienceSection() {
               {role.stack.map((tech) => (
                 <li
                   key={tech}
-                  className="rounded border border-border bg-secondary/80 px-2.5 py-0.5 font-mono text-[11px] text-foreground"
+                  className="rounded-[4px] border border-border/80 bg-secondary/80 px-2 py-0.5 font-mono text-[11px] text-foreground"
                 >
                   {tech}
                 </li>

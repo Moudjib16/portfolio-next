@@ -7,7 +7,7 @@ import ProjectModal, { type ProjectModalTab } from "@/components/ProjectModal";
 import SectionHeader from "@/components/SectionHeader";
 import { alsoOnGithub, labs } from "@/data/labs";
 import type { ProjectItem } from "@/data/types";
-import { gsap, HYPR_EASE, HYPR_FAST, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, HYPR_WORKSPACE, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const SIDE_TRACKS = ["All", "Full-Stack & Mobile", "ML & CTF"] as const;
 type SideTrack = (typeof SIDE_TRACKS)[number];
@@ -86,11 +86,11 @@ export default function LabsSection() {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(".lab-tile", {
-          y: 12,
-          scale: 0.985,
+          x: 16,
+          scale: 0.96,
           opacity: 0,
-          duration: HYPR_FAST + 0.06,
-          stagger: 0.05,
+          duration: HYPR_WORKSPACE,
+          stagger: 0.045,
           ease: HYPR_EASE,
           overwrite: true,
           clearProps: "transform,opacity",
@@ -120,12 +120,9 @@ export default function LabsSection() {
         subtitle="Secondary tracks beyond security and infrastructure: production full-stack & mobile shipping, applied ML/RL, and CTF write-ups."
       />
 
-      <div className="mb-6 grid gap-4 md:grid-cols-2">
+      <div className="mb-5 grid gap-3 md:grid-cols-2">
         {SIDE_DOMAIN_PANES.map((pane) => (
-          <div
-            key={pane.domain}
-            className="hypr-reveal rounded-lg border border-border bg-card/85 p-5"
-          >
+          <div key={pane.domain} className="hypr-pane hypr-reveal p-5">
             <div className="mb-3 flex items-center justify-between border-b border-border/70 pb-2.5">
               <h3 className="font-mono text-xs font-semibold tracking-wider text-accent-rose uppercase">
                 {pane.domain}
@@ -179,7 +176,7 @@ export default function LabsSection() {
       <div
         role="group"
         aria-label="Filter side-domain projects"
-        className="mb-5 flex flex-wrap items-center gap-2"
+        className="mb-5 flex flex-wrap items-center gap-1.5"
       >
         {SIDE_TRACKS.map((track) => {
           const isActive = activeTrack === track;
@@ -193,15 +190,15 @@ export default function LabsSection() {
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveTrack(track)}
-              className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-[4px] border px-3 py-1.5 font-mono text-xs transition-colors ${
                 isActive
-                  ? "border-accent-rose/70 bg-accent-rose/10 text-accent-rose"
-                  : "border-border bg-card/80 text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                  ? "border-accent-rose bg-accent-rose/12 text-accent-rose"
+                  : "border-border bg-card/85 text-muted-foreground hover:border-primary/60 hover:text-foreground"
               }`}
             >
               <span>{track}</span>
               <span
-                className={`rounded px-1.5 py-0.5 text-[10px] ${
+                className={`rounded-[3px] px-1.5 py-0.5 text-[10px] ${
                   isActive
                     ? "bg-accent-rose/20 text-accent-rose"
                     : "bg-secondary text-muted-foreground"
@@ -214,7 +211,7 @@ export default function LabsSection() {
         })}
       </div>
 
-      <div ref={gridRef} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div ref={gridRef} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {filteredLabs.map((lab) => (
           <div key={lab.id} className="lab-tile hypr-reveal flex">
             <ProjectCard
@@ -230,7 +227,7 @@ export default function LabsSection() {
         ))}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card/70 px-4 py-3 text-xs text-muted-foreground">
+      <div className="hypr-pane-static mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-xs text-muted-foreground">
         <span className="font-mono text-[11px] font-semibold tracking-wider text-primary uppercase">
           Also on GitHub
         </span>
@@ -240,11 +237,11 @@ export default function LabsSection() {
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-sans text-muted-foreground transition-colors hover:text-primary"
+              className="inline-flex items-center gap-1 font-sans text-card-foreground transition-colors hover:text-primary"
             >
               <span>{item.name}</span>
               {item.detail ? (
-                <span className="font-mono text-[11px] text-muted-foreground/80">
+                <span className="font-mono text-[11px] text-muted-foreground">
                   ({item.detail})
                 </span>
               ) : null}

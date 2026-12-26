@@ -4,7 +4,7 @@ export const education: EducationData = {
   school: "École Supérieure en Sciences et Technologies de l'Informatique et du Numérique (ESTIN)",
   shortName: "ESTIN",
   period: "2022 – 2027",
-  degree: "Diplôme d'Ingénieur, Artificial Intelligence & Data Science · Constantine, Algeria",
+  degree: "Diplôme d'Ingénieur, Artificial Intelligence & Data Science · Béjaïa, Algeria",
   coursework: [
     "computer networks",
     "operating systems",

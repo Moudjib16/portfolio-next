@@ -56,14 +56,9 @@ export default function ContactSection() {
     <section id="contact">
       <SectionHeader index="07" eyebrow="CONTACT" heading="Contact" />
 
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-7 sm:p-11">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
-        />
-
-        <div className="relative space-y-6">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-1 font-mono text-xs text-muted-foreground">
+      <div className="hypr-pane relative overflow-hidden p-6 sm:p-9">
+        <div className="relative space-y-5">
+          <p className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
             <span
               aria-hidden="true"
               className="inline-block h-2 w-2 shrink-0 rounded-full bg-status-live"
@@ -75,12 +70,12 @@ export default function ContactSection() {
             <h3 className="font-sans text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {profile.contact.headline}
             </h3>
-            <p className="max-w-2xl font-sans text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="max-w-2xl font-sans text-sm leading-relaxed text-card-foreground/85 sm:text-base">
               {profile.contact.subtext}
             </p>
           </div>
 
-          <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-border bg-background/80 p-1.5 pl-3.5">
+          <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-[4px] border border-border bg-bg-deep/75 p-1.5 pl-3.5">
             <span className="truncate font-mono text-xs text-foreground sm:text-sm">
               {profile.email}
             </span>
@@ -88,7 +83,7 @@ export default function ContactSection() {
               type="button"
               onClick={handleCopyEmail}
               aria-live="polite"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary/70 hover:text-primary"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-card px-2.5 py-1.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
             >
               {copied ? (
                 <>
@@ -104,12 +99,12 @@ export default function ContactSection() {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <a
               href={`mailto:${profile.email}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-sans text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
-              <Mail className="h-4 w-4" aria-hidden="true" />
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Email</span>
             </a>
 
@@ -117,9 +112,9 @@ export default function ContactSection() {
               href={profile.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary/70 px-4 py-2.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary/70 hover:text-primary"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-border bg-secondary/75 px-3.5 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
             >
-              <GitHubIcon className="h-4 w-4" />
+              <GitHubIcon className="h-3.5 w-3.5" />
               <span>GitHub</span>
             </a>
 
@@ -127,9 +122,9 @@ export default function ContactSection() {
               href={profile.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary/70 px-4 py-2.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary/70 hover:text-primary"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-border bg-secondary/75 px-3.5 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
             >
-              <LinkedInIcon className="h-4 w-4" />
+              <LinkedInIcon className="h-3.5 w-3.5" />
               <span>LinkedIn</span>
             </a>
           </div>

@@ -6,7 +6,7 @@ import ProjectModal, { type ProjectModalTab } from "@/components/ProjectModal";
 import SectionHeader from "@/components/SectionHeader";
 import { projects } from "@/data/projects";
 import type { ProjectItem } from "@/data/types";
-import { gsap, HYPR_EASE, HYPR_FAST, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, HYPR_WORKSPACE, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const TRACKS = ["All", "Security", "Cloud & Network", "Systems & Go"] as const;
 type DomainTrack = (typeof TRACKS)[number];
@@ -44,7 +44,7 @@ export default function ProjectsSection() {
     return projects.filter((project) => PROJECT_TRACKS[project.id]?.includes(activeTrack));
   }, [activeTrack]);
 
-  // Hyprland re-tile entrance when switching engineering tracks
+  // Hyprland workspace slide + popin re-tile when switching engineering tracks
   useGSAP(
     () => {
       if (!hasMountedRef.current) {
@@ -55,11 +55,11 @@ export default function ProjectsSection() {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(".project-tile", {
-          y: 12,
-          scale: 0.985,
+          x: 16,
+          scale: 0.96,
           opacity: 0,
-          duration: HYPR_FAST + 0.06,
-          stagger: 0.05,
+          duration: HYPR_WORKSPACE,
+          stagger: 0.045,
           ease: HYPR_EASE,
           overwrite: true,
           clearProps: "transform,opacity",
@@ -89,7 +89,7 @@ export default function ProjectsSection() {
       <div
         role="group"
         aria-label="Filter projects by engineering domain"
-        className="mb-6 flex flex-wrap items-center gap-2"
+        className="mb-5 flex flex-wrap items-center gap-1.5"
       >
         {TRACKS.map((track) => {
           const isActive = activeTrack === track;
@@ -99,15 +99,15 @@ export default function ProjectsSection() {
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveTrack(track)}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-xs transition-all duration-200 ${
+              className={`inline-flex items-center gap-2 rounded-[4px] border px-3 py-1.5 font-mono text-xs transition-colors ${
                 isActive
-                  ? "border-primary bg-primary/15 text-primary shadow-sm"
-                  : "border-border bg-card/80 text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                  ? "border-primary bg-primary/15 text-primary"
+                  : "border-border bg-card/85 text-muted-foreground hover:border-primary/60 hover:text-foreground"
               }`}
             >
               <span>{track}</span>
               <span
-                className={`rounded px-1.5 py-0.5 text-[10px] ${
+                className={`rounded-[3px] px-1.5 py-0.5 text-[10px] ${
                   isActive
                     ? "bg-primary/20 text-primary"
                     : "bg-secondary text-muted-foreground"
@@ -120,7 +120,7 @@ export default function ProjectsSection() {
         })}
       </div>
 
-      <div ref={gridRef} className="grid gap-6 sm:grid-cols-2">
+      <div ref={gridRef} className="grid gap-3 sm:grid-cols-2">
         {filteredProjects.map((project) => (
           <div key={project.id} className="project-tile hypr-reveal flex">
             <ProjectCard

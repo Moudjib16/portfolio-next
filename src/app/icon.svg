@@ -1,12 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#191724" stroke="#403D52" stroke-width="1.5" />
-  <path d="M5 9V6.5C5 5.67 5.67 5 6.5 5H9" fill="none" stroke="#C4A7E7" stroke-width="1.4" stroke-linecap="round" />
-  <path d="M27 23V25.5C27 26.33 26.33 27 25.5 27H23" fill="none" stroke="#C4A7E7" stroke-width="1.4" stroke-linecap="round" />
+  <rect width="32" height="32" rx="6" fill="#1a1b26" stroke="#7aa2f7" stroke-width="2" />
   <text
     x="16"
-    y="20.2"
+    y="20.4"
     text-anchor="middle"
-    fill="#E0DEF4"
+    fill="#c0caf5"
     font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     font-size="12.5"
     font-weight="700"
@@ -14,5 +12,5 @@
   >
     AZ
   </text>
-  <circle cx="24.5" cy="7.5" r="1.8" fill="#9CCFD8" />
+  <circle cx="25" cy="7" r="1.8" fill="#9ece6a" />
 </svg>

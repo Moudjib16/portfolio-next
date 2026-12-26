@@ -38,9 +38,9 @@ function resolveCommand(
     return {
       status: "ok",
       lines: [
-        "Linux arch-t14s x86_64 GNU/Linux · Arch Linux daily driver",
-        `Homelab: ${profile.terminalLines[2].output}`,
-        `Degree: ${education.shortName} (${education.period}) · Languages: English (C1 — EF SET)`,
+        "Linux omarchy x86_64 GNU/Linux · Arch Linux + Hyprland",
+        `Desktop: ${profile.terminalLines[2].output}`,
+        `Degree: ${education.shortName} Béjaïa (${education.period}) · Languages: English (C1 — EF SET)`,
       ],
     };
   }
@@ -74,7 +74,7 @@ function resolveCommand(
     return { status: "ok", lines: [profile.terminalLines[1].output] };
   }
 
-  if (cmd === "cat homelab.txt") {
+  if (cmd === "cat desktop.txt" || cmd === "cat homelab.txt") {
     return { status: "ok", lines: [profile.terminalLines[2].output] };
   }
 
@@ -82,14 +82,14 @@ function resolveCommand(
     return {
       status: "ok",
       lines: [
-        "Available commands: whoami, uname -a, ss -tulpn, cat certs.txt, cat focus.txt, cat homelab.txt, clear",
+        "Available commands: whoami, uname -a, ss -tulpn, cat certs.txt, cat focus.txt, cat desktop.txt, clear",
       ],
     };
   }
 
   return {
     status: "err",
-    lines: [`zsh: command not found: ${raw.trim()} (try "help" or click a command pill above)`],
+    lines: [`zsh: command not found: ${raw.trim()} (try "help" or click a command above)`],
   };
 }
 
@@ -171,18 +171,8 @@ export default function ZshTerminal() {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-lg">
-      <div className="flex items-center justify-between border-b border-border bg-secondary/60 px-4 py-2.5">
-        <div className="flex items-center gap-2 font-mono text-[11px]">
-          <span className="h-2 w-2 rounded-full bg-status-live" aria-hidden="true" />
-          <span className="font-semibold text-foreground">moudjib@arch-t14s:~</span>
-        </div>
-        <span className="font-mono text-[10px] tracking-wider text-status-live uppercase">
-          zsh · UP
-        </span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-border/80 bg-background/50 px-3.5 py-2">
+    <div className="hypr-pane overflow-hidden">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border/70 bg-bg-deep/70 px-3 py-2">
         {QUICK_COMMANDS.map((cmd) => (
           <button
             key={cmd}
@@ -191,7 +181,7 @@ export default function ZshTerminal() {
               runCommand(cmd);
               inputRef.current?.focus();
             }}
-            className="rounded-md border border-border bg-card px-2 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+            className="rounded-[4px] border border-border/80 bg-card/85 px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
           >
             {cmd}
           </button>
@@ -202,7 +192,7 @@ export default function ZshTerminal() {
             runCommand("clear");
             inputRef.current?.focus();
           }}
-          className="ml-auto rounded-md border border-border/70 px-2 py-1 font-mono text-[10px] text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+          className="ml-auto rounded-[4px] border border-border/70 px-2 py-0.5 font-mono text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
         >
           clear
         </button>
@@ -215,20 +205,20 @@ export default function ZshTerminal() {
       >
         {entries.length === 0 ? (
           <p className="text-[11px] text-muted-foreground">
-            Terminal cleared. Click a command pill above or type <span className="text-primary">help</span>.
+            Terminal cleared. Click a command above or type <span className="text-primary">help</span>.
           </p>
         ) : (
           entries.map((entry) => (
             <div key={entry.id} className="space-y-1">
               <div className="flex items-center gap-2 text-foreground">
-                <span className="select-none text-primary" aria-hidden="true">
-                  $
+                <span className="select-none text-accent-rose" aria-hidden="true">
+                  ❯
                 </span>
                 <span className="font-medium">{entry.command}</span>
               </div>
               {entry.tabular ? (
                 <div className="overflow-x-auto pl-4">
-                  <pre className="whitespace-pre font-mono text-xs leading-relaxed text-muted-foreground">
+                  <pre className="whitespace-pre font-mono text-xs leading-relaxed text-card-foreground/85">
                     {entry.lines.join("\n")}
                   </pre>
                 </div>
@@ -239,10 +229,10 @@ export default function ZshTerminal() {
                       key={line}
                       className={
                         entry.status === "err"
-                          ? "text-amber-400"
+                          ? "text-accent-yellow"
                           : line.startsWith("[PASS]")
                             ? "text-status-live"
-                            : "break-words text-muted-foreground"
+                            : "break-words text-card-foreground/85"
                       }
                     >
                       {line}
@@ -265,7 +255,7 @@ export default function ZshTerminal() {
             Interactive shell command input
           </label>
           <span className="select-none text-primary" aria-hidden="true">
-            $
+            ❯
           </span>
           <input
             id="arch-shell-input"
@@ -274,12 +264,17 @@ export default function ZshTerminal() {
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="type whoami, ss -tulpn, help..."
+            placeholder="whoami, ss -tulpn, help..."
             autoComplete="off"
             spellCheck={false}
             className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
           />
         </form>
+      </div>
+
+      <div className="flex items-center justify-between border-t border-border/60 bg-bg-deep/75 px-3 py-1 font-mono text-[10px] text-muted-foreground">
+        <span>foot · moudjib@omarchy:~</span>
+        <span className="text-status-live">zsh</span>
       </div>
     </div>
   );

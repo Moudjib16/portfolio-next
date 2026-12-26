@@ -1,14 +1,17 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Command } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
-import { gsap, HYPR_EASE, HYPR_WINDOW, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, HYPR_WIN_IN, useGSAP } from "@/lib/gsap";
+
+type HeroPaneId = "home" | "terminal" | "gcp-posture-scanner" | "netflow-ids-xai";
 
 const HERO_TILES = [
   {
-    id: "gcp-posture-scanner",
+    id: "gcp-posture-scanner" as const,
+    workspace: "03",
     title: "GCP Security Posture Scanner",
     summary:
       "Read-only Go CLI auditing GCP projects across 10 IAM, Storage, VPC firewall & Audit Log rules with offline httptest CI.",
@@ -16,7 +19,8 @@ const HERO_TILES = [
     href: "#project-gcp-posture-scanner",
   },
   {
-    id: "netflow-ids-xai",
+    id: "netflow-ids-xai" as const,
+    workspace: "04",
     title: "NetFlow IDS with SHAP Triage",
     summary:
       "Leakage-free intrusion detection pipeline with temporal + host-grouped splits, SOC cost analysis, and per-alert TreeSHAP.",
@@ -26,14 +30,15 @@ const HERO_TILES = [
 ] as const;
 
 const TERMINAL_LINES = [
-  { key: "core", value: "pfSense / Suricata · UTM · TLS/PKI" },
-  { key: "stack", value: "Go · GCP · Terraform · Linux" },
-  { key: "research", value: "XGBoost · SHAP · 0% host leak" },
-  { key: "side", value: "Next.js intranet · Kotlin (Sahl) · RL" },
+  { key: "core", value: "pfSense / Suricata · UTM · TLS/PKI", color: "text-primary" },
+  { key: "stack", value: "Go · GCP · Terraform · Linux", color: "text-accent-rose" },
+  { key: "research", value: "XGBoost · SHAP · 0% host leak", color: "text-accent-cyan" },
+  { key: "side", value: "Next.js intranet · Kotlin (Sahl) · RL", color: "text-status-live" },
 ] as const;
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [focusedPane, setFocusedPane] = useState<HeroPaneId>("home");
 
   useGSAP(
     () => {
@@ -42,23 +47,24 @@ export default function Hero() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const tl = gsap.timeline({ defaults: { ease: HYPR_EASE } });
 
+        // Hyprland windowsIn: popin 87% -> crisp scale settle with tight stagger
         tl.from(".hypr-window", {
-          y: 18,
-          scale: 0.982,
+          scale: 0.93,
+          y: 10,
           opacity: 0,
-          duration: HYPR_WINDOW + 0.08,
-          stagger: 0.075,
+          duration: HYPR_WIN_IN + 0.08,
+          stagger: 0.055,
           clearProps: "transform,opacity",
         }).from(
           ".hero-term-line",
           {
-            x: 8,
+            x: 6,
             opacity: 0,
-            duration: 0.38,
-            stagger: 0.055,
+            duration: 0.3,
+            stagger: 0.045,
             clearProps: "transform,opacity",
           },
-          "-=0.42",
+          "-=0.28",
         );
       });
 
@@ -75,24 +81,26 @@ export default function Hero() {
     <section
       ref={sectionRef}
       id="top"
-      className="relative flex min-h-[calc(100svh-4rem)] items-center py-6 sm:py-10"
+      className="relative flex min-h-[calc(100svh-2.25rem)] items-center py-2.5 sm:py-4"
     >
-      <div className="relative z-10 mx-auto w-full max-w-[1100px] px-5">
-        {/* Top Row: Hyprland 2-Pane Tiled Split */}
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
-          {/* Active Window: [01/home] */}
-          <div className="hypr-window flex flex-col overflow-hidden rounded-xl border border-primary/80 bg-card/80 backdrop-blur-md will-change-transform">
-            <div className="flex items-center justify-between border-b border-border/70 bg-secondary/45 px-4 py-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/45" />
-                <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/45" />
-                <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/45" />
-              </div>
-              <span className="font-mono text-[11px] text-muted-foreground">[01/home]</span>
-            </div>
+      <div className="relative z-10 mx-auto w-full max-w-[1160px] px-2.5 sm:px-3">
+        {/* Top Row: Hyprland 2-Pane Tiled Split (tight gaps matching gaps_in=3) */}
+        <div className="grid gap-2 lg:grid-cols-2 lg:items-stretch">
+          {/* Active Window: [01/home] — frameless Hyprland tile + Neovim statusline */}
+          <div
+            data-active={focusedPane === "home"}
+            onMouseEnter={() => setFocusedPane("home")}
+            onFocus={() => setFocusedPane("home")}
+            className="hypr-window hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform"
+          >
+            <div className="flex flex-1 flex-col justify-center px-6 py-7 sm:px-8 sm:py-9">
+              <p className="mb-2.5 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                <span className="text-primary">01</span>
+                <span aria-hidden="true">/</span>
+                <span>moudjib@omarchy</span>
+              </p>
 
-            <div className="flex flex-1 flex-col justify-center px-6 py-8 sm:px-8 sm:py-10">
-              <h1 className="font-sans text-3xl font-bold tracking-tight text-foreground sm:text-[2.45rem] sm:leading-[1.12]">
+              <h1 className="font-sans text-3xl font-bold tracking-tight text-foreground sm:text-[2.45rem] sm:leading-[1.1]">
                 {profile.name}
               </h1>
 
@@ -100,25 +108,25 @@ export default function Hero() {
                 Security, Cloud &amp; Systems Engineer
               </p>
 
-              <p className="mt-3 max-w-md font-sans text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-3 max-w-md font-sans text-sm leading-relaxed text-card-foreground/85">
                 Hardening network infrastructure, auditing cloud posture in Go, and shipping
                 production intranet software &amp; leak-free ML systems.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <div className="mt-6 flex flex-wrap items-center gap-2">
                 <a
                   href="#projects"
-                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 font-sans text-sm font-semibold text-primary-foreground transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-95"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-primary px-3.5 py-2 font-mono text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
                   <span>Explore Projects</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
 
                 <button
                   type="button"
                   onClick={openCommandPalette}
                   aria-label="Open command palette"
-                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-secondary/75 px-3 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary/70 hover:text-primary"
+                  className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-secondary/80 px-2.5 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
                 >
                   <Command className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>K</span>
@@ -129,7 +137,7 @@ export default function Hero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub profile"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-background/45 px-3 py-2 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/80 bg-bg-deep/60 px-2.5 py-2 font-mono text-xs text-card-foreground transition-colors hover:border-primary hover:text-foreground"
                 >
                   <GitHubIcon className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">GitHub</span>
@@ -140,32 +148,35 @@ export default function Hero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn profile"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-background/45 px-3 py-2 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/80 bg-bg-deep/60 px-2.5 py-2 font-mono text-xs text-card-foreground transition-colors hover:border-primary hover:text-foreground"
                 >
                   <LinkedInIcon className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">LinkedIn</span>
                 </a>
               </div>
             </div>
+
+            {/* Omarchy Neovim-style bottom statusline */}
+            <div className="flex items-center justify-between border-t border-border/60 bg-bg-deep/75 px-3 py-1 font-mono text-[10px]">
+              <div className="flex items-center gap-2">
+                <span className="rounded-[2px] bg-primary px-1.5 py-0.5 font-bold text-primary-foreground">
+                  NORMAL
+                </span>
+                <span className="text-accent-rose">main</span>
+                <span className="text-muted-foreground">~/portfolio/index.tsx</span>
+              </div>
+              <span className="hidden text-muted-foreground sm:inline">ESTIN Béjaïa · 2027</span>
+            </div>
           </div>
 
-          {/* Right Tiled Window: ~/portfolio terminal */}
+          {/* Right Tiled Window: Omarchy foot terminal (frameless) */}
           <aside
             aria-label="Portfolio terminal summary"
-            className="hypr-window flex flex-col overflow-hidden rounded-xl border border-border/90 bg-card/75 backdrop-blur-md will-change-transform"
+            data-active={focusedPane === "terminal"}
+            onMouseEnter={() => setFocusedPane("terminal")}
+            onFocus={() => setFocusedPane("terminal")}
+            className="hypr-window hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform"
           >
-            <div className="grid grid-cols-[auto_1fr_auto] items-center border-b border-border/70 bg-secondary/45 px-4 py-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/45" />
-                <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/45" />
-                <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/45" />
-              </div>
-              <span className="text-center font-mono text-[11px] text-muted-foreground">
-                ~/portfolio
-              </span>
-              <span className="font-mono text-[10px] text-status-live">estin · 2027</span>
-            </div>
-
             <div className="flex flex-1 flex-col justify-between p-6 font-mono text-[13px] leading-relaxed sm:p-7">
               <div>
                 <p className="mb-4 flex items-center gap-2">
@@ -174,69 +185,82 @@ export default function Hero() {
                   <span className="text-foreground">whoami</span>
                   <span
                     aria-hidden="true"
-                    className="terminal-cursor inline-block h-3.5 w-1.5 bg-primary/80"
+                    className="terminal-cursor inline-block h-3.5 w-1.5 bg-primary"
                   />
                 </p>
 
                 <ul className="space-y-2.5">
                   {TERMINAL_LINES.map((line) => (
                     <li key={line.key} className="hero-term-line flex items-baseline gap-2.5">
-                      <span className="text-muted-foreground/70" aria-hidden="true">
-                        ·
+                      <span className="text-muted-foreground" aria-hidden="true">
+                        │
                       </span>
-                      <span className="shrink-0 text-primary">{line.key}:</span>
-                      <span className="text-foreground/95">{line.value}</span>
+                      <span className={`w-[4.5rem] shrink-0 ${line.color}`}>{line.key}</span>
+                      <span className="text-card-foreground">{line.value}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3.5 text-[11px] text-muted-foreground">
-                <span>omarchy · hyprland · constantine</span>
-                <a
-                  href="#labs"
-                  className="text-accent-rose transition-colors hover:text-foreground"
-                >
-                  side domains →
-                </a>
+              <div className="mt-6 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-status-live" aria-hidden="true" />
+                    <span>arch · hyprland · constantine</span>
+                  </span>
+                  <a
+                    href="#labs"
+                    className="text-accent-rose transition-colors hover:text-foreground"
+                  >
+                    side domains →
+                  </a>
+                </div>
               </div>
             </div>
           </aside>
         </div>
 
         {/* Bottom Row: 2 Equal Hyprland Featured Project Tiles */}
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-2 grid gap-2 md:grid-cols-2">
           {HERO_TILES.map((tile) => (
             <a
               key={tile.id}
               href={tile.href}
-              className="hypr-window group flex flex-col justify-between rounded-xl border border-border/90 bg-card/75 p-5 backdrop-blur-md transition-colors duration-200 hover:border-primary/70 will-change-transform sm:p-6"
+              data-active={focusedPane === tile.id}
+              onMouseEnter={() => setFocusedPane(tile.id)}
+              onFocus={() => setFocusedPane(tile.id)}
+              className="hypr-window hypr-pane-static group flex flex-col justify-between p-5 will-change-transform sm:p-6"
             >
               <div>
-                <h2 className="mb-2 font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
-                  {tile.title}
-                </h2>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <h2 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                    {tile.title}
+                  </h2>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </div>
 
-                <p className="font-sans text-sm leading-relaxed text-muted-foreground">
+                <p className="font-sans text-sm leading-relaxed text-card-foreground/80">
                   {tile.summary}
                 </p>
               </div>
 
-              <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
                 <div className="flex flex-wrap gap-1.5">
                   {tile.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-border/80 bg-secondary/70 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                      className="rounded-[4px] border border-border/80 bg-secondary/75 px-2 py-0.5 font-mono text-[11px] text-card-foreground"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                  aria-hidden="true"
-                />
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  [{tile.workspace}] inspect ↓
+                </span>
               </div>
             </a>
           ))}

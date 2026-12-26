@@ -58,6 +58,8 @@ const jsonLd = {
     "Suricata",
     "TLS / PKI",
     "Go",
+    "GCP",
+    "Terraform",
     "Next.js",
     "TypeScript",
     "PostgreSQL",
@@ -65,18 +67,21 @@ const jsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#191724",
+  themeColor: "#1a1b26",
 };
+
+const themeInitScript = `try{var m={tokyo:"tokyo-night",mocha:"catppuccin"};var r=localStorage.getItem("omarchy-theme");var t=m[r]||r;if(t==="tokyo-night"||t==="catppuccin"||t==="rose-pine"){document.documentElement.dataset.theme=t;}else{document.documentElement.dataset.theme="tokyo-night";}}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`dark ${spaceGrotesk.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="tokyo-night"
+      className={`dark ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("omarchy-theme");if(t==="rose-pine"||t==="mocha"||t==="tokyo"){document.documentElement.dataset.theme=t;}}catch(e){}`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>{children}</body>

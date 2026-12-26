@@ -6,13 +6,13 @@ export default function EducationSection() {
     <section id="education">
       <SectionHeader index="06" eyebrow="EDUCATION" heading="Education" />
 
-      <div className="space-y-6">
-        <article className="rounded-xl border border-border bg-card p-6">
+      <div className="space-y-3">
+        <article className="hypr-pane p-6">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-sans text-base font-bold tracking-tight text-foreground sm:text-lg">
               {education.school}
             </h3>
-            <span className="rounded border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-medium text-primary">
+            <span className="rounded-[4px] border border-primary/35 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-medium text-primary">
               {education.period}
             </span>
           </div>
@@ -29,7 +29,7 @@ export default function EducationSection() {
               {education.coursework.map((course) => (
                 <li
                   key={course}
-                  className="rounded border border-border bg-secondary/80 px-2.5 py-0.5 font-mono text-[11px] text-foreground"
+                  className="rounded-[4px] border border-border/80 bg-secondary/80 px-2.5 py-0.5 font-mono text-[11px] text-foreground"
                 >
                   {course}
                 </li>
@@ -37,20 +37,20 @@ export default function EducationSection() {
             </ul>
           </div>
 
-          <div className="rounded-lg border border-border border-l-2 border-l-primary bg-background/60 p-4 font-sans text-sm leading-relaxed text-muted-foreground">
+          <div className="rounded-[4px] border border-border border-l-2 border-l-primary bg-bg-deep/65 p-4 font-sans text-sm leading-relaxed text-card-foreground/85">
             {education.pfe}
           </div>
         </article>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-card p-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="hypr-pane p-5">
             <h3 className="mb-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
               <span className="mr-2 text-primary" aria-hidden="true">
                 {"//"}
               </span>
               Certifications
             </h3>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
+            <ul className="space-y-2.5 text-sm text-card-foreground/85">
               {education.certifications.map((cert) => (
                 <li
                   key={cert.title}
@@ -66,7 +66,7 @@ export default function EducationSection() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-5">
+          <div className="hypr-pane p-5">
             <h3 className="mb-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
               <span className="mr-2 text-primary" aria-hidden="true">
                 {"//"}
@@ -77,7 +77,7 @@ export default function EducationSection() {
               {education.languages.map((lang) => (
                 <li
                   key={lang.name}
-                  className="rounded-md border border-border bg-secondary/80 px-3 py-1.5 font-mono text-muted-foreground"
+                  className="rounded-[4px] border border-border/80 bg-secondary/80 px-3 py-1.5 font-mono text-muted-foreground"
                 >
                   <span className="font-semibold text-foreground">{lang.name}</span>{" "}
                   <span>({lang.level})</span>

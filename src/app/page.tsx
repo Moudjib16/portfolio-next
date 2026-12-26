@@ -17,7 +17,7 @@ export default function Home() {
     <>
       <a
         href="#main"
-        className="skip-link rounded-md bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground"
+        className="skip-link rounded-[4px] bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground"
       >
         Skip to content
       </a>
@@ -28,8 +28,8 @@ export default function Home() {
         <Hero />
 
         <div className="relative">
-          <HyprlandMotion className="relative mx-auto max-w-[1100px] space-y-16 px-5 py-14 sm:space-y-20 sm:py-16">
-            <div className="hypr-reveal lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-14">
+          <HyprlandMotion className="relative mx-auto max-w-[1160px] space-y-16 px-2.5 py-12 sm:space-y-20 sm:px-3 sm:py-16">
+            <div className="hypr-reveal lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-8">
               <AboutSection />
               <ExperienceSection />
             </div>
