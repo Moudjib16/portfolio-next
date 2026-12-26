@@ -70,8 +70,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`dark ${spaceGrotesk.variable}`}>
+    <html lang="en" className={`dark ${spaceGrotesk.variable}`} suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("omarchy-theme");if(t==="rose-pine"||t==="mocha"||t==="tokyo"){document.documentElement.dataset.theme=t;}}catch(e){}`,
+          }}
+        />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>{children}</body>

@@ -1,13 +1,41 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Menu, Terminal, X } from "lucide-react";
+import { Menu, Palette, Terminal, X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
 import { gsap, HYPR_EASE, HYPR_FAST, ScrollTrigger, useGSAP } from "@/lib/gsap";
+
+const OMARCHY_THEMES = [
+  { id: "rose-pine", label: "rosé" },
+  { id: "mocha", label: "mocha" },
+  { id: "tokyo", label: "tokyo" },
+] as const;
+
+type ThemeId = (typeof OMARCHY_THEMES)[number]["id"];
 
 export default function Navbar() {
   const [activeId, setActiveId] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeId>("rose-pine");
+
+  useEffect(() => {
+    const current = document.documentElement.dataset.theme;
+    if (current === "rose-pine" || current === "mocha" || current === "tokyo") {
+      setTheme(current);
+    }
+  }, []);
+
+  const cycleTheme = () => {
+    const idx = OMARCHY_THEMES.findIndex((t) => t.id === theme);
+    const next = OMARCHY_THEMES[(idx + 1) % OMARCHY_THEMES.length].id;
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("omarchy-theme", next);
+    } catch {
+      // ignore storage errors in private browsing
+    }
+  };
 
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -220,13 +248,16 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-md border border-border/80 bg-background/60 px-2 py-1 font-mono text-[10px] tracking-wider text-muted-foreground xl:inline-flex">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-status-live"
-            />
-            <span>AVAILABLE</span>
-          </span>
+          <button
+            type="button"
+            onClick={cycleTheme}
+            aria-label={`Switch Omarchy theme (current: ${theme})`}
+            title="Switch Omarchy theme (Rosé Pine / Catppuccin Mocha / Tokyo Night)"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-background/60 px-2 py-1 font-mono text-[10px] tracking-wider text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
+          >
+            <Palette className="h-3 w-3 text-primary" aria-hidden="true" />
+            <span>{OMARCHY_THEMES.find((t) => t.id === theme)?.label ?? "rosé"}</span>
+          </button>
 
           <button
             type="button"

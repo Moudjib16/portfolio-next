@@ -4,6 +4,139 @@ const GH = "https://github.com/Moudjib16";
 
 export const labs: ProjectItem[] = [
   {
+    id: "hospital-portal",
+    title: "Operative Report Portal",
+    summary:
+      "Production intranet web app for EHS Sidi Mabrouk Hospital replacing paper operative reports with RBAC, PDF export, and accent-tolerant French search.",
+    metric: "In active intranet use",
+    stack: ["Next.js 16", "React 19", "TypeScript", "Prisma 7", "PostgreSQL", "Auth.js v5"],
+    illustration: "hospital-portal",
+    links: [
+      { label: "Live", href: "https://hospital-labour-portal.vercel.app" },
+      { label: "Code", href: `${GH}/hospital-labour-portal` },
+    ],
+    details: {
+      metrics: [
+        "In active intranet use",
+        "ADMIN / DOCTOR RBAC",
+        "French tsvector FTS",
+      ],
+      problem:
+        "Paper operative sheets in Obstetrics & Gynecology made patient history lookup slow, risked incomplete records, and provided no department-wide statistics.",
+      whatItDoes: [
+        "Digitizes patient records, caesarean and scheduled-operation reports, department statistics, and print-ready PDFs.",
+        "Enforces role-based access control (ADMIN / DOCTOR) with bcrypt password hashing, JWT sessions via Auth.js v5, and server-side validation.",
+        "Supports accent-tolerant French full-text search backed by PostgreSQL tsvector indexes.",
+      ],
+      verification: [
+        "Deployed on the hospital's internal server and PostgreSQL database (LAN-only access).",
+        "Maintains a separate public demo deployment on Vercel + Neon.",
+      ],
+      techGroups: [
+        { group: "Application", items: ["Next.js 16", "React 19", "TypeScript", "Server Actions"] },
+        { group: "Auth & Validation", items: ["Auth.js v5", "bcrypt", "JWT Sessions", "RBAC"] },
+        { group: "Data & Search", items: ["Prisma 7", "PostgreSQL", "tsvector FTS", "Print PDF"] },
+      ],
+    },
+    architecture: {
+      stages: [
+        {
+          stage: "01 · Intranet Access",
+          nodes: [{ title: "Hospital LAN Client", detail: "Internal clinical workstations" }],
+        },
+        {
+          stage: "02 · Auth Gate",
+          nodes: [{ title: "Auth.js v5", detail: "bcrypt + JWT + ADMIN/DOCTOR RBAC", accent: true }],
+        },
+        {
+          stage: "03 · Mutations",
+          nodes: [{ title: "Next.js 16 Server Actions", detail: "Server-side schema validation", accent: true }],
+        },
+        {
+          stage: "04 · Persistence",
+          nodes: [{ title: "Prisma 7 + PostgreSQL", detail: "Accent-tolerant French tsvector FTS" }],
+        },
+        {
+          stage: "05 · Output",
+          nodes: [{ title: "PDF Export & Stats", detail: "Operative sheets & department metrics" }],
+        },
+      ],
+      walkthrough: [
+        "Authenticated clinicians connect over the hospital LAN and pass Auth.js v5 JWT and role checks on every route and Server Action.",
+        "Validated records are persisted through Prisma 7 into PostgreSQL with tsvector search indexing, generating print-ready PDF operative reports.",
+      ],
+      decisions: [
+        "Isolated production clinical data to an internal hospital server and LAN-only database, keeping the Vercel + Neon instance strictly as a separate demo.",
+        "Used PostgreSQL tsvector with French normalization so accented and unaccented medical queries match reliably.",
+      ],
+    },
+  },
+  {
+    id: "packet-router-rl",
+    title: "Packet Router: Cyber Defense",
+    summary:
+      "Network-defense routing simulator and MaskablePPO reinforcement learning agent trained over 10M steps to balance server buffers and purge DDoS bursts.",
+    metric: "95.8% win rate · 98.5% DDoS blocked",
+    stack: ["Python", "PyTorch", "MaskablePPO", "Gymnasium", "pygame", "pytest"],
+    illustration: "packet-router-rl",
+    links: [{ label: "Code", href: `${GH}/packet-router-rl` }],
+    details: {
+      metrics: [
+        "95.8% win rate (500 seeds)",
+        "98.5% DDoS blocked",
+        "16 pytest suites",
+      ],
+      problem:
+        "Routing every packet to the fastest server causes buffer bloat collapse, while purging aggressively overheats neighboring routers and drops legitimate traffic.",
+      whatItDoes: [
+        "Separates a headless Gymnasium simulation engine from the pygame visualization layer.",
+        "Trains a weight-sharing MaskablePPO policy over 10M steps with invalid-action masking for cooldown and capacity constraints.",
+        "Balances normal packet delivery across server buffers while routing DDoS bursts to the quarantine node.",
+      ],
+      verification: [
+        "Achieves a 95.8% win rate across 500 unseen evaluation seeds (0–499) vs. 34.4% for a rule-based baseline (Mann–Whitney p = 7.5e-60).",
+        "Blocks 98.5% of malicious DDoS packets (3.2 leaked per game vs. 9.0) and maintains 6.6/10 average network integrity.",
+        "Verified by 16 pytest suites covering mechanics, thermal firewall cooldowns, action masks, and deterministic seeded replay.",
+      ],
+      techGroups: [
+        { group: "RL & Modeling", items: ["PyTorch", "MaskablePPO", "Gymnasium", "Invalid-Action Masking"] },
+        { group: "Simulation & UI", items: ["Python", "Headless Engine", "pygame"] },
+        { group: "Evaluation", items: ["500 Unseen Seeds", "Mann–Whitney U Test", "16 pytest Suites"] },
+      ],
+    },
+    architecture: {
+      stages: [
+        {
+          stage: "01 · Traffic Ingress",
+          nodes: [{ title: "Entry Nodes", detail: "Normal flows + DDoS bursts" }],
+        },
+        {
+          stage: "02 · Switching Fabric",
+          nodes: [{ title: "Router Layers", detail: "Thermal cooldowns & link loads" }],
+        },
+        {
+          stage: "03 · Policy Control",
+          nodes: [{ title: "MaskablePPO Policy", detail: "Invalid-action mask over 10M steps", accent: true }],
+        },
+        {
+          stage: "04 · Sinks",
+          nodes: [
+            { title: "Server Buffers", detail: "Balanced normal delivery" },
+            { title: "Quarantine Node", detail: "98.5% DDoS purged", accent: true },
+          ],
+        },
+      ],
+      walkthrough: [
+        "Packets enter through three entry nodes and traverse two router layers subject to thermal cooldown limits.",
+        "At each step, invalid actions are masked out before MaskablePPO selects routing or quarantine actions to protect server buffers.",
+      ],
+      decisions: [
+        "Decoupled the simulation state from pygame rendering so 10M training steps and seeded pytest runs execute headlessly.",
+        "Enforced hard invalid-action masks rather than soft penalties for router thermal cooldowns.",
+      ],
+    },
+  },
+  {
     id: "ctf-writeups",
     title: "picoCTF Write-ups & NexTrace CTF",
     summary:

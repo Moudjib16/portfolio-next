@@ -27,7 +27,7 @@ export default function Home() {
 
         <div className="relative">
           <div className="bg-blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-          <HyprlandMotion className="relative mx-auto max-w-[1100px] space-y-24 px-5 py-20 sm:space-y-28 sm:py-24">
+          <HyprlandMotion className="relative mx-auto max-w-[1100px] space-y-16 px-5 py-14 sm:space-y-20 sm:py-16">
             <div className="hypr-reveal lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-14">
               <AboutSection />
               <ExperienceSection />

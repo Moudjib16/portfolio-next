@@ -1,9 +1,11 @@
 "use client";
 
+import { useRef } from "react";
 import { ExternalLink, Layers } from "lucide-react";
 import ProjectIllustration from "@/components/ProjectIllustrations";
 import type { ProjectModalTab } from "@/components/ProjectModal";
 import type { ProjectItem } from "@/data/types";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -12,6 +14,35 @@ interface ProjectCardProps {
 }
 
 export default function ProjectCard({ project, compact = false, onInspect }: ProjectCardProps) {
+  const cardRef = useRef<HTMLElement>(null);
+  const spotRef = useRef<HTMLDivElement>(null);
+  const moveSpotRef = useRef<{ x: (v: number) => void; y: (v: number) => void } | null>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference) and (pointer: fine)", () => {
+        if (!spotRef.current) return;
+        moveSpotRef.current = {
+          x: gsap.quickTo(spotRef.current, "x", { duration: 0.35, ease: "power3.out" }),
+          y: gsap.quickTo(spotRef.current, "y", { duration: 0.35, ease: "power3.out" }),
+        };
+      });
+      return () => {
+        moveSpotRef.current = null;
+        mm.revert();
+      };
+    },
+    { scope: cardRef },
+  );
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (!moveSpotRef.current || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    moveSpotRef.current.x(event.clientX - rect.left - 160);
+    moveSpotRef.current.y(event.clientY - rect.top - 160);
+  };
+
   const primaryMetric = project.metric.trim().toLowerCase();
   const extraMetrics = project.details.metrics.filter(
     (entry) => entry.trim().toLowerCase() !== primaryMetric,
@@ -20,9 +51,20 @@ export default function ProjectCard({ project, compact = false, onInspect }: Pro
 
   return (
     <article
+      ref={cardRef}
       id={`project-${project.id}`}
-      className="group relative flex scroll-mt-24 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors duration-200 hover:border-primary/70"
+      onPointerMove={handlePointerMove}
+      className="group relative flex w-full scroll-mt-24 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors duration-200 hover:border-primary/70"
     >
+      <div
+        ref={spotRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 z-0 h-80 w-80 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100 will-change-transform"
+        style={{
+          background:
+            "radial-gradient(circle, color-mix(in srgb, var(--primary) 10%, transparent) 0%, transparent 70%)",
+        }}
+      />
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[3px] bg-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100"

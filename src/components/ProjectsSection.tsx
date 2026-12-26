@@ -16,8 +16,6 @@ const PROJECT_TRACKS: Record<string, DomainTrack[]> = {
   "gcp-posture-scanner": ["Security", "Cloud & Network", "Systems & Go"],
   "netflow-ids-xai": ["Security", "Cloud & Network"],
   "bittorrent-go": ["Systems & Go", "Cloud & Network"],
-  "packet-router-rl": ["Security"],
-  "hospital-portal": ["Security", "Cloud & Network", "Systems & Go"],
 };
 
 export default function ProjectsSection() {
