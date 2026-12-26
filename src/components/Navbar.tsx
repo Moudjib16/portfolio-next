@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, ChevronDown, Menu, Terminal, X } from "lucide-react";
 import { navCommands } from "@/data/profile";
 import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WORKSPACE, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -23,16 +23,15 @@ const SHORT_LABELS: Record<string, string> = {
   contact: "contact",
 };
 
-function formatOmarchyClock(date: Date, compact = false): string {
+function formatClock(date: Date): string {
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    timeZone: "Africa/Algiers",
+  }).format(date);
   const time = new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "Africa/Algiers",
-  }).format(date);
-  if (compact) return time;
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
     timeZone: "Africa/Algiers",
   }).format(date);
   return `${weekday} ${time}`;
@@ -50,7 +49,7 @@ function subscribeTheme(onStoreChange: () => void): () => void {
 
 let cachedClock = "";
 function getClockSnapshot(): string {
-  const next = formatOmarchyClock(new Date());
+  const next = formatClock(new Date());
   if (next !== cachedClock) {
     cachedClock = next;
   }
@@ -60,6 +59,11 @@ function getClockSnapshot(): string {
 function subscribeClock(onStoreChange: () => void): () => void {
   const timer = window.setInterval(onStoreChange, 30_000);
   return () => window.clearInterval(timer);
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export default function Navbar() {
@@ -85,6 +89,42 @@ export default function Navbar() {
   const mobileNavRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
+  // Brief lock while programmatic smooth-scroll is in flight so the indicator glides directly to the clicked target
+  const navLockUntilRef = useRef<number>(0);
+
+  const jumpToSection = useCallback((sectionId: string) => {
+    setMobileOpen(false);
+    setThemeMenuOpen(false);
+    navLockUntilRef.current = performance.now() + 750;
+    setActiveId(sectionId);
+
+    const target = document.getElementById(sectionId);
+    if (target) {
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 60);
+      window.scrollTo({
+        top,
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+      if (window.history?.replaceState) {
+        window.history.replaceState(null, "", `#${sectionId}`);
+      }
+    }
+  }, []);
+
+  const jumpToTop = useCallback(() => {
+    setMobileOpen(false);
+    setThemeMenuOpen(false);
+    navLockUntilRef.current = performance.now() + 750;
+    setActiveId("");
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+    if (window.history?.replaceState) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
+
   useEffect(() => {
     const sections = navCommands
       .map((item) => document.getElementById(item.id))
@@ -96,10 +136,14 @@ export default function Navbar() {
       const scrollY = window.scrollY;
       setScrolled(scrollY > 18);
 
+      if (performance.now() < navLockUntilRef.current) {
+        return;
+      }
+
       const viewportBottom = scrollY + window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
 
-      if (scrollY < 120) {
+      if (scrollY < 140) {
         setActiveId("");
         return;
       }
@@ -109,32 +153,49 @@ export default function Navbar() {
         return;
       }
 
-      const offset = 112;
+      const offset = 124;
+      const aboutEl = document.getElementById("about");
+      const expEl = document.getElementById("experience");
+      const sideBySideAboutExp =
+        aboutEl !== null &&
+        expEl !== null &&
+        Math.abs(aboutEl.getBoundingClientRect().top - expEl.getBoundingClientRect().top) < 40;
+
       let current = "";
       for (const section of sections) {
-        if (section.getBoundingClientRect().top <= offset) {
+        const rectTop = section.getBoundingClientRect().top;
+        if (sideBySideAboutExp && section.id === "experience") {
+          // When About & Experience sit side-by-side on desktop, show About first, then Experience deeper into the timeline
+          if (rectTop <= offset - 260) {
+            current = "experience";
+          }
+          continue;
+        }
+        if (rectTop <= offset) {
           current = section.id;
         }
       }
+
       if (current) {
         setActiveId(current);
       }
     };
 
-    const observer = new IntersectionObserver(
-      () => {
-        handleScroll();
-      },
-      { rootMargin: "-72px 0px -55% 0px", threshold: [0, 0.2, 0.6] },
-    );
+    const onNavJump = (event: Event) => {
+      const id = (event as CustomEvent<{ id?: string }>).detail?.id;
+      if (id) {
+        navLockUntilRef.current = performance.now() + 750;
+        setActiveId(id);
+      }
+    };
 
-    sections.forEach((section) => observer.observe(section));
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("portfolio:nav-jump", onNavJump);
     handleScroll();
 
     return () => {
-      observer.disconnect();
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("portfolio:nav-jump", onNavJump);
     };
   }, []);
 
@@ -167,13 +228,13 @@ export default function Navbar() {
     };
   }, [mobileOpen, themeMenuOpen]);
 
-  // Omarchy bar entrance + hairline scroll progress indicator
+  // Top bar entrance + hairline scroll progress indicator
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".omarchy-bar", {
+        gsap.from(".desktop-bar", {
           y: -10,
           opacity: 0,
           duration: 0.4,
@@ -204,7 +265,7 @@ export default function Navbar() {
     { scope: headerRef },
   );
 
-  // Omarchy popin 60% animation for the theme dropdown popover
+  // Popin 60% animation for the desktop theme dropdown popover
   useGSAP(
     () => {
       if (!themeMenuOpen || !themePopoverRef.current) return;
@@ -228,7 +289,7 @@ export default function Navbar() {
     { dependencies: [themeMenuOpen], scope: themeWrapRef },
   );
 
-  // Omarchy popin 60% animation for mobile drawer
+  // Popin 60% animation for mobile drawer
   useGSAP(
     () => {
       if (!mobileOpen || !mobileNavRef.current) return;
@@ -314,7 +375,7 @@ export default function Navbar() {
   return (
     <header ref={headerRef} className="sticky top-0 z-40">
       <div
-        className={`omarchy-bar relative transition-[background-color,border-color] duration-300 ${
+        className={`desktop-bar relative transition-[background-color,border-color] duration-300 ${
           scrolled
             ? "border-b border-border/80 bg-bg-deep/88 backdrop-blur-md"
             : "border-b border-border/35 bg-bg-deep/52 backdrop-blur-md"
@@ -322,13 +383,13 @@ export default function Navbar() {
         style={{ transitionTimingFunction: "var(--ease-hypr)" }}
       >
         <div className="mx-auto flex h-10 max-w-[1160px] items-center justify-between gap-3 px-3 sm:px-4">
-          {/* Left: Omarchy glyph + Hyprland workspaces (never truncated mid-word) */}
+          {/* Left: Brand + Hyprland workspaces */}
           <div className="flex min-w-0 items-center gap-2.5">
             <a
               href="#top"
-              onClick={() => {
-                setMobileOpen(false);
-                setThemeMenuOpen(false);
+              onClick={(event) => {
+                event.preventDefault();
+                jumpToTop();
               }}
               className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
             >
@@ -367,6 +428,10 @@ export default function Navbar() {
                       linkRefs.current[item.id] = el;
                     }}
                     href={`#${item.id}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      jumpToSection(item.id);
+                    }}
                     aria-current={isActive ? "location" : undefined}
                     className={`relative z-10 inline-flex items-center gap-1 whitespace-nowrap rounded-[4px] px-2 py-1 font-mono text-[11px] leading-none transition-colors ${
                       isActive
@@ -389,7 +454,7 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Right: Live clock + Omarchy 4-theme popover + Ctrl+K launcher */}
+          {/* Right: Live clock + Desktop Theme Selector + Ctrl+K launcher */}
           <div className="flex shrink-0 items-center gap-1.5">
             {clock ? (
               <div className="hidden items-center gap-1.5 whitespace-nowrap px-1.5 font-mono text-[11px] text-card-foreground/90 xl:flex">
@@ -398,7 +463,7 @@ export default function Navbar() {
               </div>
             ) : null}
 
-            {/* 4-Theme Selector with Omarchy slanted wallpaper transition */}
+            {/* Desktop Theme Selector */}
             <div ref={themeWrapRef} className="relative">
               <button
                 type="button"
@@ -408,7 +473,7 @@ export default function Navbar() {
                 }}
                 aria-expanded={themeMenuOpen}
                 aria-haspopup="menu"
-                aria-label={`Select Omarchy theme (current: ${activeThemeMeta.name})`}
+                aria-label={`Select desktop theme (current: ${activeThemeMeta.name})`}
                 className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border/80 bg-card/75 px-2 font-mono text-[11px] text-card-foreground transition-colors hover:border-primary hover:text-foreground"
               >
                 <span
@@ -431,12 +496,12 @@ export default function Navbar() {
                 <div
                   ref={themePopoverRef}
                   role="menu"
-                  aria-label="Omarchy themes"
+                  aria-label="Desktop themes"
                   data-active="true"
                   className="hypr-pane-static absolute right-0 top-[calc(100%+6px)] z-50 w-56 overflow-hidden !bg-card/95 p-1.5 will-change-transform"
                 >
                   <div className="mb-1 flex items-center justify-between px-2 py-1 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-                    <span>omarchy theme</span>
+                    <span>desktop theme</span>
                     <span>4 presets</span>
                   </div>
                   <div className="space-y-0.5">
@@ -532,7 +597,7 @@ export default function Navbar() {
           ref={mobileNavRef}
           id="mobile-nav"
           aria-label="Mobile navigation"
-          className="hypr-pane-static mx-3 mt-1.5 px-3.5 py-3 will-change-transform lg:hidden"
+          className="hypr-pane-static mx-3 mt-1.5 !bg-card/95 px-3.5 py-3 will-change-transform lg:hidden"
           data-active="true"
         >
           <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-muted-foreground">
@@ -549,7 +614,10 @@ export default function Navbar() {
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      jumpToSection(item.id);
+                    }}
                     aria-current={isActive ? "location" : undefined}
                     className={`flex items-center justify-between rounded-[4px] px-2.5 py-1.5 font-mono text-xs transition-colors ${
                       isActive

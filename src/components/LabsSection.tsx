@@ -112,7 +112,7 @@ export default function LabsSection() {
   };
 
   return (
-    <section id="labs">
+    <section id="labs" className="scroll-mt-16">
       <SectionHeader
         index="04"
         eyebrow="SIDE DOMAINS & LABS"

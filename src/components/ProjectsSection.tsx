@@ -78,7 +78,7 @@ export default function ProjectsSection() {
   };
 
   return (
-    <section id="projects">
+    <section id="projects" className="scroll-mt-16">
       <SectionHeader
         index="03"
         eyebrow="SYSTEMS & SECURITY"

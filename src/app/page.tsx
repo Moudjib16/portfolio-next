@@ -28,7 +28,7 @@ export default function Home() {
         <Hero />
 
         <div className="relative">
-          <HyprlandMotion className="relative mx-auto max-w-[1160px] space-y-16 px-2.5 py-12 sm:space-y-20 sm:px-3 sm:py-16">
+          <HyprlandMotion className="relative mx-auto max-w-[1160px] space-y-16 px-3 py-12 sm:space-y-20 sm:px-4 sm:py-16">
             <div className="hypr-reveal lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-8">
               <AboutSection />
               <ExperienceSection />

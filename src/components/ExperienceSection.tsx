@@ -3,7 +3,7 @@ import { experiences, highlightMetrics } from "@/data/experience";
 
 export default function ExperienceSection() {
   return (
-    <section id="experience">
+    <section id="experience" className="scroll-mt-16">
       <SectionHeader
         index="02"
         eyebrow="INFRASTRUCTURE"

@@ -12,7 +12,7 @@ export default function SkillsSection() {
   const activeSkill = hoveredSkill ?? pinnedSkill;
 
   return (
-    <section id="skills">
+    <section id="skills" className="scroll-mt-16">
       <SectionHeader
         index="05"
         eyebrow="TOOLCHAIN"

@@ -52,28 +52,28 @@ const PALETTE_ITEMS: PaletteAction[] = [
     kind: "theme",
     id: "theme-tokyo",
     command: "theme:tokyo-night",
-    description: "Switch Omarchy rice to Tokyo Night (winding road)",
+    description: "Switch desktop theme to Tokyo Night (winding road)",
     themeId: "tokyo-night",
   },
   {
     kind: "theme",
     id: "theme-dark",
     command: "theme:matte-black",
-    description: "Switch Omarchy rice to Matte Black (dark waters)",
+    description: "Switch desktop theme to Matte Black (dark waters)",
     themeId: "matte-black",
   },
   {
     kind: "theme",
     id: "theme-black",
     command: "theme:vantablack",
-    description: "Switch Omarchy rice to Vantablack (pure black)",
+    description: "Switch desktop theme to Vantablack (pure black)",
     themeId: "vantablack",
   },
   {
     kind: "theme",
     id: "theme-forest",
     command: "theme:everforest",
-    description: "Switch Omarchy rice to Everforest (dark pine green)",
+    description: "Switch desktop theme to Everforest (dark pine green)",
     themeId: "everforest",
   },
   {
@@ -128,9 +128,11 @@ export default function CommandPrompt() {
   const scrollToId = useCallback((sectionId: string) => {
     const target = document.getElementById(sectionId);
     if (target) {
-      target.scrollIntoView({
+      window.dispatchEvent(new CustomEvent("portfolio:nav-jump", { detail: { id: sectionId } }));
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 60);
+      window.scrollTo({
+        top,
         behavior: prefersReducedMotion() ? "auto" : "smooth",
-        block: "start",
       });
       if (window.history?.replaceState) {
         window.history.replaceState(null, "", `#${sectionId}`);

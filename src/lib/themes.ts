@@ -3,7 +3,7 @@ export const OMARCHY_THEMES = [
     id: "tokyo-night",
     label: "tokyo",
     name: "Tokyo Night",
-    subtitle: "Active Omarchy rice",
+    subtitle: "Default desktop palette",
     wallpaper: "/wallpapers/winding-road.webp",
     swatchBg: "#1a1b26",
     swatchAccent: "#7aa2f7",

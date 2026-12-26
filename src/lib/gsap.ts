@@ -2,9 +2,10 @@
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(ScrollTrigger, Flip, useGSAP);
 
 /**
  * Exact cubic-bezier evaluator so GSAP tweens use the identical curves
@@ -44,7 +45,7 @@ function createCubicBezier(x1: number, y1: number, x2: number, y2: number): (t: 
   };
 }
 
-// Hyprland curves from Omarchy looknfeel.lua:
+// Hyprland curves from looknfeel.lua:
 // easeOutQuint = bezier(0.23, 1, 0.32, 1)
 // quick        = bezier(0.15, 0, 0.1, 1)
 // almostLinear = bezier(0.5, 0.5, 0.75, 1.0)
@@ -52,12 +53,12 @@ export const HYPR_EASE = createCubicBezier(0.23, 1, 0.32, 1);
 export const HYPR_QUICK = createCubicBezier(0.15, 0, 0.1, 1);
 export const HYPR_ALMOST_LINEAR = createCubicBezier(0.5, 0.5, 0.75, 1.0);
 
-// Timings aligned with Omarchy Hyprland animation speeds (tenths of a second)
-export const HYPR_WIN_IN = 0.38;      // windowsIn (popin 87%, easeOutQuint)
-export const HYPR_WIN_OUT = 0.14;     // windowsOut (popin 87%, linear)
-export const HYPR_WORKSPACE = 0.4;    // workspaces (slide, speed 4, easeOutQuint)
-export const HYPR_MENU = 0.32;        // omarchy-menu (popin 60%, easeOutQuint)
+// Timings aligned with Hyprland animation speeds
+export const HYPR_WIN_IN = 0.42;
+export const HYPR_WIN_OUT = 0.16;
+export const HYPR_WORKSPACE = 0.4;
+export const HYPR_MENU = 0.34;
 export const HYPR_FAST = 0.28;
 export const HYPR_WINDOW = HYPR_WIN_IN;
 
-export { gsap, ScrollTrigger, useGSAP };
+export { Flip, gsap, ScrollTrigger, useGSAP };

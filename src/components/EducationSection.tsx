@@ -3,7 +3,7 @@ import { education } from "@/data/education";
 
 export default function EducationSection() {
   return (
-    <section id="education">
+    <section id="education" className="scroll-mt-16">
       <SectionHeader index="06" eyebrow="EDUCATION" heading="Education" />
 
       <div className="space-y-3">

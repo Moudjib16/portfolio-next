@@ -53,7 +53,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact">
+    <section id="contact" className="scroll-mt-16">
       <SectionHeader index="07" eyebrow="CONTACT" heading="Contact" />
 
       <div className="hypr-pane relative overflow-hidden p-6 sm:p-9">
