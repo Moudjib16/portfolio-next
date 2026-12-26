@@ -174,7 +174,7 @@ function ProjectModalContent({
                 ))}
               </ul>
 
-              <div className="aspect-video overflow-hidden rounded-xl border border-border bg-[#0B0F14]">
+              <div className="aspect-video overflow-hidden rounded-xl border border-border bg-[#191724]">
                 <ProjectIllustration kind={project.illustration} />
               </div>
 
@@ -241,7 +241,7 @@ function ProjectModalContent({
               aria-labelledby="tab-architecture"
               className="space-y-6"
             >
-              <div className="rounded-xl border border-border bg-[#0B0F14] p-4 sm:p-5">
+              <div className="rounded-xl border border-border bg-[#191724] p-4 sm:p-5">
                 <p className="mb-4 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
                   DATA &amp; CONTROL FLOW ({project.architecture.stages.length} STAGES)
                 </p>

@@ -30,7 +30,7 @@ export default function Navbar() {
         return;
       }
 
-      const offset = 120;
+      const offset = 128;
       let current = "";
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= offset) {
@@ -77,63 +77,64 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-4 px-5">
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div className="mx-auto flex h-12 max-w-[1100px] items-center justify-between gap-3 rounded-lg border border-border/90 bg-card/85 px-3.5 backdrop-blur-md">
         <a
           href="#top"
           onClick={() => setMobileOpen(false)}
-          className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
+          className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
         >
           <span
             aria-hidden="true"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-primary/40 bg-card font-mono text-[11px] font-bold text-primary"
+            className="inline-flex h-6 w-6 items-center justify-center rounded border border-primary/50 bg-secondary font-mono text-[10px] font-bold text-primary"
           >
             {profile.monogram}
           </span>
-          <span className="hidden sm:inline">{profile.name}</span>
-          <span className="sm:hidden">Abdelmoudjib</span>
+          <span className="hidden sm:inline">moudjib@omarchy</span>
+          <span className="sm:hidden">moudjib</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex">
-          {navCommands.map((item) => {
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {navCommands.map((item, idx) => {
             const isActive = activeId === item.id;
+            const num = String(idx + 1).padStart(2, "0");
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 aria-current={isActive ? "location" : undefined}
-                className={`relative py-1 font-mono text-xs transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                   isActive
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "border-primary/50 bg-primary/15 text-primary"
+                    : "border-transparent text-muted-foreground hover:border-border/70 hover:bg-secondary/60 hover:text-foreground"
                 }`}
               >
-                {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-[1px] h-[2px] rounded-full bg-primary transition-opacity duration-200 ${
-                    isActive ? "opacity-100" : "opacity-0"
-                  }`}
-                />
+                  className={isActive ? "text-primary" : "text-muted-foreground/60"}
+                >
+                  {num}
+                </span>
+                <span>{item.label}</span>
               </a>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
-          <span className="hidden items-center gap-2 rounded-full border border-border bg-card/80 px-2.5 py-1 font-mono text-[10px] tracking-wider text-muted-foreground lg:inline-flex">
+        <div className="flex items-center gap-2">
+          <span className="hidden items-center gap-1.5 rounded-md border border-border/80 bg-background/60 px-2 py-1 font-mono text-[10px] tracking-wider text-muted-foreground xl:inline-flex">
             <span
               aria-hidden="true"
               className="h-1.5 w-1.5 rounded-full bg-status-live"
             />
-            <span>STATUS: AVAILABLE</span>
+            <span>AVAILABLE</span>
           </span>
 
           <button
             type="button"
             onClick={triggerPalette}
             aria-label="Open command and route jump palette"
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/80 px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground"
           >
             <Terminal className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span className="hidden sm:inline">Ctrl+K</span>
@@ -149,7 +150,7 @@ export default function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card/80 text-foreground transition-colors hover:border-primary/60 hover:text-primary lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-secondary/80 text-foreground transition-colors hover:border-primary/60 hover:text-primary lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -164,15 +165,16 @@ export default function Navbar() {
         <nav
           id="mobile-nav"
           aria-label="Mobile navigation"
-          className="border-t border-border bg-background/95 px-5 py-4 backdrop-blur-md lg:hidden"
+          className="mx-auto mt-2 max-w-[1100px] rounded-lg border border-border bg-card/95 px-4 py-3.5 backdrop-blur-md lg:hidden"
         >
-          <div className="mb-3 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+          <div className="mb-2.5 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-status-live" />
             <span>STATUS: AVAILABLE</span>
           </div>
           <ul className="space-y-1">
-            {navCommands.map((item) => {
+            {navCommands.map((item, idx) => {
               const isActive = activeId === item.id;
+              const num = String(idx + 1).padStart(2, "0");
               return (
                 <li key={item.id}>
                   <a
@@ -181,13 +183,13 @@ export default function Navbar() {
                     aria-current={isActive ? "location" : undefined}
                     className={`flex items-center justify-between rounded-md px-3 py-2 font-mono text-xs transition-colors ${
                       isActive
-                        ? "bg-card text-primary"
-                        : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+                        ? "bg-primary/15 text-primary"
+                        : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
                     }`}
                   >
                     <span>
-                      <span className="text-primary" aria-hidden="true">
-                        /
+                      <span className="mr-2 text-primary/80" aria-hidden="true">
+                        {num}
                       </span>
                       {item.label}
                     </span>

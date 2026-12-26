@@ -15,14 +15,14 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0B0F14",
+          backgroundColor: "#191724",
           backgroundImage:
-            "linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px)",
+            "linear-gradient(to right, rgba(144,140,170,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(144,140,170,0.06) 1px, transparent 1px)",
           backgroundSize: "40px 40px",
-          color: "#F1F5F9",
+          color: "#E0DEF4",
           padding: "56px 64px",
           fontFamily: "sans-serif",
-          border: "2px solid #1E293B",
+          border: "2px solid #403D52",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -35,12 +35,12 @@ export default function OpenGraphImage() {
                 width: 48,
                 height: 48,
                 borderRadius: 10,
-                backgroundColor: "#111720",
-                border: "1.5px solid #22D3EE",
+                backgroundColor: "#1F1D2E",
+                border: "1.5px solid #C4A7E7",
                 fontFamily: "monospace",
                 fontSize: 22,
                 fontWeight: 700,
-                color: "#22D3EE",
+                color: "#C4A7E7",
               }}
             >
               {profile.monogram}
@@ -50,17 +50,17 @@ export default function OpenGraphImage() {
                 display: "flex",
                 alignItems: "center",
                 gap: 10,
-                backgroundColor: "#111720",
-                border: "1px solid #1E293B",
+                backgroundColor: "#1F1D2E",
+                border: "1px solid #403D52",
                 borderRadius: 8,
                 padding: "8px 16px",
                 fontFamily: "monospace",
                 fontSize: 20,
-                color: "#94A3B8",
+                color: "#908CAA",
               }}
             >
-              <span style={{ color: "#34D399" }}>●</span>
-              <span style={{ color: "#F1F5F9" }}>STATUS: AVAILABLE</span>
+              <span style={{ color: "#9CCFD8" }}>●</span>
+              <span style={{ color: "#E0DEF4" }}>STATUS: AVAILABLE</span>
             </div>
           </div>
 
@@ -69,7 +69,7 @@ export default function OpenGraphImage() {
               display: "flex",
               fontFamily: "monospace",
               fontSize: 19,
-              color: "#94A3B8",
+              color: "#908CAA",
             }}
           >
             {profile.location}
@@ -83,7 +83,7 @@ export default function OpenGraphImage() {
               fontFamily: "monospace",
               fontSize: 18,
               letterSpacing: "0.14em",
-              color: "#22D3EE",
+              color: "#C4A7E7",
               textTransform: "uppercase",
             }}
           >
@@ -96,12 +96,12 @@ export default function OpenGraphImage() {
               fontWeight: 700,
               lineHeight: 1.08,
               letterSpacing: "-0.02em",
-              color: "#F1F5F9",
+              color: "#E0DEF4",
             }}
           >
             {profile.name}
           </div>
-          <div style={{ display: "flex", fontSize: 27, color: "#94A3B8", maxWidth: 960, lineHeight: 1.4 }}>
+          <div style={{ display: "flex", fontSize: 27, color: "#908CAA", maxWidth: 960, lineHeight: 1.4 }}>
             Network defense, Linux infrastructure, TLS/PKI, Go networking tools, and reliable production systems.
           </div>
         </div>
@@ -111,17 +111,17 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid #1E293B",
+            borderTop: "1px solid #403D52",
             paddingTop: 24,
             fontFamily: "monospace",
             fontSize: 21,
           }}
         >
-          <span style={{ color: "#94A3B8" }}>github.com/Moudjib16</span>
+          <span style={{ color: "#908CAA" }}>github.com/Moudjib16</span>
           <span
             style={{
-              backgroundColor: "#22D3EE",
-              color: "#06121A",
+              backgroundColor: "#C4A7E7",
+              color: "#191724",
               padding: "6px 16px",
               borderRadius: 6,
               fontWeight: 700,

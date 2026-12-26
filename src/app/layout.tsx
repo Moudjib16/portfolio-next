@@ -65,7 +65,7 @@ const jsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0F14",
+  themeColor: "#191724",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

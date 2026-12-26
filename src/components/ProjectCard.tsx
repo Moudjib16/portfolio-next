@@ -21,7 +21,7 @@ export default function ProjectCard({ project, compact = false, onInspect }: Pro
   return (
     <article
       id={`project-${project.id}`}
-      className="group relative flex scroll-mt-24 flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-200 hover:border-primary/50"
+      className="group relative flex scroll-mt-24 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors duration-200 hover:border-primary/70"
     >
       <span
         aria-hidden="true"
@@ -38,7 +38,7 @@ export default function ProjectCard({ project, compact = false, onInspect }: Pro
         aria-label={`Inspect ${project.title}`}
         className="block w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       >
-        <div className="aspect-video overflow-hidden border-b border-border bg-[#0B0F14]">
+        <div className="aspect-video overflow-hidden border-b border-border bg-[#191724]">
           <ProjectIllustration
             kind={project.illustration}
             className="transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transform-none"

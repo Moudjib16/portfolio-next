@@ -2,20 +2,22 @@
 
 :root,
 .dark {
-  --background: #0b0f14;
-  --card: #111720;
-  --foreground: #f1f5f9;
-  --card-foreground: #f1f5f9;
-  --muted-foreground: #94a3b8;
-  --secondary: #161f2b;
-  --secondary-foreground: #f1f5f9;
-  --muted: #161f2b;
-  --primary: #22d3ee;
-  --primary-foreground: #06121a;
-  --status-live: #34d399;
-  --ring: #22d3ee;
-  --border: #1e293b;
-  --input: #1e293b;
+  /* Rosé Pine (Omarchy / Hyprland) */
+  --background: #191724;
+  --card: #1f1d2e;
+  --foreground: #e0def4;
+  --card-foreground: #e0def4;
+  --muted-foreground: #908caa;
+  --secondary: #26233a;
+  --secondary-foreground: #e0def4;
+  --muted: #26233a;
+  --primary: #c4a7e7;
+  --primary-foreground: #191724;
+  --accent-rose: #ebbcba;
+  --status-live: #9ccfd8;
+  --ring: #c4a7e7;
+  --border: #403d52;
+  --input: #403d52;
   color-scheme: dark;
 }
 
@@ -26,6 +28,7 @@
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent-rose: var(--accent-rose);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -41,7 +44,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  scroll-padding-top: 84px;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--border) var(--background);
@@ -58,7 +61,7 @@ body {
 }
 
 ::selection {
-  background: rgba(34, 211, 238, 0.25);
+  background: rgba(196, 167, 231, 0.28);
   color: var(--foreground);
 }
 
@@ -84,16 +87,17 @@ body {
   transform: none;
 }
 
+/* Calm, low-contrast plum atmosphere (no neon bloom) */
 .hero-blueprint-glow {
   background-image:
-    radial-gradient(ellipse 68% 55% at 50% 0%, rgba(34, 211, 238, 0.12) 0%, rgba(34, 211, 238, 0.03) 45%, transparent 75%),
-    radial-gradient(ellipse 40% 35% at 80% 15%, rgba(52, 211, 153, 0.05) 0%, transparent 70%);
+    radial-gradient(ellipse 72% 50% at 22% 0%, rgba(196, 167, 231, 0.09) 0%, rgba(196, 167, 231, 0.02) 48%, transparent 76%),
+    radial-gradient(ellipse 46% 38% at 82% 12%, rgba(235, 188, 186, 0.05) 0%, transparent 70%);
 }
 
 .bg-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(144, 140, 170, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(144, 140, 170, 0.05) 1px, transparent 1px);
   background-size: 40px 40px;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);

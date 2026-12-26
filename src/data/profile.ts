@@ -17,8 +17,8 @@ export const profile = {
   ] as const,
 
   aboutParagraphs: [
-    "Final-year AI & Data Science engineering student at ESTIN (Constantine, Algeria, graduating 2027) focused on network defense, Linux service hosting, and software with strict access boundaries.",
-    "Hands-on across the stack: deployed and nmap-verified a pfSense UTM firewall stack on a university network, shipped a role-based operative-report portal running on a hospital intranet, and built low-level networking tools in Go alongside audited ML/RL systems.",
+    "Final-year AI & Data Science engineering student at ESTIN Béjaïa (based in Constantine, Algeria, graduating 2027) focused on network defense, cloud security, Linux infrastructure, and software with strict access boundaries.",
+    "Hands-on across the stack: deployed and nmap-verified a pfSense UTM firewall stack on a university network, built a read-only GCP security posture scanner in Go, engineered a leakage-free NetFlow IDS with SHAP triage, and shipped a role-based hospital intranet portal alongside an offline-first Android app.",
   ],
 
   terminalLines: [
@@ -28,11 +28,11 @@ export const profile = {
     },
     {
       command: "cat focus.txt",
-      output: "network defense, linux infra, tls/pki, go & next.js",
+      output: "network defense, gcp/terraform, linux infra, go & python",
     },
     {
-      command: "cat homelab.txt",
-      output: "arch linux daily driver · pfsense/vlan lab · picoctf (55 write-ups)",
+      command: "cat desktop.txt",
+      output: "omarchy + hyprland (arch linux) · pfsense/vlan lab · 55 picoctf",
     },
     {
       command: "echo $STATUS",
@@ -63,14 +63,14 @@ export const navCommands: NavCommand[] = [
   {
     id: "projects",
     command: "/projects",
-    label: "projects",
-    description: "Firewall stack, Go BitTorrent client, RL router, hospital portal",
+    label: "systems",
+    description: "UTM firewall, GCP posture scanner, NetFlow IDS, Go BitTorrent, RL router",
   },
   {
     id: "labs",
     command: "/labs",
-    label: "labs",
-    description: "CTF write-ups, offline Android modules, and multi-tenant SaaS",
+    label: "side-domains",
+    description: "Full-stack & mobile shipping, CTF write-ups, and applied ML research",
   },
   {
     id: "skills",
