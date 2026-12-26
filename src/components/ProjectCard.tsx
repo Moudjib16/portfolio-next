@@ -43,11 +43,7 @@ export default function ProjectCard({ project, compact = false, onInspect }: Pro
     moveSpotRef.current.y(event.clientY - rect.top - 160);
   };
 
-  const primaryMetric = project.metric.trim().toLowerCase();
-  const extraMetrics = project.details.metrics.filter(
-    (entry) => entry.trim().toLowerCase() !== primaryMetric,
-  );
-  const verifiedReadout = extraMetrics.join(" · ");
+  const verifiedReadout = project.details.metrics.join(" · ");
 
   return (
     <article
@@ -89,26 +85,15 @@ export default function ProjectCard({ project, compact = false, onInspect }: Pro
       </button>
 
       <div className="flex flex-1 flex-col p-5">
-        <div
-          className={`mb-2.5 flex gap-2 ${
-            compact
-              ? "flex-col items-start"
-              : "flex-wrap items-start justify-between"
-          }`}
-        >
-          <h3 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
-            <button
-              type="button"
-              onClick={(event) => onInspect(project, event.currentTarget, "overview")}
-              className="text-left focus:outline-none focus-visible:underline"
-            >
-              {project.title}
-            </button>
-          </h3>
-          <span className="shrink-0 rounded-md border border-primary/35 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-medium text-primary">
-            {project.metric}
-          </span>
-        </div>
+        <h3 className="mb-2 font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
+          <button
+            type="button"
+            onClick={(event) => onInspect(project, event.currentTarget, "overview")}
+            className="text-left focus:outline-none focus-visible:underline"
+          >
+            {project.title}
+          </button>
+        </h3>
 
         <p className="mb-3 font-sans text-sm leading-relaxed text-muted-foreground">
           {project.summary}

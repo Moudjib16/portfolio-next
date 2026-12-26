@@ -10,8 +10,6 @@ const HERO_TILES = [
   {
     id: "gcp-posture-scanner",
     title: "GCP Security Posture Scanner",
-    badge: "CI PASS",
-    badgeTone: "live" as const,
     summary:
       "Read-only Go CLI auditing GCP projects across 10 IAM, Storage, VPC firewall & Audit Log rules with offline httptest CI.",
     tags: ["Go", "GCP", "Terraform"],
@@ -20,8 +18,6 @@ const HERO_TILES = [
   {
     id: "netflow-ids-xai",
     title: "NetFlow IDS with SHAP Triage",
-    badge: "Recall @ 1% FPR",
-    badgeTone: "primary" as const,
     summary:
       "Leakage-free intrusion detection pipeline with temporal + host-grouped splits, SOC cost analysis, and per-alert TreeSHAP.",
     tags: ["Python", "XGBoost", "SHAP"],
@@ -217,20 +213,9 @@ export default function Hero() {
               className="hypr-window group flex flex-col justify-between rounded-xl border border-border/90 bg-card/75 p-5 backdrop-blur-md transition-colors duration-200 hover:border-primary/70 will-change-transform sm:p-6"
             >
               <div>
-                <div className="mb-2.5 flex items-start justify-between gap-3">
-                  <h2 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
-                    {tile.title}
-                  </h2>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
-                      tile.badgeTone === "live"
-                        ? "bg-status-live/20 text-status-live border border-status-live/40"
-                        : "bg-primary/20 text-primary border border-primary/40"
-                    }`}
-                  >
-                    {tile.badge}
-                  </span>
-                </div>
+                <h2 className="mb-2 font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                  {tile.title}
+                </h2>
 
                 <p className="font-sans text-sm leading-relaxed text-muted-foreground">
                   {tile.summary}
