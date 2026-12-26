@@ -35,10 +35,10 @@ function prefersReducedMotion(): boolean {
 }
 
 const WALLPAPER_FILTERS: Record<ThemeId, string> = {
-  "tokyo-night": "saturate(0.95) brightness(0.68)",
-  "matte-black": "contrast(1.06) brightness(0.74)",
-  vantablack: "contrast(1.08) brightness(0.86)",
-  everforest: "saturate(0.95) brightness(0.48) contrast(1.08)",
+  "tokyo-night": "saturate(1.05) brightness(0.78)",
+  "matte-black": "contrast(1.08) brightness(0.82)",
+  vantablack: "contrast(1.1) brightness(0.92)",
+  everforest: "saturate(1.0) brightness(0.56) contrast(1.08)",
 };
 
 export default function HyprlandWallpaper() {
@@ -234,12 +234,12 @@ export default function HyprlandWallpaper() {
         ) : null}
       </div>
 
-      {/* Subtle readability gradient so top bar and lower sections stay crisp across all 4 wallpapers */}
+      {/* Light readability gradient so the wallpaper breathes cleanly through blurred frosted windows */}
       <div
         className="absolute inset-0 transition-opacity duration-500"
         style={{
           background:
-            "linear-gradient(to bottom, color-mix(in srgb, var(--bg-deep) 52%, transparent) 0%, color-mix(in srgb, var(--background) 26%, transparent) 16%, color-mix(in srgb, var(--background) 60%, transparent) 60%, color-mix(in srgb, var(--bg-deep) 84%, transparent) 100%)",
+            "linear-gradient(to bottom, color-mix(in srgb, var(--bg-deep) 34%, transparent) 0%, color-mix(in srgb, var(--background) 14%, transparent) 22%, color-mix(in srgb, var(--background) 44%, transparent) 65%, color-mix(in srgb, var(--bg-deep) 68%, transparent) 100%)",
         }}
       />
     </div>

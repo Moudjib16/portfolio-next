@@ -1,34 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Command } from "lucide-react";
+import { ArrowDownRight, Command } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
 import { gsap, HYPR_EASE } from "@/lib/gsap";
 import { smoothScrollToId } from "@/lib/scroll";
 
-type HeroPaneId = "home" | "terminal" | "netflow-ids-xai" | "gcp-posture-scanner";
-
-const HERO_TILES = {
-  gcp: {
-    id: "gcp-posture-scanner" as const,
-    workspace: "04",
-    title: "GCP Security Posture Scanner",
-    summary:
-      "Read-only Go CLI auditing GCP projects across 10 IAM, Storage, VPC firewall & Audit Log rules with offline httptest CI.",
-    tags: ["Go", "GCP", "Terraform"],
-    targetId: "project-gcp-posture-scanner",
-  },
-  netflow: {
-    id: "netflow-ids-xai" as const,
-    workspace: "03",
-    title: "NetFlow IDS with SHAP Triage",
-    summary:
-      "Leakage-free intrusion detection pipeline with temporal + host-grouped splits, SOC cost analysis, and per-alert TreeSHAP.",
-    tags: ["Python", "XGBoost", "SHAP"],
-    targetId: "project-netflow-ids-xai",
-  },
-} as const;
+type HeroPaneId = "home" | "terminal" | "fastfetch" | "life";
 
 const TERMINAL_LINES = [
   { key: "core", value: "pfSense / Suricata · UTM · TLS/PKI", color: "text-primary" },
@@ -37,12 +16,48 @@ const TERMINAL_LINES = [
   { key: "side", value: "Next.js intranet · Kotlin (Sahl) · RL", color: "text-status-live" },
 ] as const;
 
+const FASTFETCH_ROWS = [
+  { label: "OS", value: "Arch Linux · Hyprland", color: "text-primary" },
+  { label: "Host", value: "ESTIN Béjaïa · Class of 2027", color: "text-accent-rose" },
+  { label: "Home", value: "Constantine, Algeria", color: "text-accent-cyan" },
+  { label: "Shell", value: "zsh · foot · neovim", color: "text-status-live" },
+  { label: "Lab", value: "pfSense UTM · VLANs · custom PCs", color: "text-accent-yellow" },
+  { label: "CTF", value: "55 picoCTF · NexTrace 2025", color: "text-primary" },
+] as const;
+
+const LIFE_LINES = [
+  { key: "hardware", value: "PC repairs, custom builds & console modding", color: "text-primary" },
+  { key: "ricing", value: "Arch Linux daily driver, tiling & scripts", color: "text-accent-rose" },
+  { key: "games", value: "Soulsborne, tight platformers & story indies", color: "text-accent-cyan" },
+  { key: "offline", value: "Five-a-side football & regular chess", color: "text-status-live" },
+] as const;
+
+const PALETTE_SWATCHES = [
+  "bg-accent-red",
+  "bg-accent-yellow",
+  "bg-status-live",
+  "bg-accent-cyan",
+  "bg-primary",
+  "bg-accent-rose",
+  "bg-foreground",
+  "bg-muted-foreground",
+] as const;
+
+const ARCH_ASCII = [
+  "      /\\      ",
+  "     /  \\     ",
+  "    /\\   \\    ",
+  "   /  __  \\   ",
+  "  /  /  \\  \\  ",
+  " /__/    \\__\\ ",
+] as const;
+
 export default function Hero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<HTMLElement>(null);
-  const rightBottomRef = useRef<HTMLAnchorElement>(null);
-  const leftBottomRef = useRef<HTMLAnchorElement>(null);
+  const fastfetchRef = useRef<HTMLElement>(null);
+  const lifeRef = useRef<HTMLElement>(null);
 
   const userInteractedRef = useRef(false);
   const [focusedPane, setFocusedPane] = useState<HeroPaneId>("home");
@@ -51,15 +66,15 @@ export default function Hero() {
     const stage = stageRef.current;
     const w1 = homeRef.current;
     const w2 = terminalRef.current;
-    const w3 = rightBottomRef.current;
-    const w4 = leftBottomRef.current;
+    const w3 = fastfetchRef.current;
+    const w4 = lifeRef.current;
     if (!stage || !w1 || !w2 || !w3 || !w4) return;
 
     const allPanes: Record<HeroPaneId, HTMLElement> = {
       home: w1,
       terminal: w2,
-      "netflow-ids-xai": w3,
-      "gcp-posture-scanner": w4,
+      fastfetch: w3,
+      life: w4,
     };
 
     const setDomActive = (active: HeroPaneId) => {
@@ -75,7 +90,7 @@ export default function Hero() {
         left: 0,
         top: 0,
         width: "calc(50% - 4px)",
-        height: "calc(58% - 4px)",
+        height: "calc(56% - 4px)",
         opacity: 1,
         scale: 1,
         pointerEvents: "auto",
@@ -85,7 +100,7 @@ export default function Hero() {
         left: "calc(50% + 4px)",
         top: 0,
         width: "calc(50% - 4px)",
-        height: "calc(58% - 4px)",
+        height: "calc(56% - 4px)",
         opacity: 1,
         scale: 1,
         pointerEvents: "auto",
@@ -93,9 +108,9 @@ export default function Hero() {
       gsap.set(w4, {
         position: "absolute",
         left: 0,
-        top: "calc(58% + 4px)",
+        top: "calc(56% + 4px)",
         width: "calc(50% - 4px)",
-        height: "calc(42% - 4px)",
+        height: "calc(44% - 4px)",
         opacity: 1,
         scale: 1,
         pointerEvents: "auto",
@@ -103,9 +118,9 @@ export default function Hero() {
       gsap.set(w3, {
         position: "absolute",
         left: "calc(50% + 4px)",
-        top: "calc(58% + 4px)",
+        top: "calc(56% + 4px)",
         width: "calc(50% - 4px)",
-        height: "calc(42% - 4px)",
+        height: "calc(44% - 4px)",
         opacity: 1,
         scale: 1,
         pointerEvents: "auto",
@@ -139,7 +154,6 @@ export default function Hero() {
       };
     }
 
-    // Skip only if the user already scrolled well below the hero before mount
     if (window.scrollY > 360) {
       setFinalResponsive();
       return;
@@ -164,13 +178,15 @@ export default function Hero() {
 
       const halfW = (W - gap) / 2;
       const rightX = halfW + gap;
-      const topH = Math.round((H - gap) * 0.58);
+      const topH = Math.round((H - gap) * 0.56);
       const botY = topH + gap;
       const botH = H - gap - topH;
 
       const termLines = w2.querySelectorAll(".hero-term-line");
+      const fetchLines = w3.querySelectorAll(".hero-fetch-line");
+      const lifeLines = w4.querySelectorAll(".hero-life-line");
 
-      // Stage 1 initial layout: ONLY Window 1 fills 100% of the workspace
+      // Stage 1: ONLY Window 1 fills 100% of the workspace
       gsap.set(w1, {
         position: "absolute",
         left: 0,
@@ -215,14 +231,10 @@ export default function Hero() {
         transformOrigin: "center center",
         pointerEvents: "none",
       });
-      gsap.set(termLines, { x: 8, opacity: 0 });
+      gsap.set([termLines, fetchLines, lifeLines], { x: 8, opacity: 0 });
       setDomActive("home");
 
-      // Authentic Hyprland dwindle timeline:
-      // 1) 100% single window -> hold 0.55s
-      // 2) 50 / 50 horizontal split (W1 -> left 50%, W2 pops in right 50%)
-      // 3) 50 / 25 / 25 vertical split on right (W2 -> top-right 25%, W3 pops in bottom-right 25%)
-      // 4) 4 windows (W1 -> top-left 25%, W4 pops in bottom-left 25%)
+      // Hyprland dwindle sequence: 100% -> 50/50 -> 50/25/25 -> 4 windows
       tl = gsap.timeline({
         defaults: { ease: HYPR_EASE },
         onComplete: () => {
@@ -238,75 +250,44 @@ export default function Hero() {
         // Stage 2: 50 / 50 split
         .addLabel("split5050")
         .call(() => setDomActive("terminal"), [], "split5050")
-        .to(
-          w1,
-          {
-            width: halfW,
-            duration: 0.62,
-          },
-          "split5050",
-        )
+        .to(w1, { width: halfW, duration: 0.62 }, "split5050")
         .to(
           w2,
-          {
-            scale: 1,
-            opacity: 1,
-            pointerEvents: "auto",
-            duration: 0.58,
-          },
+          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.58 },
           "split5050+=0.04",
         )
         .to(
           termLines,
-          {
-            x: 0,
-            opacity: 1,
-            duration: 0.3,
-            stagger: 0.045,
-          },
+          { x: 0, opacity: 1, duration: 0.28, stagger: 0.04 },
           "split5050+=0.14",
         )
-        // Stage 3: 50 / 25 / 25 split (Window 1 stays 50% full height on left!)
+        // Stage 3: 50 / 25 / 25 split (fastfetch pops into bottom-right)
         .addLabel("split502525", "+=0.38")
-        .call(() => setDomActive("netflow-ids-xai"), [], "split502525")
-        .to(
-          w2,
-          {
-            height: topH,
-            duration: 0.62,
-          },
-          "split502525",
-        )
+        .call(() => setDomActive("fastfetch"), [], "split502525")
+        .to(w2, { height: topH, duration: 0.62 }, "split502525")
         .to(
           w3,
-          {
-            scale: 1,
-            opacity: 1,
-            pointerEvents: "auto",
-            duration: 0.58,
-          },
+          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.58 },
           "split502525+=0.04",
         )
-        // Stage 4: 4 windows (Window 1 splits vertically into top-left + bottom-left)
-        .addLabel("splitFour", "+=0.38")
-        .call(() => setDomActive("gcp-posture-scanner"), [], "splitFour")
         .to(
-          w1,
-          {
-            height: topH,
-            duration: 0.62,
-          },
-          "splitFour",
+          fetchLines,
+          { x: 0, opacity: 1, duration: 0.26, stagger: 0.035 },
+          "split502525+=0.14",
         )
+        // Stage 4: 4 windows (beyond-code pops into bottom-left, splitting W1)
+        .addLabel("splitFour", "+=0.38")
+        .call(() => setDomActive("life"), [], "splitFour")
+        .to(w1, { height: topH, duration: 0.62 }, "splitFour")
         .to(
           w4,
-          {
-            scale: 1,
-            opacity: 1,
-            pointerEvents: "auto",
-            duration: 0.58,
-          },
+          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.58 },
           "splitFour+=0.04",
+        )
+        .to(
+          lifeLines,
+          { x: 0, opacity: 1, duration: 0.26, stagger: 0.04 },
+          "splitFour+=0.14",
         )
         .to({}, { duration: 0.3 });
     };
@@ -355,9 +336,9 @@ export default function Hero() {
       <div className="relative z-10 mx-auto w-full max-w-[1160px] px-3 sm:px-4">
         <div
           ref={stageRef}
-          className="grid grid-cols-1 gap-2 md:relative md:block md:h-[min(calc(100svh-4.75rem),640px)] md:min-h-[540px]"
+          className="grid grid-cols-1 gap-2 md:relative md:block md:h-[min(calc(100svh-4.75rem),650px)] md:min-h-[560px]"
         >
-          {/* Window 1: [01/home] — starts full-size on desktop from first paint */}
+          {/* Window 1: [01/home] */}
           <div
             ref={homeRef}
             data-active={focusedPane === "home"}
@@ -370,7 +351,7 @@ export default function Hero() {
                 <p className="mb-2 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
                   <span className="text-primary">01</span>
                   <span aria-hidden="true">/</span>
-                  <span>moudjib@omarchy</span>
+                  <span>moudjib@arch</span>
                 </p>
 
                 <h1 className="font-sans text-3xl font-bold tracking-tight text-foreground sm:text-[2.35rem] sm:leading-[1.1]">
@@ -381,7 +362,7 @@ export default function Hero() {
                   Security, Cloud &amp; Systems Engineer
                 </p>
 
-                <p className="mt-2.5 font-sans text-sm leading-relaxed text-card-foreground/85">
+                <p className="mt-2.5 font-sans text-sm leading-relaxed text-card-foreground/90">
                   Hardening network infrastructure, auditing cloud posture in Go, and shipping
                   production intranet software &amp; leak-free ML systems.
                 </p>
@@ -403,7 +384,7 @@ export default function Hero() {
                     type="button"
                     onClick={openCommandPalette}
                     aria-label="Open command palette"
-                    className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-secondary/80 px-2.5 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                    className="inline-flex items-center gap-1 rounded-[4px] border border-border bg-secondary/75 px-2.5 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
                   >
                     <Command className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>K</span>
@@ -414,7 +395,7 @@ export default function Hero() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub profile"
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/80 bg-bg-deep/60 px-2.5 py-2 font-mono text-xs text-card-foreground transition-colors hover:border-primary hover:text-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/80 bg-bg-deep/55 px-2.5 py-2 font-mono text-xs text-card-foreground transition-colors hover:border-primary hover:text-foreground"
                   >
                     <GitHubIcon className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">GitHub</span>
@@ -425,7 +406,7 @@ export default function Hero() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn profile"
-                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/80 bg-bg-deep/60 px-2.5 py-2 font-mono text-xs text-card-foreground transition-colors hover:border-primary hover:text-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] border border-border/80 bg-bg-deep/55 px-2.5 py-2 font-mono text-xs text-card-foreground transition-colors hover:border-primary hover:text-foreground"
                   >
                     <LinkedInIcon className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">LinkedIn</span>
@@ -435,7 +416,7 @@ export default function Hero() {
             </div>
 
             {/* Neovim-style bottom statusline */}
-            <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-bg-deep/75 px-3 py-1 font-mono text-[10px]">
+            <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-bg-deep/65 px-3 py-1 font-mono text-[10px]">
               <div className="flex items-center gap-2">
                 <span className="rounded-[2px] bg-primary px-1.5 py-0.5 font-bold text-primary-foreground">
                   NORMAL
@@ -447,7 +428,7 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Window 2: foot terminal (50/50 split -> top-right 25%) */}
+          {/* Window 2: ~/portfolio whoami terminal */}
           <aside
             ref={terminalRef}
             aria-label="Portfolio terminal summary"
@@ -502,97 +483,97 @@ export default function Hero() {
             </div>
           </aside>
 
-          {/* Window 4: GCP Security Posture Scanner (bottom-left 25%, spawns last splitting W1) */}
-          <a
-            ref={leftBottomRef}
-            href={`#${HERO_TILES.gcp.targetId}`}
-            onClick={(event) => {
-              event.preventDefault();
-              smoothScrollToId(HERO_TILES.gcp.targetId, { navSectionId: "projects" });
-            }}
-            data-active={focusedPane === HERO_TILES.gcp.id}
-            onMouseEnter={() => handleFocusPane(HERO_TILES.gcp.id)}
-            onFocus={() => handleFocusPane(HERO_TILES.gcp.id)}
-            className="hero-dwindle-w4 hypr-pane-static group flex flex-col justify-between overflow-hidden p-5 will-change-transform sm:p-6 md:pointer-events-none md:absolute md:left-0 md:top-[calc(58%+4px)] md:h-[calc(42%-4px)] md:w-[calc(50%-4px)] md:opacity-0"
+          {/* Window 4 (Bottom-Left): ~/life beyond-code terminal */}
+          <aside
+            ref={lifeRef}
+            aria-label="Beyond the code personal profile"
+            data-active={focusedPane === "life"}
+            onMouseEnter={() => handleFocusPane("life")}
+            onFocus={() => handleFocusPane("life")}
+            className="hero-dwindle-w4 hypr-pane-static flex flex-col justify-between overflow-hidden p-5 font-mono text-xs leading-relaxed will-change-transform sm:px-6 sm:py-5 md:pointer-events-none md:absolute md:left-0 md:top-[calc(56%+4px)] md:h-[calc(44%-4px)] md:w-[calc(50%-4px)] md:opacity-0"
           >
             <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <h2 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
-                  {HERO_TILES.gcp.title}
-                </h2>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <p className="font-sans text-sm leading-relaxed text-card-foreground/80">
-                {HERO_TILES.gcp.summary}
+              <p className="mb-3 flex items-center gap-2 text-[12px]">
+                <span className="text-primary">~/life</span>
+                <span className="text-accent-rose">❯</span>
+                <span className="text-foreground">cat beyond-code.txt</span>
               </p>
-            </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
-              <div className="flex flex-wrap gap-1.5">
-                {HERO_TILES.gcp.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-[4px] border border-border/80 bg-secondary/75 px-2 py-0.5 font-mono text-[11px] text-card-foreground"
-                  >
-                    {tag}
-                  </span>
+              <ul className="space-y-1.5 text-[12px]">
+                {LIFE_LINES.map((line) => (
+                  <li key={line.key} className="hero-life-line flex items-baseline gap-2">
+                    <span className="text-muted-foreground" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className={`w-[4.7rem] shrink-0 ${line.color}`}>{line.key}</span>
+                    <span className="truncate text-card-foreground" title={line.value}>
+                      {line.value}
+                    </span>
+                  </li>
                 ))}
-              </div>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                [{HERO_TILES.gcp.workspace}] inspect ↓
-              </span>
+              </ul>
             </div>
-          </a>
 
-          {/* Window 3: NetFlow IDS with SHAP Triage (bottom-right 25%, spawns 3rd splitting W2 -> 50/25/25) */}
-          <a
-            ref={rightBottomRef}
-            href={`#${HERO_TILES.netflow.targetId}`}
-            onClick={(event) => {
-              event.preventDefault();
-              smoothScrollToId(HERO_TILES.netflow.targetId, { navSectionId: "projects" });
-            }}
-            data-active={focusedPane === HERO_TILES.netflow.id}
-            onMouseEnter={() => handleFocusPane(HERO_TILES.netflow.id)}
-            onFocus={() => handleFocusPane(HERO_TILES.netflow.id)}
-            className="hero-dwindle-w3 hypr-pane-static group flex flex-col justify-between overflow-hidden p-5 will-change-transform sm:p-6 md:pointer-events-none md:absolute md:left-[calc(50%+4px)] md:top-[calc(58%+4px)] md:h-[calc(42%-4px)] md:w-[calc(50%-4px)] md:opacity-0"
+            <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-2.5 text-[10px] text-muted-foreground">
+              <span>lang: ar (native) · fr B2 · en C1</span>
+              <span className="text-status-live">uptime: since 2022</span>
+            </div>
+          </aside>
+
+          {/* Window 3 (Bottom-Right): fastfetch Arch Linux system & life card */}
+          <aside
+            ref={fastfetchRef}
+            aria-label="Fastfetch Arch Linux and personal overview"
+            data-active={focusedPane === "fastfetch"}
+            onMouseEnter={() => handleFocusPane("fastfetch")}
+            onFocus={() => handleFocusPane("fastfetch")}
+            className="hero-dwindle-w3 hypr-pane-static flex flex-col justify-between overflow-hidden p-5 font-mono text-xs leading-snug will-change-transform sm:px-6 sm:py-5 md:pointer-events-none md:absolute md:left-[calc(50%+4px)] md:top-[calc(56%+4px)] md:h-[calc(44%-4px)] md:w-[calc(50%-4px)] md:opacity-0"
           >
-            <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <h2 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
-                  {HERO_TILES.netflow.title}
-                </h2>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                  aria-hidden="true"
-                />
-              </div>
+            <div className="flex items-start gap-4">
+              {/* Compact Arch ASCII emblem */}
+              <pre
+                aria-hidden="true"
+                className="hidden shrink-0 select-none pt-1 font-mono text-[11px] leading-[1.2] text-primary sm:block"
+              >
+                {ARCH_ASCII.join("\n")}
+              </pre>
 
-              <p className="font-sans text-sm leading-relaxed text-card-foreground/80">
-                {HERO_TILES.netflow.summary}
-              </p>
+              <div className="min-w-0 flex-1">
+                <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold">
+                  <span className="text-primary">moudjib</span>
+                  <span className="text-muted-foreground">@</span>
+                  <span className="text-accent-rose">archlinux</span>
+                  <span className="ml-auto text-[10px] font-normal text-muted-foreground">
+                    fastfetch
+                  </span>
+                </p>
+                <div className="mb-2 h-px w-full bg-border/60" aria-hidden="true" />
+
+                <ul className="space-y-1 text-[11.5px]">
+                  {FASTFETCH_ROWS.map((row) => (
+                    <li key={row.label} className="hero-fetch-line flex items-baseline gap-2">
+                      <span className={`w-11 shrink-0 font-semibold ${row.color}`}>
+                        {row.label}
+                      </span>
+                      <span className="truncate text-card-foreground" title={row.value}>
+                        {row.value}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
-              <div className="flex flex-wrap gap-1.5">
-                {HERO_TILES.netflow.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-[4px] border border-border/80 bg-secondary/75 px-2 py-0.5 font-mono text-[11px] text-card-foreground"
-                  >
-                    {tag}
-                  </span>
+            {/* Classic fastfetch terminal color palette bar */}
+            <div className="mt-2.5 flex items-center justify-between border-t border-border/50 pt-2">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                {PALETTE_SWATCHES.map((swatch) => (
+                  <span key={swatch} className={`h-2.5 w-2.5 rounded-[2px] ${swatch}`} />
                 ))}
               </div>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                [{HERO_TILES.netflow.workspace}] inspect ↓
-              </span>
+              <span className="text-[10px] text-muted-foreground">wm: hyprland · dwindle</span>
             </div>
-          </a>
+          </aside>
         </div>
       </div>
     </section>
