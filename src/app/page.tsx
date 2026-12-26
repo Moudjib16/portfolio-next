@@ -6,6 +6,7 @@ import ExperienceSection from "@/components/ExperienceSection";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import HyprlandMotion from "@/components/HyprlandMotion";
+import HyprlandWallpaper from "@/components/HyprlandWallpaper";
 import LabsSection from "@/components/LabsSection";
 import Navbar from "@/components/Navbar";
 import ProjectsSection from "@/components/ProjectsSection";
@@ -20,13 +21,13 @@ export default function Home() {
       >
         Skip to content
       </a>
+      <HyprlandWallpaper />
       <Navbar />
       <CommandPrompt />
       <main id="main">
         <Hero />
 
         <div className="relative">
-          <div className="bg-blueprint-grid pointer-events-none absolute inset-0" aria-hidden="true" />
           <HyprlandMotion className="relative mx-auto max-w-[1100px] space-y-16 px-5 py-14 sm:space-y-20 sm:py-16">
             <div className="hypr-reveal lg:grid lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-14">
               <AboutSection />

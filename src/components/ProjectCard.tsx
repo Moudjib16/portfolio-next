@@ -54,7 +54,7 @@ export default function ProjectCard({ project, compact = false, onInspect }: Pro
       ref={cardRef}
       id={`project-${project.id}`}
       onPointerMove={handlePointerMove}
-      className="group relative flex w-full scroll-mt-24 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors duration-200 hover:border-primary/70"
+      className="group relative flex w-full scroll-mt-24 flex-col overflow-hidden rounded-xl border border-border/90 bg-card/80 backdrop-blur-md transition-colors duration-200 hover:border-primary/70"
     >
       <div
         ref={spotRef}
