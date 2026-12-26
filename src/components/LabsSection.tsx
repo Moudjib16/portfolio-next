@@ -86,12 +86,12 @@ export default function LabsSection() {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(".lab-tile", {
-          x: 16,
-          scale: 0.96,
+          scale: 0.82,
           opacity: 0,
-          duration: HYPR_WORKSPACE,
-          stagger: 0.045,
+          duration: HYPR_WORKSPACE + 0.06,
+          stagger: 0.05,
           ease: HYPR_EASE,
+          transformOrigin: "center center",
           overwrite: true,
           clearProps: "transform,opacity",
         });

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Command } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
-import { gsap, HYPR_EASE, HYPR_WIN_IN, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, useGSAP } from "@/lib/gsap";
 
 type HeroPaneId = "home" | "terminal" | "gcp-posture-scanner" | "netflow-ids-xai";
 
@@ -47,24 +47,24 @@ export default function Hero() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const tl = gsap.timeline({ defaults: { ease: HYPR_EASE } });
 
-        // Hyprland windowsIn: popin 87% -> crisp scale settle with tight stagger
+        // Hyprland popin 60% feel (like Super+Esc omarchy-menu): smooth scale-out from center
         tl.from(".hypr-window", {
-          scale: 0.93,
-          y: 10,
+          scale: 0.78,
           opacity: 0,
-          duration: HYPR_WIN_IN + 0.08,
-          stagger: 0.055,
+          duration: 0.54,
+          stagger: 0.06,
+          transformOrigin: "center center",
           clearProps: "transform,opacity",
         }).from(
           ".hero-term-line",
           {
-            x: 6,
+            x: 8,
             opacity: 0,
-            duration: 0.3,
+            duration: 0.34,
             stagger: 0.045,
             clearProps: "transform,opacity",
           },
-          "-=0.28",
+          "-=0.32",
         );
       });
 

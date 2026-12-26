@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
 import ProjectIllustration from "@/components/ProjectIllustrations";
 import type { ProjectItem } from "@/data/types";
-import { gsap, HYPR_EASE, HYPR_WIN_IN, HYPR_WORKSPACE, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WIN_OUT, HYPR_WORKSPACE, useGSAP } from "@/lib/gsap";
 
 export type ProjectModalTab = "overview" | "architecture";
 
@@ -39,6 +39,33 @@ function ProjectModalContent({
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const firstTabRenderRef = useRef(true);
+  const closingRef = useRef(false);
+
+  const animateClose = useCallback(() => {
+    if (closingRef.current) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !dialogRef.current || !backdropRef.current) {
+      onClose();
+      return;
+    }
+
+    closingRef.current = true;
+    gsap.to(backdropRef.current, {
+      opacity: 0,
+      duration: HYPR_WIN_OUT + 0.04,
+      ease: "none",
+    });
+    gsap.to(dialogRef.current, {
+      scale: 0.68,
+      opacity: 0,
+      duration: HYPR_WIN_OUT + 0.04,
+      ease: "none",
+      transformOrigin: "center center",
+      onComplete: onClose,
+    });
+  }, [onClose]);
 
   useGSAP(
     () => {
@@ -47,18 +74,18 @@ function ProjectModalContent({
         if (backdropRef.current) {
           gsap.from(backdropRef.current, {
             opacity: 0,
-            duration: 0.2,
+            duration: 0.22,
             ease: HYPR_EASE,
           });
         }
         if (dialogRef.current) {
-          // Hyprland windowsIn popin 87%
+          // Hyprland Super+Esc popin 60% window appearance
           gsap.from(dialogRef.current, {
-            scale: 0.92,
-            y: 10,
+            scale: 0.64,
             opacity: 0,
-            duration: HYPR_WIN_IN,
+            duration: HYPR_MENU + 0.12,
             ease: HYPR_EASE,
+            transformOrigin: "center center",
             clearProps: "transform,opacity",
           });
         }
@@ -107,7 +134,7 @@ function ProjectModalContent({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        animateClose();
         return;
       }
 
@@ -137,7 +164,7 @@ function ProjectModalContent({
       document.body.style.overflow = previousOverflow;
       restoreFocusTo?.focus();
     };
-  }, [onClose, restoreFocusTo]);
+  }, [animateClose, restoreFocusTo]);
 
   return (
     <div
@@ -145,7 +172,7 @@ function ProjectModalContent({
       className="fixed inset-0 z-50 flex items-center justify-center bg-bg-deep/78 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
-          onClose();
+          animateClose();
         }
       }}
     >
@@ -176,7 +203,7 @@ function ProjectModalContent({
           <button
             ref={closeButtonRef}
             type="button"
-            onClick={onClose}
+            onClick={animateClose}
             aria-label="Close project specification"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border border-border bg-secondary/80 px-2.5 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
           >

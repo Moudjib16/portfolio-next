@@ -1,39 +1,41 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Menu, Palette, Terminal, X } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Check, ChevronDown, Menu, Terminal, X } from "lucide-react";
 import { navCommands } from "@/data/profile";
-import { gsap, HYPR_EASE, HYPR_WORKSPACE, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WORKSPACE, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import {
+  DEFAULT_THEME,
+  getThemeMeta,
+  OMARCHY_THEMES,
+  readDomTheme,
+  requestOmarchyTheme,
+  type ThemeId,
+} from "@/lib/themes";
 
-export const OMARCHY_THEMES = [
-  { id: "tokyo-night", label: "tokyo" },
-  { id: "catppuccin", label: "mocha" },
-  { id: "rose-pine", label: "rosé" },
-] as const;
+const SHORT_LABELS: Record<string, string> = {
+  about: "about",
+  experience: "exp",
+  projects: "systems",
+  labs: "labs",
+  skills: "stack",
+  education: "edu",
+  contact: "contact",
+};
 
-export type ThemeId = (typeof OMARCHY_THEMES)[number]["id"];
-
-function formatOmarchyClock(date: Date): string {
-  const weekday = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    timeZone: "Africa/Algiers",
-  }).format(date);
+function formatOmarchyClock(date: Date, compact = false): string {
   const time = new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
     timeZone: "Africa/Algiers",
   }).format(date);
+  if (compact) return time;
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    timeZone: "Africa/Algiers",
+  }).format(date);
   return `${weekday} ${time}`;
-}
-
-function readDomTheme(): ThemeId {
-  if (typeof document === "undefined") return "tokyo-night";
-  const current = document.documentElement.dataset.theme;
-  if (current === "tokyo-night" || current === "catppuccin" || current === "rose-pine") {
-    return current;
-  }
-  return "tokyo-night";
 }
 
 function subscribeTheme(onStoreChange: () => void): () => void {
@@ -64,41 +66,23 @@ export default function Navbar() {
   const [activeId, setActiveId] = useState<string>("");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const theme = useSyncExternalStore(subscribeTheme, readDomTheme, () => "tokyo-night" as ThemeId);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    readDomTheme,
+    () => DEFAULT_THEME as ThemeId,
+  );
   const clock = useSyncExternalStore(subscribeClock, getClockSnapshot, () => "");
-
-  const applyTheme = useCallback((next: ThemeId) => {
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("omarchy-theme", next);
-    } catch {
-      // ignore storage errors in private browsing
-    }
-    window.dispatchEvent(new CustomEvent("portfolio:theme-changed"));
-  }, []);
-
-  useEffect(() => {
-    const onThemeEvent = (event: Event) => {
-      const requested = (event as CustomEvent<{ theme?: string }>).detail?.theme;
-      if (requested === "tokyo-night" || requested === "catppuccin" || requested === "rose-pine") {
-        applyTheme(requested);
-      }
-    };
-
-    window.addEventListener("portfolio:set-theme", onThemeEvent);
-    return () => window.removeEventListener("portfolio:set-theme", onThemeEvent);
-  }, [applyTheme]);
-
-  const cycleTheme = () => {
-    const idx = OMARCHY_THEMES.findIndex((t) => t.id === theme);
-    const next = OMARCHY_THEMES[(idx + 1) % OMARCHY_THEMES.length].id;
-    applyTheme(next);
-  };
+  const activeThemeMeta = getThemeMeta(theme);
 
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
+  const themeWrapRef = useRef<HTMLDivElement>(null);
+  const themePopoverRef = useRef<HTMLDivElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
   useEffect(() => {
@@ -154,17 +138,34 @@ export default function Navbar() {
     };
   }, []);
 
+  // Dismiss popovers on Escape or outside click
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen && !themeMenuOpen) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileOpen(false);
+        setThemeMenuOpen(false);
       }
     };
+
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        themeMenuOpen &&
+        themeWrapRef.current &&
+        !themeWrapRef.current.contains(event.target as Node)
+      ) {
+        setThemeMenuOpen(false);
+      }
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileOpen]);
+    window.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [mobileOpen, themeMenuOpen]);
 
   // Omarchy bar entrance + hairline scroll progress indicator
   useGSAP(
@@ -173,9 +174,9 @@ export default function Navbar() {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(".omarchy-bar", {
-          y: -8,
+          y: -10,
           opacity: 0,
-          duration: 0.36,
+          duration: 0.4,
           ease: HYPR_EASE,
           clearProps: "transform,opacity",
         });
@@ -201,6 +202,54 @@ export default function Navbar() {
       return () => mm.revert();
     },
     { scope: headerRef },
+  );
+
+  // Omarchy popin 60% animation for the theme dropdown popover
+  useGSAP(
+    () => {
+      if (!themeMenuOpen || !themePopoverRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          themePopoverRef.current,
+          { scale: 0.64, opacity: 0, y: -4, transformOrigin: "top right" },
+          {
+            scale: 1,
+            opacity: 1,
+            y: 0,
+            duration: HYPR_MENU + 0.06,
+            ease: HYPR_EASE,
+            clearProps: "transform,opacity",
+          },
+        );
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [themeMenuOpen], scope: themeWrapRef },
+  );
+
+  // Omarchy popin 60% animation for mobile drawer
+  useGSAP(
+    () => {
+      if (!mobileOpen || !mobileNavRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          mobileNavRef.current,
+          { scale: 0.76, opacity: 0, y: -6, transformOrigin: "top center" },
+          {
+            scale: 1,
+            opacity: 1,
+            y: 0,
+            duration: HYPR_MENU + 0.06,
+            ease: HYPR_EASE,
+            clearProps: "transform,opacity",
+          },
+        );
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [mobileOpen], scope: headerRef },
   );
 
   // Hyprland workspace indicator slide (easeOutQuint, speed 4)
@@ -232,8 +281,9 @@ export default function Navbar() {
     { dependencies: [activeId], scope: navRef },
   );
 
+  // Keep workspace pill pixel-aligned after fonts load and on resize
   useEffect(() => {
-    const onResize = () => {
+    const syncIndicator = () => {
       const indicator = indicatorRef.current;
       const activeLink = activeId ? linkRefs.current[activeId] : null;
       if (indicator && activeLink) {
@@ -244,13 +294,21 @@ export default function Navbar() {
       }
       ScrollTrigger.refresh();
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+
+    window.addEventListener("resize", syncIndicator);
+    document.fonts?.ready.then(syncIndicator);
+    return () => window.removeEventListener("resize", syncIndicator);
   }, [activeId]);
 
   const triggerPalette = () => {
     setMobileOpen(false);
+    setThemeMenuOpen(false);
     window.dispatchEvent(new CustomEvent("portfolio:open-palette"));
+  };
+
+  const selectTheme = (nextId: ThemeId) => {
+    requestOmarchyTheme(nextId);
+    setThemeMenuOpen(false);
   };
 
   return (
@@ -258,22 +316,25 @@ export default function Navbar() {
       <div
         className={`omarchy-bar relative transition-[background-color,border-color] duration-300 ${
           scrolled
-            ? "border-b border-border/70 bg-bg-deep/82 backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
+            ? "border-b border-border/80 bg-bg-deep/88 backdrop-blur-md"
+            : "border-b border-border/35 bg-bg-deep/52 backdrop-blur-md"
         }`}
         style={{ transitionTimingFunction: "var(--ease-hypr)" }}
       >
-        <div className="mx-auto grid h-9 max-w-[1160px] grid-cols-[1fr_auto] items-center gap-2 px-3 sm:px-4 xl:grid-cols-[1fr_auto_1fr]">
-          {/* Left: Omarchy glyph + Hyprland workspaces */}
+        <div className="mx-auto flex h-10 max-w-[1160px] items-center justify-between gap-3 px-3 sm:px-4">
+          {/* Left: Omarchy glyph + Hyprland workspaces (never truncated mid-word) */}
           <div className="flex min-w-0 items-center gap-2.5">
             <a
               href="#top"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
+              onClick={() => {
+                setMobileOpen(false);
+                setThemeMenuOpen(false);
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
             >
               <svg
                 viewBox="0 0 16 16"
-                className="h-3.5 w-3.5 text-primary"
+                className="h-3.5 w-3.5 shrink-0 text-primary"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.6"
@@ -284,7 +345,7 @@ export default function Navbar() {
               <span>moudjib</span>
             </a>
 
-            <span className="hidden h-3 w-px bg-border/80 lg:inline-block" aria-hidden="true" />
+            <span className="hidden h-3.5 w-px shrink-0 bg-border/80 lg:inline-block" aria-hidden="true" />
 
             <nav
               ref={navRef}
@@ -294,11 +355,11 @@ export default function Navbar() {
               <span
                 ref={indicatorRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 rounded-[4px] bg-primary/18 opacity-0 will-change-transform"
+                className="pointer-events-none absolute inset-y-0 left-0 rounded-[4px] border border-primary/40 bg-primary/16 opacity-0 will-change-transform"
               />
               {navCommands.map((item, idx) => {
                 const isActive = activeId === item.id;
-                const num = idx + 1;
+                const shortLabel = SHORT_LABELS[item.id] ?? item.label;
                 return (
                   <a
                     key={item.id}
@@ -307,10 +368,10 @@ export default function Navbar() {
                     }}
                     href={`#${item.id}`}
                     aria-current={isActive ? "location" : undefined}
-                    className={`relative z-10 inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                    className={`relative z-10 inline-flex items-center gap-1 whitespace-nowrap rounded-[4px] px-2 py-1 font-mono text-[11px] leading-none transition-colors ${
                       isActive
                         ? "text-foreground"
-                        : "text-card-foreground/75 hover:text-foreground"
+                        : "text-card-foreground/80 hover:text-foreground"
                     }`}
                   >
                     <span
@@ -319,45 +380,119 @@ export default function Navbar() {
                         isActive ? "font-semibold text-primary" : "text-muted-foreground"
                       }
                     >
-                      {num}
+                      {idx + 1}
                     </span>
-                    <span className="hidden xl:inline">{item.label}</span>
-                    <span className="xl:hidden">{item.label.slice(0, 5)}</span>
+                    <span>{shortLabel}</span>
                   </a>
                 );
               })}
             </nav>
           </div>
 
-          {/* Center: Omarchy shell clock (xl+ screens, matching shell.json center module) */}
-          <div className="hidden items-center justify-center gap-2 font-mono text-[11px] text-foreground/90 xl:flex">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-status-live"
-            />
-            <span className="tabular-nums">{clock || "Constantine · DZ"}</span>
-          </div>
+          {/* Right: Live clock + Omarchy 4-theme popover + Ctrl+K launcher */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {clock ? (
+              <div className="hidden items-center gap-1.5 whitespace-nowrap px-1.5 font-mono text-[11px] text-card-foreground/90 xl:flex">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-status-live" />
+                <span className="tabular-nums">{clock}</span>
+              </div>
+            ) : null}
 
-          {/* Right: Theme switcher + Omarchy menu launcher */}
-          <div className="flex items-center justify-end gap-1.5">
-            <button
-              type="button"
-              onClick={cycleTheme}
-              aria-label={`Switch Omarchy theme (current: ${theme})`}
-              title="Switch Omarchy theme (Tokyo Night / Catppuccin Mocha / Rosé Pine)"
-              className="inline-flex h-6 items-center gap-1.5 rounded-[4px] border border-border/70 bg-card/65 px-2 font-mono text-[10px] tracking-wide text-card-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-foreground"
-            >
-              <Palette className="h-3 w-3 text-primary" aria-hidden="true" />
-              <span>{OMARCHY_THEMES.find((t) => t.id === theme)?.label ?? "tokyo"}</span>
-            </button>
+            {/* 4-Theme Selector with Omarchy slanted wallpaper transition */}
+            <div ref={themeWrapRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setThemeMenuOpen((prev) => !prev);
+                }}
+                aria-expanded={themeMenuOpen}
+                aria-haspopup="menu"
+                aria-label={`Select Omarchy theme (current: ${activeThemeMeta.name})`}
+                className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border/80 bg-card/75 px-2 font-mono text-[11px] text-card-foreground transition-colors hover:border-primary hover:text-foreground"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-foreground/25"
+                  style={{
+                    background: `linear-gradient(135deg, ${activeThemeMeta.swatchAccent} 50%, ${activeThemeMeta.swatchSecondary} 50%)`,
+                  }}
+                />
+                <span>{activeThemeMeta.label}</span>
+                <ChevronDown
+                  className={`h-3 w-3 text-muted-foreground transition-transform duration-200 ${
+                    themeMenuOpen ? "rotate-180 text-primary" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {themeMenuOpen ? (
+                <div
+                  ref={themePopoverRef}
+                  role="menu"
+                  aria-label="Omarchy themes"
+                  data-active="true"
+                  className="hypr-pane-static absolute right-0 top-[calc(100%+6px)] z-50 w-56 overflow-hidden !bg-card/95 p-1.5 will-change-transform"
+                >
+                  <div className="mb-1 flex items-center justify-between px-2 py-1 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                    <span>omarchy theme</span>
+                    <span>4 presets</span>
+                  </div>
+                  <div className="space-y-0.5">
+                    {OMARCHY_THEMES.map((item) => {
+                      const isCurrent = item.id === theme;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isCurrent}
+                          onClick={() => selectTheme(item.id)}
+                          className={`flex w-full items-center justify-between gap-2.5 rounded-[4px] px-2 py-1.5 text-left transition-colors ${
+                            isCurrent
+                              ? "bg-primary/16 text-foreground"
+                              : "text-card-foreground hover:bg-secondary/75 hover:text-foreground"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              aria-hidden="true"
+                              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-border"
+                              style={{ backgroundColor: item.swatchBg }}
+                            >
+                              <span
+                                className="h-2.5 w-2.5 rounded-full"
+                                style={{ backgroundColor: item.swatchAccent }}
+                              />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-mono text-[11px] font-medium leading-tight">
+                                {item.name}
+                              </p>
+                              <p className="truncate font-sans text-[10px] text-muted-foreground">
+                                {item.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                          {isCurrent ? (
+                            <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </div>
 
             <button
               type="button"
               onClick={triggerPalette}
               aria-label="Open command and route jump palette"
-              className="inline-flex h-6 items-center gap-1.5 rounded-[4px] border border-border/70 bg-card/65 px-2 font-mono text-[10px] text-card-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-foreground"
+              className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border/80 bg-card/75 px-2 font-mono text-[11px] text-card-foreground transition-colors hover:border-primary hover:text-foreground"
             >
-              <Terminal className="h-3 w-3 text-primary" aria-hidden="true" />
+              <Terminal className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
               <span className="hidden sm:inline">Ctrl+K</span>
               <span className="text-border" aria-hidden="true">
                 /
@@ -367,11 +502,14 @@ export default function Navbar() {
 
             <button
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={() => {
+                setThemeMenuOpen(false);
+                setMobileOpen((prev) => !prev);
+              }}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav"
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="inline-flex h-6 w-7 items-center justify-center rounded-[4px] border border-border/70 bg-card/65 text-foreground backdrop-blur-sm transition-colors hover:border-primary hover:text-primary lg:hidden"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-border/80 bg-card/75 text-foreground transition-colors hover:border-primary hover:text-primary lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -391,9 +529,10 @@ export default function Navbar() {
 
       {mobileOpen ? (
         <nav
+          ref={mobileNavRef}
           id="mobile-nav"
           aria-label="Mobile navigation"
-          className="hypr-pane-static mx-3 mt-1.5 px-3.5 py-3 lg:hidden"
+          className="hypr-pane-static mx-3 mt-1.5 px-3.5 py-3 will-change-transform lg:hidden"
           data-active="true"
         >
           <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-muted-foreground">
@@ -422,7 +561,7 @@ export default function Navbar() {
                       <span className="mr-2 text-primary" aria-hidden="true">
                         {idx + 1}
                       </span>
-                      {item.label}
+                      {SHORT_LABELS[item.id] ?? item.label}
                     </span>
                     <span className="truncate pl-4 font-sans text-[11px] text-muted-foreground">
                       {item.description}

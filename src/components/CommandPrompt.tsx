@@ -4,11 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
 import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WIN_OUT, useGSAP } from "@/lib/gsap";
+import { requestOmarchyTheme, type ThemeId } from "@/lib/themes";
 
 type PaletteAction =
   | { kind: "route"; id: string; command: string; description: string; targetId: string }
   | { kind: "filter"; id: string; command: string; description: string; track: string }
-  | { kind: "theme"; id: string; command: string; description: string; themeId: "tokyo-night" | "catppuccin" | "rose-pine" }
+  | { kind: "theme"; id: string; command: string; description: string; themeId: ThemeId }
   | { kind: "shell"; id: string; command: string; description: string; shellCmd: "whoami" | "clear" };
 
 const PALETTE_ITEMS: PaletteAction[] = [
@@ -51,22 +52,29 @@ const PALETTE_ITEMS: PaletteAction[] = [
     kind: "theme",
     id: "theme-tokyo",
     command: "theme:tokyo-night",
-    description: "Switch Omarchy rice to Tokyo Night",
+    description: "Switch Omarchy rice to Tokyo Night (winding road)",
     themeId: "tokyo-night",
   },
   {
     kind: "theme",
-    id: "theme-mocha",
-    command: "theme:catppuccin",
-    description: "Switch Omarchy rice to Catppuccin Mocha",
-    themeId: "catppuccin",
+    id: "theme-dark",
+    command: "theme:matte-black",
+    description: "Switch Omarchy rice to Matte Black (dark waters)",
+    themeId: "matte-black",
   },
   {
     kind: "theme",
-    id: "theme-rose",
-    command: "theme:rose-pine",
-    description: "Switch Omarchy rice to Rosé Pine",
-    themeId: "rose-pine",
+    id: "theme-black",
+    command: "theme:vantablack",
+    description: "Switch Omarchy rice to Vantablack (pure black)",
+    themeId: "vantablack",
+  },
+  {
+    kind: "theme",
+    id: "theme-forest",
+    command: "theme:everforest",
+    description: "Switch Omarchy rice to Everforest (dark pine green)",
+    themeId: "everforest",
   },
   {
     kind: "shell",
@@ -157,14 +165,15 @@ export default function CommandPrompt() {
       closingRef.current = true;
       gsap.to(backdropRef.current, {
         opacity: 0,
-        duration: HYPR_WIN_OUT,
+        duration: HYPR_WIN_OUT + 0.04,
         ease: "none",
       });
       gsap.to(dialogRef.current, {
-        scale: 0.94,
+        scale: 0.66,
         opacity: 0,
-        duration: HYPR_WIN_OUT,
+        duration: HYPR_WIN_OUT + 0.04,
         ease: "none",
+        transformOrigin: "center center",
         onComplete: () => finishClose(restoreFocus),
       });
     },
@@ -195,14 +204,14 @@ export default function CommandPrompt() {
           );
         }
         if (dialogRef.current) {
+          // True Super+Esc omarchy-menu popin 60% animation
           gsap.fromTo(
             dialogRef.current,
-            { scale: 0.91, y: -6, opacity: 0 },
+            { scale: 0.6, opacity: 0, transformOrigin: "center center" },
             {
               scale: 1,
-              y: 0,
               opacity: 1,
-              duration: HYPR_MENU,
+              duration: HYPR_MENU + 0.1,
               ease: HYPR_EASE,
               clearProps: "transform,opacity",
             },
@@ -235,11 +244,7 @@ export default function CommandPrompt() {
       }
 
       if (item.kind === "theme") {
-        window.dispatchEvent(
-          new CustomEvent("portfolio:set-theme", {
-            detail: { theme: item.themeId },
-          }),
-        );
+        requestOmarchyTheme(item.themeId);
         closePalette(true);
         return;
       }
