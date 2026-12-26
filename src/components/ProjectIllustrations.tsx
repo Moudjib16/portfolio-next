@@ -101,6 +101,190 @@ export default function ProjectIllustration({ kind, className = "" }: ProjectIll
         </svg>
       );
 
+    case "gcp-posture-scanner":
+      return (
+        <svg
+          viewBox="0 0 640 360"
+          className={`h-full w-full ${className}`}
+          aria-hidden="true"
+        >
+          <rect width="640" height="360" fill="#0B0F14" />
+          <rect x="28" y="24" width="584" height="32" rx="6" fill="#111720" stroke="#1E293B" />
+          <circle cx="46" cy="40" r="4" fill="#22D3EE" />
+          <text x="60" y="44" fill="#94A3B8" fontSize="11" fontFamily="monospace">
+            posture v0.1.0 :: read-only ADC -&gt; errgroup(4) -&gt; JSON + offline HTML
+          </text>
+          <text x="536" y="44" fill="#34D399" fontSize="11" fontFamily="monospace">
+            CI PASS
+          </text>
+
+          <rect x="34" y="80" width="174" height="248" rx="8" fill="#111720" stroke="#1E293B" />
+          <text x="52" y="106" fill="#F1F5F9" fontSize="12" fontWeight="700" fontFamily="monospace">
+            GCP REST APIS
+          </text>
+          {[
+            { name: "Cloud Storage", sub: "GCS-001 / 002" },
+            { name: "VPC Firewalls", sub: "FW-001 / 002 / 003" },
+            { name: "IAM & Keys", sub: "IAM-001 / 002 / 003" },
+            { name: "Logs & VPC", sub: "LOG-001 / NET-001" },
+          ].map((svc, idx) => (
+            <g key={svc.name}>
+              <rect
+                x="50"
+                y={122 + idx * 48}
+                width="142"
+                height="38"
+                rx="5"
+                fill="#161F2B"
+                stroke="#1E293B"
+              />
+              <text x="62" y={139 + idx * 48} fill="#F1F5F9" fontSize="10.5" fontFamily="monospace">
+                {svc.name}
+              </text>
+              <text x="62" y={153 + idx * 48} fill="#22D3EE" fontSize="9.5" fontFamily="monospace">
+                {svc.sub}
+              </text>
+            </g>
+          ))}
+
+          <path d="M208 204 H242" stroke="#22D3EE" strokeWidth="2" />
+          <polygon points="242,199 250,204 242,209" fill="#22D3EE" />
+
+          <rect x="250" y="80" width="182" height="248" rx="8" fill="#0F1C26" stroke="#22D3EE" strokeWidth="1.5" />
+          <text x="268" y="106" fill="#F1F5F9" fontSize="12" fontWeight="700" fontFamily="monospace">
+            SCANNER ENGINE
+          </text>
+          <text x="268" y="124" fill="#94A3B8" fontSize="10" fontFamily="monospace">
+            cloud-platform.read-only
+          </text>
+          <rect x="268" y="140" width="146" height="42" rx="5" fill="#161F2B" stroke="#1E293B" />
+          <text x="341" y="159" textAnchor="middle" fill="#F1F5F9" fontSize="10.5" fontFamily="monospace">
+            10 Baseline Rules
+          </text>
+          <text x="341" y="174" textAnchor="middle" fill="#22D3EE" fontSize="9.5" fontFamily="monospace">
+            per-rule error isolation
+          </text>
+          <rect x="268" y="194" width="146" height="42" rx="5" fill="#161F2B" stroke="#1E293B" />
+          <text x="341" y="213" textAnchor="middle" fill="#F1F5F9" fontSize="10.5" fontFamily="monospace">
+            httptest Fixtures
+          </text>
+          <text x="341" y="228" textAnchor="middle" fill="#34D399" fontSize="9.5" fontFamily="monospace">
+            86.8% rule coverage
+          </text>
+          <rect x="268" y="248" width="146" height="60" rx="5" fill="#111720" stroke="#1E293B" />
+          <text x="280" y="268" fill="#94A3B8" fontSize="9.5" fontFamily="monospace">
+            exit 0: clean
+          </text>
+          <text x="280" y="283" fill="#22D3EE" fontSize="9.5" fontFamily="monospace">
+            exit 1: findings
+          </text>
+          <text x="280" y="298" fill="#94A3B8" fontSize="9.5" fontFamily="monospace">
+            exit 2: runtime err
+          </text>
+
+          <path d="M432 204 H462" stroke="#22D3EE" strokeWidth="2" />
+          <polygon points="462,199 470,204 462,209" fill="#22D3EE" />
+
+          <rect x="470" y="80" width="140" height="114" rx="8" fill="#111720" stroke="#1E293B" />
+          <text x="540" y="108" textAnchor="middle" fill="#F1F5F9" fontSize="11.5" fontWeight="700" fontFamily="monospace">
+            REPORTS
+          </text>
+          <text x="540" y="132" textAnchor="middle" fill="#34D399" fontSize="10.5" fontFamily="monospace">
+            report.json
+          </text>
+          <text x="540" y="152" textAnchor="middle" fill="#22D3EE" fontSize="10.5" fontFamily="monospace">
+            report.html
+          </text>
+          <text x="540" y="176" textAnchor="middle" fill="#94A3B8" fontSize="9.5" fontFamily="monospace">
+            -demo offline
+          </text>
+
+          <rect x="470" y="210" width="140" height="118" rx="8" fill="#111720" stroke="#34D399" strokeOpacity="0.65" />
+          <text x="540" y="238" textAnchor="middle" fill="#F1F5F9" fontSize="11.5" fontWeight="700" fontFamily="monospace">
+            TERRAFORM LAB
+          </text>
+          <text x="540" y="262" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">
+            $0 · zero VMs
+          </text>
+          <rect x="484" y="278" width="112" height="28" rx="4" fill="#161F2B" />
+          <text x="540" y="296" textAnchor="middle" fill="#34D399" fontSize="9.5" fontFamily="monospace">
+            var.remediated
+          </text>
+        </svg>
+      );
+
+    case "netflow-ids-xai":
+      return (
+        <svg
+          viewBox="0 0 640 360"
+          className={`h-full w-full ${className}`}
+          aria-hidden="true"
+        >
+          <rect width="640" height="360" fill="#0B0F14" />
+          <rect x="28" y="24" width="584" height="32" rx="6" fill="#111720" stroke="#1E293B" />
+          <circle cx="46" cy="40" r="4" fill="#34D399" />
+          <text x="60" y="44" fill="#94A3B8" fontSize="11" fontFamily="monospace">
+            netflow-ids-xai :: temporal+host split -&gt; XGBoost @ 1% FPR -&gt; TreeSHAP
+          </text>
+
+          <rect x="34" y="80" width="276" height="156" rx="8" fill="#111720" stroke="#1E293B" />
+          <text x="52" y="106" fill="#F1F5F9" fontSize="11.5" fontWeight="700" fontFamily="monospace">
+            LEAKAGE AUDIT (REC @ 1% FPR)
+          </text>
+          <text x="52" y="136" fill="#94A3B8" fontSize="10" fontFamily="monospace">
+            naive_random (100% host leak)
+          </text>
+          <text x="292" y="136" textAnchor="end" fill="#F87171" fontSize="10" fontFamily="monospace">
+            89.5%
+          </text>
+          <rect x="52" y="144" width="240" height="10" rx="5" fill="#161F2B" />
+          <rect x="52" y="144" width="215" height="10" rx="5" fill="#F87171" />
+
+          <text x="52" y="178" fill="#94A3B8" fontSize="10" fontFamily="monospace">
+            temporal_host (0% host leak)
+          </text>
+          <text x="292" y="178" textAnchor="end" fill="#34D399" fontSize="10" fontFamily="monospace">
+            54.5%
+          </text>
+          <rect x="52" y="186" width="240" height="10" rx="5" fill="#161F2B" />
+          <rect x="52" y="186" width="131" height="10" rx="5" fill="#34D399" />
+
+          <text x="52" y="220" fill="#22D3EE" fontSize="10" fontFamily="monospace">
+            inflation exposed: +35.1 pts
+          </text>
+
+          <rect x="330" y="80" width="280" height="156" rx="8" fill="#0F1C26" stroke="#22D3EE" strokeWidth="1.5" />
+          <text x="348" y="106" fill="#F1F5F9" fontSize="11.5" fontWeight="700" fontFamily="monospace">
+            PER-ALERT SHAP DRIVERS
+          </text>
+          {[
+            { name: "byte_asymmetry", w: 170, val: "+1.84", color: "#F87171" },
+            { name: "syn_ack_ratio", w: 132, val: "+1.41", color: "#F87171" },
+            { name: "pkt_rate", w: 98, val: "+0.96", color: "#22D3EE" },
+            { name: "dur (s)", w: 62, val: "-0.48", color: "#60A5FA" },
+          ].map((drv, idx) => (
+            <g key={drv.name}>
+              <text x="348" y={134 + idx * 25} fill="#F1F5F9" fontSize="9.5" fontFamily="monospace">
+                {drv.name}
+              </text>
+              <rect x="448" y={125 + idx * 25} width="102" height="8" rx="4" fill="#161F2B" />
+              <rect x="448" y={125 + idx * 25} width={drv.w * 0.56} height="8" rx="4" fill={drv.color} />
+              <text x="594" y={134 + idx * 25} textAnchor="end" fill={drv.color} fontSize="9.5" fontFamily="monospace">
+                {drv.val}
+              </text>
+            </g>
+          ))}
+
+          <rect x="34" y="252" width="576" height="76" rx="8" fill="#111720" stroke="#1E293B" />
+          <text x="52" y="278" fill="#F1F5F9" fontSize="11" fontWeight="700" fontFamily="monospace">
+            SOC EVALUATION (UNSEEN HOSTS · FUTURE WINDOW)
+          </text>
+          <text x="52" y="302" fill="#34D399" fontSize="10.5" fontFamily="monospace">
+            XGBoost: 0.9126 PR-AUC · 61.4% Rec@1%FPR · 16 pytest PASS · Docker non-root
+          </text>
+        </svg>
+      );
+
     case "bittorrent-go":
       return (
         <svg

@@ -1,5 +1,7 @@
 export type IllustrationKey =
   | "university-utm"
+  | "gcp-posture-scanner"
+  | "netflow-ids-xai"
   | "bittorrent-go"
   | "packet-router-rl"
   | "hospital-portal"

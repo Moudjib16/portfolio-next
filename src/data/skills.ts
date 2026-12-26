@@ -87,8 +87,16 @@ export const skillCategories: SkillCategory[] = [
         usage: "automated TLS certificate issuance and renewal in front of the university Odoo platform",
       },
       {
+        name: "GCP",
+        usage: "built a read-only GCP security posture scanner in Go auditing IAM, Cloud Storage, VPC firewalls, and Cloud Audit Logs",
+      },
+      {
+        name: "Terraform",
+        usage: "authored a free-tier GCP misconfiguration lab with a remediated toggle for before/after posture scanner verification",
+      },
+      {
         name: "Docker",
-        usage: "packaged the Heart Disease Prediction app and Fi Tri9i backend services in containers",
+        usage: "packaged netflow-ids-xai (non-root), Heart Disease Prediction, and Fi Tri9i services in containers",
       },
       {
         name: "GitHub Actions",
@@ -109,7 +117,7 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       {
         name: "Go",
-        usage: "built the ~2,200 LOC BitTorrent v1 CLI client with concurrent peer workers and 29 offline tests",
+        usage: "built the ~2,200 LOC BitTorrent v1 client (29 offline tests) and the read-only GCP security posture scanner (10 rules, httptest CI)",
       },
       {
         name: "Python",
@@ -183,11 +191,11 @@ export const skillCategories: SkillCategory[] = [
       },
       {
         name: "XGBoost",
-        usage: "achieved 0.907 ROC-AUC and 0.951 recall on 184 held-out patients in Heart Disease Prediction",
+        usage: "built leak-free NetFlow intrusion detection (0.9126 PR-AUC, 61.4% Recall @ 1% FPR) and Heart Disease Prediction (0.907 ROC-AUC)",
       },
       {
         name: "SHAP",
-        usage: "generated per-patient clinical feature explanations in Heart Disease Prediction",
+        usage: "generated per-alert network semantics explanations in netflow-ids-xai and per-patient explanations in Heart Disease Prediction",
       },
       {
         name: "MLflow",

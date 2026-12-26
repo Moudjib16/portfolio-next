@@ -12,6 +12,8 @@ type DomainTrack = (typeof TRACKS)[number];
 
 const PROJECT_TRACKS: Record<string, DomainTrack[]> = {
   "university-utm": ["Security", "Cloud & Network"],
+  "gcp-posture-scanner": ["Security", "Cloud & Network", "Systems & Go"],
+  "netflow-ids-xai": ["Security", "Cloud & Network"],
   "bittorrent-go": ["Systems & Go", "Cloud & Network"],
   "packet-router-rl": ["Security"],
   "hospital-portal": ["Security", "Cloud & Network", "Systems & Go"],

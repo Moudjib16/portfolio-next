@@ -72,6 +72,139 @@ export const projects: ProjectItem[] = [
     },
   },
   {
+    id: "gcp-posture-scanner",
+    title: "GCP Security Posture Scanner",
+    summary:
+      "Read-only Go CLI auditing GCP projects across 10 baseline IAM, Storage, VPC firewall, and audit-log rules with offline httptest CI and a free-tier Terraform lab.",
+    metric: "10 CIS-style checks · v0.1.0",
+    stack: ["Go", "GCP", "Terraform", "IAM", "GitHub Actions"],
+    illustration: "gcp-posture-scanner",
+    links: [
+      { label: "Releases", href: `${GH}/gcp-posture-scanner/releases/latest` },
+      { label: "Code", href: `${GH}/gcp-posture-scanner` },
+    ],
+    details: {
+      metrics: [
+        "10 read-only GCP checks",
+        "86.8% rule test coverage",
+        "Free-tier Terraform lab",
+      ],
+      problem:
+        "Cloud misconfigurations such as public buckets, 0.0.0.0/0 SSH/RDP/DB rules, and primitive IAM roles are easy to introduce, while heavy CSPM suites require complex setup just to gate a project in CI.",
+      whatItDoes: [
+        "Audits a GCP project via read-only REST APIs (cloud-platform.read-only + ADC) across 10 rules covering Cloud Storage, VPC firewalls, IAM primitive roles & key age, Cloud Audit Logs, and the default VPC.",
+        "Runs checks concurrently with bounded errgroup parallelism, isolating per-rule 403/disabled-API errors into rule_errors instead of faking a clean scan.",
+        "Emits deterministic JSON and self-contained offline HTML reports with CI exit codes (0 clean, 1 findings at/above threshold, 2 runtime error) plus an instant -demo mode.",
+      ],
+      verification: [
+        "Every rule is verified offline against recorded API fixtures using httptest.Server (86.8% coverage in internal/rules, 92.9% in internal/report).",
+        "GitHub Actions CI enforces go vet, go test -race -cover, govulncheck, CLI demo smoke test, and terraform fmt/validate.",
+        "Includes a zero-VM Terraform lab toggled by a single remediated variable for before/after verification.",
+      ],
+      techGroups: [
+        { group: "Scanner & Concurrency", items: ["Go", "errgroup", "ADC (Read-Only)", "Exit Codes 0/1/2"] },
+        { group: "GCP & IaC", items: ["Cloud Storage", "VPC Firewalls", "IAM & Audit Logs", "Terraform"] },
+        { group: "Verification & CI", items: ["httptest Fixtures", "go test -race", "govulncheck", "GitHub Actions"] },
+      ],
+    },
+    architecture: {
+      stages: [
+        {
+          stage: "01 · CLI Gate",
+          nodes: [{ title: "cmd/posture", detail: "Flags, Ctrl-C context, exit codes 0/1/2" }],
+        },
+        {
+          stage: "02 · Concurrent Runner",
+          nodes: [{ title: "internal/scanner", detail: "Bounded errgroup + per-rule error isolation", accent: true }],
+        },
+        {
+          stage: "03 · Read-Only Checks",
+          nodes: [
+            { title: "10 Baseline Rules", detail: "GCS, VPC FW, IAM, Audit Logs, Default Net", accent: true },
+            { title: "GCP REST Client", detail: "cloud-platform.read-only + ADC" },
+          ],
+        },
+        {
+          stage: "04 · Output & Lab",
+          nodes: [
+            { title: "JSON + Offline HTML", detail: "Deterministic sort & XSS-safe template" },
+            { title: "Terraform Lab", detail: "var.remediated before/after toggle" },
+          ],
+        },
+      ],
+      walkthrough: [
+        "The CLI parses flags and launches all 10 read-only rules through a bounded errgroup worker pool.",
+        "Rule findings and isolated API errors are sorted deterministically and rendered to JSON and single-file HTML, returning exit code 1 when findings meet -min-severity.",
+      ],
+      decisions: [
+        "Used google.golang.org/api REST clients over net/http rather than gRPC so every rule tests cleanly offline against httptest.Server.",
+        "Separated rule_errors from findings so missing IAM permissions or disabled APIs never look like a clean audit.",
+      ],
+    },
+  },
+  {
+    id: "netflow-ids-xai",
+    title: "NetFlow IDS with SHAP Triage",
+    summary:
+      "Leakage-free network intrusion detection pipeline enforcing temporal + host-grouped splits, FPR-calibrated SOC cost analysis, and per-alert TreeSHAP HTML/JSON reports.",
+    metric: "Recall @ 1% FPR · 16 pytest tests",
+    stack: ["Python", "XGBoost", "SHAP", "scikit-learn", "Docker", "pytest"],
+    illustration: "netflow-ids-xai",
+    links: [{ label: "Code", href: `${GH}/netflow-ids-xai` }],
+    details: {
+      metrics: [
+        "0% host overlap (temporal split)",
+        "0.9126 PR-AUC · 61.4% Rec @ 1% FPR",
+        "16 pytest suites + CI",
+      ],
+      problem:
+        "Standard IDS benchmarks use random train/test splits that leak identical hosts and attack bursts across splits, while reporting accuracy instead of false-positive rates manageable by a real SOC.",
+      whatItDoes: [
+        "Deduplicates collector-retry flows, strips IP/port/timestamp shortcuts, and audits naive random splits against strict temporal + host-grouped splits.",
+        "Benchmarks Logistic Regression vs. XGBoost on PR-AUC, Recall @ 1% and 0.1% FPR, expected SOC triage cost per 10k flows, and per-attack-family recall (DoS, Recon, BruteForce, Exfiltration).",
+        "Computes per-alert TreeSHAP attributions mapped back to concrete network semantics (byte asymmetry, SYN/ACK ratio, packet rate, burst counters) in deterministic JSON and self-contained HTML reports.",
+      ],
+      verification: [
+        "Demonstrates +35.1 percentage points of Recall @ 1% FPR inflation under naive random splits vs. leak-free temporal + host-grouped evaluation.",
+        "Calibrates 1% and 0.1% FPR thresholds on a chronological inner validation window before refitting to prevent test leakage.",
+        "16 pytest tests verify zero host/time leakage, FPR calibration, SHAP output structure, HTML XSS escaping, and end-to-end CLI workflows.",
+      ],
+      techGroups: [
+        { group: "Data & Leakage Audit", items: ["UNSW-NB15 Loader", "Deduplication", "Temporal + Host Split"] },
+        { group: "Modeling & SOC Metrics", items: ["XGBoost", "Logistic Regression", "Recall @ 1% / 0.1% FPR", "SOC Cost Model"] },
+        { group: "Explainability & Ops", items: ["TreeSHAP", "Offline HTML/JSON Report", "Docker (Non-Root)", "16 pytest Tests"] },
+      ],
+    },
+    architecture: {
+      stages: [
+        {
+          stage: "01 · Flow Ingestion",
+          nodes: [{ title: "NetFlow / UNSW-NB15", detail: "Exact deduplication + IP/port shortcut removal" }],
+        },
+        {
+          stage: "02 · Leakage Audit",
+          nodes: [{ title: "Temporal + Host Split", detail: "0% host overlap & max(train_ts) < min(test_ts)", accent: true }],
+        },
+        {
+          stage: "03 · Calibrated Detection",
+          nodes: [{ title: "XGBoost vs. LogReg", detail: "Inner-val 1% & 0.1% FPR threshold calibration", accent: true }],
+        },
+        {
+          stage: "04 · SOC Triage",
+          nodes: [{ title: "TreeSHAP + HTML/JSON", detail: "Semantic network drivers & cost per 10k flows" }],
+        },
+      ],
+      walkthrough: [
+        "Raw flows are deduplicated and stripped of identity shortcuts before partitioning into strictly future, unseen-host test windows.",
+        "Threshold calibration runs on an inner chronological slice of training data, and top alerts are explained via TreeSHAP mapped to network telemetry features.",
+      ],
+      decisions: [
+        "Bundled a deterministic 7-day NetFlow generator alongside UNSW-NB15 CSV support so reviewers and CI can verify the full pipeline offline in seconds.",
+        "Evaluated Recall at fixed 1% and 0.1% FPR instead of raw accuracy to reflect real SOC alert-fatigue budgets.",
+      ],
+    },
+  },
+  {
     id: "bittorrent-go",
     title: "BitTorrent v1 Client in Go",
     summary:
