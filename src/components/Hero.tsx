@@ -1,34 +1,34 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Command } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
-import { Flip, gsap, HYPR_EASE, ScrollTrigger } from "@/lib/gsap";
+import { gsap, HYPR_EASE, useGSAP } from "@/lib/gsap";
+import { smoothScrollToId } from "@/lib/scroll";
 
-type HeroPaneId = "home" | "terminal" | "gcp-posture-scanner" | "netflow-ids-xai";
-type TilingStage = 1 | 2 | 3 | 4;
+type HeroPaneId = "home" | "terminal" | "netflow-ids-xai" | "gcp-posture-scanner";
 
-const HERO_TILES = [
-  {
+const HERO_TILES = {
+  gcp: {
     id: "gcp-posture-scanner" as const,
-    workspace: "03",
+    workspace: "04",
     title: "GCP Security Posture Scanner",
     summary:
       "Read-only Go CLI auditing GCP projects across 10 IAM, Storage, VPC firewall & Audit Log rules with offline httptest CI.",
     tags: ["Go", "GCP", "Terraform"],
-    href: "#project-gcp-posture-scanner",
+    targetId: "project-gcp-posture-scanner",
   },
-  {
+  netflow: {
     id: "netflow-ids-xai" as const,
-    workspace: "04",
+    workspace: "03",
     title: "NetFlow IDS with SHAP Triage",
     summary:
       "Leakage-free intrusion detection pipeline with temporal + host-grouped splits, SOC cost analysis, and per-alert TreeSHAP.",
     tags: ["Python", "XGBoost", "SHAP"],
-    href: "#project-netflow-ids-xai",
+    targetId: "project-netflow-ids-xai",
   },
-] as const;
+} as const;
 
 const TERMINAL_LINES = [
   { key: "core", value: "pfSense / Suricata · UTM · TLS/PKI", color: "text-primary" },
@@ -38,177 +38,264 @@ const TERMINAL_LINES = [
 ] as const;
 
 export default function Hero() {
-  const gridRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<HTMLElement>(null);
-  const tile3Ref = useRef<HTMLAnchorElement>(null);
-  const tile4Ref = useRef<HTMLAnchorElement>(null);
+  const rightBottomRef = useRef<HTMLAnchorElement>(null);
+  const leftBottomRef = useRef<HTMLAnchorElement>(null);
 
-  const flipStateRef = useRef<Flip.FlipState | null>(null);
   const userInteractedRef = useRef(false);
-  const prevStageRef = useRef<TilingStage>(1);
-
-  const [stage, setStage] = useState<TilingStage>(1);
   const [focusedPane, setFocusedPane] = useState<HeroPaneId>("home");
 
-  // Schedule Hyprland dwindle tiling sequence on desktop:
-  // 1) Home window opens occupying the workspace
-  // 2) Splits horizontally -> Terminal pops in on the right
-  // 3) Splits vertically -> Tile 3 pops in across the bottom
-  // 4) Bottom splits horizontally -> Tile 4 pops in on bottom-right
-  useEffect(() => {
-    const reducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const isDesktop =
-      typeof window !== "undefined" && window.matchMedia?.("(min-width: 1024px)").matches;
-    const hasDeepHash =
-      typeof window !== "undefined" &&
-      Boolean(window.location.hash) &&
-      window.location.hash !== "#top";
-
-    if (reducedMotion || hasDeepHash) {
-      const raf = window.requestAnimationFrame(() => {
-        prevStageRef.current = 4;
-        setStage(4);
-      });
-      return () => window.cancelAnimationFrame(raf);
+  const setAutoFocus = (pane: HeroPaneId) => {
+    if (!userInteractedRef.current) {
+      setFocusedPane(pane);
     }
+  };
 
-    if (!isDesktop) {
-      // On mobile/tablet stacked layouts, show all tiles immediately and play a clean popin stagger
-      const raf = window.requestAnimationFrame(() => {
-        prevStageRef.current = 4;
-        setStage(4);
-        window.requestAnimationFrame(() => {
-          const panes = [homeRef.current, terminalRef.current, tile3Ref.current, tile4Ref.current].filter(
-            (el): el is HTMLElement => el !== null,
-          );
-          gsap.fromTo(
-            panes,
-            { scale: 0.78, opacity: 0, transformOrigin: "center center" },
-            {
-              scale: 1,
-              opacity: 1,
-              duration: 0.5,
-              stagger: 0.08,
-              ease: HYPR_EASE,
-              clearProps: "transform,opacity",
-            },
-          );
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      // Desktop (>= 1024px): Authentic Hyprland dwindle tiling sequence
+      // 1) Window 1 takes 100% of the workspace
+      // 2) Splits 50/50 -> Window 1 shrinks to left 50%, Window 2 pops into right 50%
+      // 3) Splits 50 / 25 / 25 -> Window 2 shrinks to top-right 25%, Window 3 pops into bottom-right 25%
+      // 4) Splits to 4 windows -> Window 1 shrinks to top-left 25%, Window 4 pops into bottom-left 25%
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        const stage = stageRef.current;
+        const w1 = homeRef.current;
+        const w2 = terminalRef.current;
+        const w3 = rightBottomRef.current;
+        const w4 = leftBottomRef.current;
+        if (!stage || !w1 || !w2 || !w3 || !w4) return;
+
+        const hasDeepHash =
+          typeof window !== "undefined" &&
+          Boolean(window.location.hash) &&
+          window.location.hash !== "#top";
+
+        const setFinalResponsive = () => {
+          gsap.set(w1, {
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "calc(50% - 4px)",
+            height: "calc(58% - 4px)",
+            opacity: 1,
+            scale: 1,
+            pointerEvents: "auto",
+          });
+          gsap.set(w2, {
+            position: "absolute",
+            left: "calc(50% + 4px)",
+            top: 0,
+            width: "calc(50% - 4px)",
+            height: "calc(58% - 4px)",
+            opacity: 1,
+            scale: 1,
+            pointerEvents: "auto",
+          });
+          gsap.set(w4, {
+            position: "absolute",
+            left: 0,
+            top: "calc(58% + 4px)",
+            width: "calc(50% - 4px)",
+            height: "calc(42% - 4px)",
+            opacity: 1,
+            scale: 1,
+            pointerEvents: "auto",
+          });
+          gsap.set(w3, {
+            position: "absolute",
+            left: "calc(50% + 4px)",
+            top: "calc(58% + 4px)",
+            width: "calc(50% - 4px)",
+            height: "calc(42% - 4px)",
+            opacity: 1,
+            scale: 1,
+            pointerEvents: "auto",
+          });
+        };
+
+        if (hasDeepHash) {
+          setFinalResponsive();
+          return;
+        }
+
+        const gap = 8;
+        const W = stage.clientWidth;
+        const H = stage.clientHeight;
+        const halfW = (W - gap) / 2;
+        const rightX = halfW + gap;
+        const topH = Math.round((H - gap) * 0.58);
+        const botY = topH + gap;
+        const botH = H - gap - topH;
+
+        const termLines = w2.querySelectorAll(".hero-term-line");
+
+        // Initial positions before Stage 1
+        gsap.set(w1, {
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: W,
+          height: H,
+          scale: 0.62,
+          opacity: 0,
+          transformOrigin: "center center",
+          pointerEvents: "auto",
         });
-      });
-      return () => window.cancelAnimationFrame(raf);
-    }
+        gsap.set(w2, {
+          position: "absolute",
+          left: rightX,
+          top: 0,
+          width: halfW,
+          height: H,
+          scale: 0.62,
+          opacity: 0,
+          transformOrigin: "center center",
+          pointerEvents: "none",
+        });
+        gsap.set(w3, {
+          position: "absolute",
+          left: rightX,
+          top: botY,
+          width: halfW,
+          height: botH,
+          scale: 0.62,
+          opacity: 0,
+          transformOrigin: "center center",
+          pointerEvents: "none",
+        });
+        gsap.set(w4, {
+          position: "absolute",
+          left: 0,
+          top: botY,
+          width: halfW,
+          height: botH,
+          scale: 0.62,
+          opacity: 0,
+          transformOrigin: "center center",
+          pointerEvents: "none",
+        });
+        gsap.set(termLines, { x: 8, opacity: 0 });
 
-    // Desktop Hyprland dwindle sequence
-    if (homeRef.current) {
-      gsap.fromTo(
-        homeRef.current,
-        { scale: 0.68, opacity: 0, transformOrigin: "center center" },
-        {
+        const tl = gsap.timeline({
+          defaults: { ease: HYPR_EASE },
+          onComplete: () => {
+            setFinalResponsive();
+            setAutoFocus("home");
+          },
+        });
+
+        // Stage 1: Window 1 pops in taking 100% of the desktop workspace
+        tl.to(w1, {
           scale: 1,
           opacity: 1,
           duration: 0.48,
-          ease: HYPR_EASE,
-          clearProps: "transform,opacity",
-        },
-      );
-    }
-
-    const advanceTo = (next: TilingStage, activeTarget: HeroPaneId) => {
-      const existing = [
-        homeRef.current,
-        next > 2 ? terminalRef.current : null,
-        next > 3 ? tile3Ref.current : null,
-      ].filter((el): el is HTMLElement => el !== null);
-
-      flipStateRef.current = Flip.getState(existing);
-      setStage(next);
-      if (!userInteractedRef.current) {
-        setFocusedPane(activeTarget);
-      }
-    };
-
-    const t2 = window.setTimeout(() => advanceTo(2, "terminal"), 580);
-    const t3 = window.setTimeout(() => advanceTo(3, "gcp-posture-scanner"), 1120);
-    const t4 = window.setTimeout(() => advanceTo(4, "netflow-ids-xai"), 1620);
-    const tSettle = window.setTimeout(() => {
-      if (!userInteractedRef.current) {
-        setFocusedPane("home");
-      }
-      ScrollTrigger.refresh();
-    }, 2200);
-
-    return () => {
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-      window.clearTimeout(t4);
-      window.clearTimeout(tSettle);
-    };
-  }, []);
-
-  // Synchronously FLIP existing windows into their new dwindle split & popin the incoming window
-  useLayoutEffect(() => {
-    const prev = prevStageRef.current;
-    prevStageRef.current = stage;
-    if (stage <= prev) return;
-
-    const flipState = flipStateRef.current;
-    flipStateRef.current = null;
-
-    if (flipState) {
-      Flip.from(flipState, {
-        duration: 0.48,
-        ease: HYPR_EASE,
-        scale: false,
-        simple: true,
-        clearProps: "transform,width,height,left,top",
+        })
+          // Hold cleanly so the single full window reads clearly
+          .addLabel("split5050", "+=0.34")
+          .call(() => setAutoFocus("terminal"), [], "split5050")
+          // Stage 2: 50 / 50 split — Window 1 glides to left 50%, Window 2 pops into right 50%
+          .to(
+            w1,
+            {
+              width: halfW,
+              duration: 0.52,
+            },
+            "split5050",
+          )
+          .to(
+            w2,
+            {
+              scale: 1,
+              opacity: 1,
+              pointerEvents: "auto",
+              duration: 0.48,
+            },
+            "split5050+=0.03",
+          )
+          .to(
+            termLines,
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.28,
+              stagger: 0.04,
+            },
+            "split5050+=0.12",
+          )
+          // Stage 3: 50 / 25 / 25 split — Window 2 glides to top-right 25%, Window 3 pops into bottom-right 25%
+          .addLabel("split502525", "+=0.34")
+          .call(() => setAutoFocus("netflow-ids-xai"), [], "split502525")
+          .to(
+            w2,
+            {
+              height: topH,
+              duration: 0.52,
+            },
+            "split502525",
+          )
+          .to(
+            w3,
+            {
+              scale: 1,
+              opacity: 1,
+              pointerEvents: "auto",
+              duration: 0.48,
+            },
+            "split502525+=0.03",
+          )
+          // Stage 4: 4 windows — Window 1 glides to top-left 25%, Window 4 pops into bottom-left 25%
+          .addLabel("splitFour", "+=0.34")
+          .call(() => setAutoFocus("gcp-posture-scanner"), [], "splitFour")
+          .to(
+            w1,
+            {
+              height: topH,
+              duration: 0.52,
+            },
+            "splitFour",
+          )
+          .to(
+            w4,
+            {
+              scale: 1,
+              opacity: 1,
+              pointerEvents: "auto",
+              duration: 0.48,
+            },
+            "splitFour+=0.03",
+          )
+          .to({}, { duration: 0.3 });
       });
-    }
 
-    const incoming =
-      stage === 2
-        ? terminalRef.current
-        : stage === 3
-          ? tile3Ref.current
-          : stage === 4
-            ? tile4Ref.current
-            : null;
-
-    if (incoming) {
-      gsap.fromTo(
-        incoming,
-        { scale: 0.66, opacity: 0, transformOrigin: "center center" },
-        {
-          scale: 1,
-          opacity: 1,
-          duration: 0.46,
-          ease: HYPR_EASE,
-          clearProps: "transform,opacity",
-        },
-      );
-    }
-
-    if (stage === 2 && terminalRef.current) {
-      const lines = terminalRef.current.querySelectorAll(".hero-term-line");
-      if (lines.length > 0) {
+      // Mobile / tablet (< 1024px): clean staggered popin on stacked tiles
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        const panes = [homeRef.current, terminalRef.current, leftBottomRef.current, rightBottomRef.current].filter(
+          (el): el is HTMLElement => el !== null,
+        );
         gsap.fromTo(
-          lines,
-          { x: 8, opacity: 0 },
+          panes,
+          { scale: 0.78, opacity: 0, transformOrigin: "center center" },
           {
-            x: 0,
+            scale: 1,
             opacity: 1,
-            duration: 0.32,
-            stagger: 0.045,
-            delay: 0.1,
+            duration: 0.48,
+            stagger: 0.08,
             ease: HYPR_EASE,
             clearProps: "transform,opacity",
           },
         );
-      }
-    }
-  }, [stage]);
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
 
   const handleFocusPane = (pane: HeroPaneId) => {
     userInteractedRef.current = true;
@@ -219,79 +306,53 @@ export default function Hero() {
     window.dispatchEvent(new CustomEvent("portfolio:open-palette"));
   };
 
-  // Dwindle grid spans per stage on desktop (lg+):
-  // Stage 1: [home: 2x2]
-  // Stage 2: [home: 1x2] [terminal: 1x2]
-  // Stage 3: [home: 1x1] [terminal: 1x1] / [tile3: 2x1]
-  // Stage 4: [home: 1x1] [terminal: 1x1] / [tile3: 1x1] [tile4: 1x1]
-  const homeSpan =
-    stage === 1
-      ? "lg:col-span-2 lg:row-span-2"
-      : stage === 2
-        ? "lg:col-span-1 lg:row-span-2"
-        : "lg:col-span-1 lg:row-span-1";
-
-  const terminalSpan =
-    stage < 2
-      ? "hidden"
-      : stage === 2
-        ? "lg:col-span-1 lg:row-span-2"
-        : "lg:col-span-1 lg:row-span-1";
-
-  const tile3Span =
-    stage < 3
-      ? "hidden"
-      : stage === 3
-        ? "lg:col-span-2 lg:row-span-1"
-        : "lg:col-span-1 lg:row-span-1";
-
-  const tile4Span = stage < 4 ? "hidden" : "lg:col-span-1 lg:row-span-1";
-
-  const tile3 = HERO_TILES[0];
-  const tile4 = HERO_TILES[1];
-
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="relative flex min-h-[calc(100svh-2.5rem)] items-center py-3 sm:py-4"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1160px] px-3 sm:px-4">
         <div
-          ref={gridRef}
-          className="grid grid-cols-1 gap-2 lg:min-h-[540px] lg:grid-cols-2 lg:grid-rows-[minmax(320px,1fr)_minmax(196px,auto)]"
+          ref={stageRef}
+          className="grid grid-cols-1 gap-2 lg:relative lg:block lg:h-[min(calc(100svh-4.75rem),640px)] lg:min-h-[560px]"
         >
-          {/* Window 1: [01/home] — opens first taking the workspace, then splits smoothly */}
+          {/* Window 1: [01/home] — starts full-size on desktop from first paint (zero 4-window flash) */}
           <div
             ref={homeRef}
             data-active={focusedPane === "home"}
             onMouseEnter={() => handleFocusPane("home")}
             onFocus={() => handleFocusPane("home")}
-            className={`hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform ${homeSpan}`}
+            className="hero-dwindle-w1 hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform lg:absolute lg:left-0 lg:top-0 lg:h-full lg:w-full"
           >
-            <div className="flex flex-1 flex-col justify-center px-6 py-7 sm:px-8 sm:py-9">
+            <div className="flex flex-1 flex-col justify-center px-6 py-6 sm:px-8 sm:py-7">
               <div className="max-w-lg">
-                <p className="mb-2.5 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                <p className="mb-2 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
                   <span className="text-primary">01</span>
                   <span aria-hidden="true">/</span>
                   <span>moudjib@omarchy</span>
                 </p>
 
-                <h1 className="font-sans text-3xl font-bold tracking-tight text-foreground sm:text-[2.45rem] sm:leading-[1.1]">
+                <h1 className="font-sans text-3xl font-bold tracking-tight text-foreground sm:text-[2.35rem] sm:leading-[1.1]">
                   {profile.name}
                 </h1>
 
-                <p className="mt-2 font-sans text-base font-medium text-primary sm:text-lg">
+                <p className="mt-1.5 font-sans text-base font-medium text-primary sm:text-lg">
                   Security, Cloud &amp; Systems Engineer
                 </p>
 
-                <p className="mt-3 font-sans text-sm leading-relaxed text-card-foreground/85">
+                <p className="mt-2.5 font-sans text-sm leading-relaxed text-card-foreground/85">
                   Hardening network infrastructure, auditing cloud posture in Go, and shipping
                   production intranet software &amp; leak-free ML systems.
                 </p>
 
-                <div className="mt-6 flex flex-wrap items-center gap-2">
+                <div className="mt-5 flex flex-wrap items-center gap-2">
                   <a
                     href="#projects"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      smoothScrollToId("projects");
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-[4px] bg-primary px-3.5 py-2 font-mono text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                   >
                     <span>Explore Projects</span>
@@ -334,7 +395,7 @@ export default function Hero() {
             </div>
 
             {/* Neovim-style bottom statusline */}
-            <div className="flex items-center justify-between border-t border-border/60 bg-bg-deep/75 px-3 py-1 font-mono text-[10px]">
+            <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-bg-deep/75 px-3 py-1 font-mono text-[10px]">
               <div className="flex items-center gap-2">
                 <span className="rounded-[2px] bg-primary px-1.5 py-0.5 font-bold text-primary-foreground">
                   NORMAL
@@ -346,14 +407,14 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Window 2: foot terminal — spawns via horizontal dwindle split */}
+          {/* Window 2: foot terminal (50/50 split -> top-right 25%) */}
           <aside
             ref={terminalRef}
             aria-label="Portfolio terminal summary"
             data-active={focusedPane === "terminal"}
             onMouseEnter={() => handleFocusPane("terminal")}
             onFocus={() => handleFocusPane("terminal")}
-            className={`hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform ${terminalSpan}`}
+            className="hero-dwindle-w2 hypr-pane-static flex flex-col justify-between overflow-hidden will-change-transform lg:pointer-events-none lg:absolute lg:left-[calc(50%+4px)] lg:top-0 lg:h-full lg:w-[calc(50%-4px)] lg:opacity-0"
           >
             <div className="flex flex-1 flex-col justify-between p-6 font-mono text-[13px] leading-relaxed sm:p-7">
               <div>
@@ -380,7 +441,7 @@ export default function Hero() {
                 </ul>
               </div>
 
-              <div className="mt-6 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
+              <div className="mt-5 border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-status-live" aria-hidden="true" />
@@ -388,6 +449,10 @@ export default function Hero() {
                   </span>
                   <a
                     href="#labs"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      smoothScrollToId("labs");
+                    }}
                     className="text-accent-rose transition-colors hover:text-foreground"
                   >
                     side domains →
@@ -397,61 +462,23 @@ export default function Hero() {
             </div>
           </aside>
 
-          {/* Window 3: Featured tile 1 — spawns via vertical split below */}
+          {/* Window 4: GCP Security Posture Scanner (bottom-left 25%, spawns last splitting W1) */}
           <a
-            ref={tile3Ref}
-            href={tile3.href}
-            data-active={focusedPane === tile3.id}
-            onMouseEnter={() => handleFocusPane(tile3.id)}
-            onFocus={() => handleFocusPane(tile3.id)}
-            className={`hypr-pane-static group flex flex-col justify-between p-5 will-change-transform sm:p-6 ${tile3Span}`}
+            ref={leftBottomRef}
+            href={`#${HERO_TILES.gcp.targetId}`}
+            onClick={(event) => {
+              event.preventDefault();
+              smoothScrollToId(HERO_TILES.gcp.targetId, { navSectionId: "projects" });
+            }}
+            data-active={focusedPane === HERO_TILES.gcp.id}
+            onMouseEnter={() => handleFocusPane(HERO_TILES.gcp.id)}
+            onFocus={() => handleFocusPane(HERO_TILES.gcp.id)}
+            className="hero-dwindle-w4 hypr-pane-static group flex flex-col justify-between overflow-hidden p-5 will-change-transform sm:p-6 lg:pointer-events-none lg:absolute lg:left-0 lg:top-[calc(58%+4px)] lg:h-[calc(42%-4px)] lg:w-[calc(50%-4px)] lg:opacity-0"
           >
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <h2 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
-                  {tile3.title}
-                </h2>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                  aria-hidden="true"
-                />
-              </div>
-
-              <p className="max-w-xl font-sans text-sm leading-relaxed text-card-foreground/80">
-                {tile3.summary}
-              </p>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
-              <div className="flex flex-wrap gap-1.5">
-                {tile3.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-[4px] border border-border/80 bg-secondary/75 px-2 py-0.5 font-mono text-[11px] text-card-foreground"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                [{tile3.workspace}] inspect ↓
-              </span>
-            </div>
-          </a>
-
-          {/* Window 4: Featured tile 2 — splits Window 3 horizontally */}
-          <a
-            ref={tile4Ref}
-            href={tile4.href}
-            data-active={focusedPane === tile4.id}
-            onMouseEnter={() => handleFocusPane(tile4.id)}
-            onFocus={() => handleFocusPane(tile4.id)}
-            className={`hypr-pane-static group flex flex-col justify-between p-5 will-change-transform sm:p-6 ${tile4Span}`}
-          >
-            <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <h2 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
-                  {tile4.title}
+                  {HERO_TILES.gcp.title}
                 </h2>
                 <ArrowUpRight
                   className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
@@ -460,13 +487,13 @@ export default function Hero() {
               </div>
 
               <p className="font-sans text-sm leading-relaxed text-card-foreground/80">
-                {tile4.summary}
+                {HERO_TILES.gcp.summary}
               </p>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
               <div className="flex flex-wrap gap-1.5">
-                {tile4.tags.map((tag) => (
+                {HERO_TILES.gcp.tags.map((tag) => (
                   <span
                     key={tag}
                     className="rounded-[4px] border border-border/80 bg-secondary/75 px-2 py-0.5 font-mono text-[11px] text-card-foreground"
@@ -476,7 +503,53 @@ export default function Hero() {
                 ))}
               </div>
               <span className="font-mono text-[10px] text-muted-foreground">
-                [{tile4.workspace}] inspect ↓
+                [{HERO_TILES.gcp.workspace}] inspect ↓
+              </span>
+            </div>
+          </a>
+
+          {/* Window 3: NetFlow IDS with SHAP Triage (bottom-right 25%, spawns 3rd splitting W2 -> 50/25/25) */}
+          <a
+            ref={rightBottomRef}
+            href={`#${HERO_TILES.netflow.targetId}`}
+            onClick={(event) => {
+              event.preventDefault();
+              smoothScrollToId(HERO_TILES.netflow.targetId, { navSectionId: "projects" });
+            }}
+            data-active={focusedPane === HERO_TILES.netflow.id}
+            onMouseEnter={() => handleFocusPane(HERO_TILES.netflow.id)}
+            onFocus={() => handleFocusPane(HERO_TILES.netflow.id)}
+            className="hero-dwindle-w3 hypr-pane-static group flex flex-col justify-between overflow-hidden p-5 will-change-transform sm:p-6 lg:pointer-events-none lg:absolute lg:left-[calc(50%+4px)] lg:top-[calc(58%+4px)] lg:h-[calc(42%-4px)] lg:w-[calc(50%-4px)] lg:opacity-0"
+          >
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <h2 className="font-sans text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                  {HERO_TILES.netflow.title}
+                </h2>
+                <ArrowUpRight
+                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <p className="font-sans text-sm leading-relaxed text-card-foreground/80">
+                {HERO_TILES.netflow.summary}
+              </p>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
+              <div className="flex flex-wrap gap-1.5">
+                {HERO_TILES.netflow.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-[4px] border border-border/80 bg-secondary/75 px-2 py-0.5 font-mono text-[11px] text-card-foreground"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <span className="font-mono text-[10px] text-muted-foreground">
+                [{HERO_TILES.netflow.workspace}] inspect ↓
               </span>
             </div>
           </a>

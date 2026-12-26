@@ -144,8 +144,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 60px;
+  scroll-padding-top: 56px;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--border) var(--background);
@@ -243,10 +242,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .terminal-cursor {
     animation: none;
     opacity: 1;
@@ -256,5 +251,24 @@ body {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-dwindle-w1 {
+      width: calc(50% - 4px) !important;
+      height: calc(58% - 4px) !important;
+    }
+
+    .hero-dwindle-w2 {
+      height: calc(58% - 4px) !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    .hero-dwindle-w3,
+    .hero-dwindle-w4 {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
   }
 }

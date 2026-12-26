@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, ChevronDown, Menu, Terminal, X } from "lucide-react";
 import { navCommands } from "@/data/profile";
-import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WORKSPACE, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WORKSPACE, useGSAP } from "@/lib/gsap";
+import { getLayoutOffsetTop, smoothScrollToId, smoothScrollToTop } from "@/lib/scroll";
 import {
   DEFAULT_THEME,
   getThemeMeta,
@@ -61,11 +62,6 @@ function subscribeClock(onStoreChange: () => void): () => void {
   return () => window.clearInterval(timer);
 }
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export default function Navbar() {
   const [activeId, setActiveId] = useState<string>("");
   const [scrolled, setScrolled] = useState(false);
@@ -89,40 +85,20 @@ export default function Navbar() {
   const mobileNavRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
-  // Brief lock while programmatic smooth-scroll is in flight so the indicator glides directly to the clicked target
-  const navLockUntilRef = useRef<number>(0);
+  // Lock scroll-spy while programmatic smooth scroll is running (unlocked by portfolio:nav-jump-end)
+  const navLockedRef = useRef(false);
+  const activeIdRef = useRef("");
 
   const jumpToSection = useCallback((sectionId: string) => {
     setMobileOpen(false);
     setThemeMenuOpen(false);
-    navLockUntilRef.current = performance.now() + 750;
-    setActiveId(sectionId);
-
-    const target = document.getElementById(sectionId);
-    if (target) {
-      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 60);
-      window.scrollTo({
-        top,
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
-      if (window.history?.replaceState) {
-        window.history.replaceState(null, "", `#${sectionId}`);
-      }
-    }
+    smoothScrollToId(sectionId);
   }, []);
 
   const jumpToTop = useCallback(() => {
     setMobileOpen(false);
     setThemeMenuOpen(false);
-    navLockUntilRef.current = performance.now() + 750;
-    setActiveId("");
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
-    if (window.history?.replaceState) {
-      window.history.replaceState(null, "", window.location.pathname);
-    }
+    smoothScrollToTop();
   }, []);
 
   useEffect(() => {
@@ -136,7 +112,14 @@ export default function Navbar() {
       const scrollY = window.scrollY;
       setScrolled(scrollY > 18);
 
-      if (performance.now() < navLockUntilRef.current) {
+      // Update hairline progress bar directly on scroll (zero ScrollTrigger scrub overhead/refresh clashes)
+      if (progressRef.current) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, scrollY / maxScroll));
+        progressRef.current.style.transform = `scaleX(${pct})`;
+      }
+
+      if (navLockedRef.current) {
         return;
       }
 
@@ -144,58 +127,70 @@ export default function Navbar() {
       const docHeight = document.documentElement.scrollHeight;
 
       if (scrollY < 140) {
-        setActiveId("");
+        if (activeIdRef.current !== "") {
+          activeIdRef.current = "";
+          setActiveId("");
+        }
         return;
       }
 
-      if (viewportBottom >= docHeight - 40) {
-        setActiveId(sections[sections.length - 1].id);
+      if (viewportBottom >= docHeight - 32) {
+        const lastId = sections[sections.length - 1].id;
+        if (activeIdRef.current !== lastId) {
+          activeIdRef.current = lastId;
+          setActiveId(lastId);
+        }
         return;
       }
 
-      const offset = 124;
+      const probeY = scrollY + 128;
       const aboutEl = document.getElementById("about");
       const expEl = document.getElementById("experience");
+      const aboutTop = aboutEl ? getLayoutOffsetTop(aboutEl) : 0;
+      const expTop = expEl ? getLayoutOffsetTop(expEl) : 0;
       const sideBySideAboutExp =
-        aboutEl !== null &&
-        expEl !== null &&
-        Math.abs(aboutEl.getBoundingClientRect().top - expEl.getBoundingClientRect().top) < 40;
+        aboutEl !== null && expEl !== null && Math.abs(aboutTop - expTop) < 40;
 
       let current = "";
       for (const section of sections) {
-        const rectTop = section.getBoundingClientRect().top;
+        const sectionTop = getLayoutOffsetTop(section);
         if (sideBySideAboutExp && section.id === "experience") {
-          // When About & Experience sit side-by-side on desktop, show About first, then Experience deeper into the timeline
-          if (rectTop <= offset - 260) {
+          if (probeY >= sectionTop + 260) {
             current = "experience";
           }
           continue;
         }
-        if (rectTop <= offset) {
+        if (probeY >= sectionTop) {
           current = section.id;
         }
       }
 
-      if (current) {
+      if (current && current !== activeIdRef.current) {
+        activeIdRef.current = current;
         setActiveId(current);
       }
     };
 
     const onNavJump = (event: Event) => {
-      const id = (event as CustomEvent<{ id?: string }>).detail?.id;
-      if (id) {
-        navLockUntilRef.current = performance.now() + 750;
-        setActiveId(id);
-      }
+      const id = (event as CustomEvent<{ id?: string }>).detail?.id ?? "";
+      navLockedRef.current = true;
+      activeIdRef.current = id;
+      setActiveId(id);
+    };
+
+    const onNavJumpEnd = () => {
+      navLockedRef.current = false;
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("portfolio:nav-jump", onNavJump);
+    window.addEventListener("portfolio:nav-jump-end", onNavJumpEnd);
     handleScroll();
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("portfolio:nav-jump", onNavJump);
+      window.removeEventListener("portfolio:nav-jump-end", onNavJumpEnd);
     };
   }, []);
 
@@ -228,7 +223,7 @@ export default function Navbar() {
     };
   }, [mobileOpen, themeMenuOpen]);
 
-  // Top bar entrance + hairline scroll progress indicator
+  // Top bar entrance animation
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
@@ -241,23 +236,6 @@ export default function Navbar() {
           ease: HYPR_EASE,
           clearProps: "transform,opacity",
         });
-
-        if (progressRef.current) {
-          gsap.fromTo(
-            progressRef.current,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: document.documentElement,
-                start: "top top",
-                end: "bottom bottom",
-                scrub: 0.2,
-              },
-            },
-          );
-        }
       });
 
       return () => mm.revert();
@@ -342,24 +320,24 @@ export default function Navbar() {
     { dependencies: [activeId], scope: navRef },
   );
 
-  // Keep workspace pill pixel-aligned after fonts load and on resize
+  // Re-align workspace pill ONLY on window resize and once after initial font load (never calling ScrollTrigger.refresh on click)
   useEffect(() => {
-    const syncIndicator = () => {
+    const alignPill = () => {
       const indicator = indicatorRef.current;
-      const activeLink = activeId ? linkRefs.current[activeId] : null;
+      const current = activeIdRef.current;
+      const activeLink = current ? linkRefs.current[current] : null;
       if (indicator && activeLink) {
         gsap.set(indicator, {
           x: activeLink.offsetLeft,
           width: activeLink.offsetWidth,
         });
       }
-      ScrollTrigger.refresh();
     };
 
-    window.addEventListener("resize", syncIndicator);
-    document.fonts?.ready.then(syncIndicator);
-    return () => window.removeEventListener("resize", syncIndicator);
-  }, [activeId]);
+    window.addEventListener("resize", alignPill);
+    document.fonts?.ready.then(alignPill);
+    return () => window.removeEventListener("resize", alignPill);
+  }, []);
 
   const triggerPalette = () => {
     setMobileOpen(false);

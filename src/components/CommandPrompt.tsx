@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
 import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WIN_OUT, useGSAP } from "@/lib/gsap";
+import { smoothScrollToId } from "@/lib/scroll";
 import { requestOmarchyTheme, type ThemeId } from "@/lib/themes";
 
 type PaletteAction =
@@ -126,18 +127,7 @@ export default function CommandPrompt() {
     filteredItems.length === 0 ? -1 : Math.min(activeIndex, filteredItems.length - 1);
 
   const scrollToId = useCallback((sectionId: string) => {
-    const target = document.getElementById(sectionId);
-    if (target) {
-      window.dispatchEvent(new CustomEvent("portfolio:nav-jump", { detail: { id: sectionId } }));
-      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 60);
-      window.scrollTo({
-        top,
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
-      if (window.history?.replaceState) {
-        window.history.replaceState(null, "", `#${sectionId}`);
-      }
-    }
+    smoothScrollToId(sectionId);
   }, []);
 
   const finishClose = useCallback((restoreFocus: boolean) => {
