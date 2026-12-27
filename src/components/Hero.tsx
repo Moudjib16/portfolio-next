@@ -193,20 +193,28 @@ export default function Hero() {
         top: 0,
         width: W,
         height: H,
-        scale: 1,
-        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 0.86,
+        opacity: 0.9,
+        zIndex: 30,
         transformOrigin: "center center",
         pointerEvents: "auto",
       });
+      // Child windows start tucked inside their parent cell so they physically eject outward on split (Agar.io style)
       gsap.set(w2, {
         position: "absolute",
         left: rightX,
         top: 0,
         width: halfW,
         height: H,
-        scale: 0.6,
+        x: -Math.round(halfW * 0.55),
+        y: 0,
+        scaleX: 0.72,
+        scaleY: 0.9,
         opacity: 0,
-        transformOrigin: "center center",
+        zIndex: 20,
+        transformOrigin: "left center",
         pointerEvents: "none",
       });
       gsap.set(w3, {
@@ -215,9 +223,13 @@ export default function Hero() {
         top: botY,
         width: halfW,
         height: botH,
-        scale: 0.6,
+        x: 0,
+        y: -Math.round(botH * 0.75),
+        scaleX: 0.9,
+        scaleY: 0.65,
         opacity: 0,
-        transformOrigin: "center center",
+        zIndex: 10,
+        transformOrigin: "center top",
         pointerEvents: "none",
       });
       gsap.set(w4, {
@@ -226,18 +238,26 @@ export default function Hero() {
         top: botY,
         width: halfW,
         height: botH,
-        scale: 0.6,
+        x: 0,
+        y: -Math.round(botH * 0.75),
+        scaleX: 0.9,
+        scaleY: 0.65,
         opacity: 0,
-        transformOrigin: "center center",
+        zIndex: 10,
+        transformOrigin: "center top",
         pointerEvents: "none",
       });
-      gsap.set([termLines, fetchLines, lifeLines], { x: 8, opacity: 0 });
+      gsap.set([termLines, fetchLines, lifeLines], { x: 6, opacity: 0 });
       setDomActive("home");
 
-      // Hyprland dwindle sequence: 100% -> 50/50 -> 50/25/25 -> 4 windows
+      // Fast Agar.io-inspired Hyprland split sequence:
+      // 1) W1 pops in (100%)
+      // 2) W1 splits horizontally -> W2 shoots rightward out of W1 (50 / 50)
+      // 3) W2 splits vertically -> W3 (fastfetch) shoots downward out of W2 (50 / 25 / 25)
+      // 4) W1 splits vertically -> W4 (life) shoots downward out of W1 (4 windows)
       tl = gsap.timeline({
-        defaults: { ease: HYPR_EASE },
         onComplete: () => {
+          gsap.set([w1, w2, w3, w4], { clearProps: "x,y,scaleX,scaleY,zIndex" });
           setFinalResponsive();
           if (!userInteractedRef.current) {
             setDomActive("home");
@@ -246,50 +266,91 @@ export default function Hero() {
         },
       });
 
-      tl.to({}, { duration: 0.28 })
-        // Stage 2: 50 / 50 split
-        .addLabel("split5050")
+      tl.to(w1, {
+        scale: 1,
+        opacity: 1,
+        duration: 0.24,
+        ease: "back.out(1.22)",
+      })
+        // Stage 2: 50 / 50 horizontal split — W2 launches rightward out of W1
+        .addLabel("split5050", "+=0.14")
         .call(() => setDomActive("terminal"), [], "split5050")
-        .to(w1, { width: halfW, duration: 0.4 }, "split5050")
+        .to(
+          w1,
+          { width: halfW, duration: 0.34, ease: "expo.out" },
+          "split5050",
+        )
         .to(
           w2,
-          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.38 },
-          "split5050+=0.02",
+          {
+            x: 0,
+            scaleX: 1,
+            scaleY: 1,
+            opacity: 1,
+            pointerEvents: "auto",
+            duration: 0.36,
+            ease: "back.out(1.18)",
+          },
+          "split5050",
         )
         .to(
           termLines,
-          { x: 0, opacity: 1, duration: 0.2, stagger: 0.025 },
+          { x: 0, opacity: 1, duration: 0.18, stagger: 0.02, ease: HYPR_EASE },
           "split5050+=0.08",
         )
-        // Stage 3: 50 / 25 / 25 split (fastfetch pops into bottom-right)
-        .addLabel("split502525", "+=0.18")
+        // Stage 3: 50 / 25 / 25 vertical split — W3 shoots downward out of W2
+        .addLabel("split502525", "split5050+=0.34")
         .call(() => setDomActive("fastfetch"), [], "split502525")
-        .to(w2, { height: topH, duration: 0.4 }, "split502525")
+        .to(
+          w2,
+          { height: topH, duration: 0.34, ease: "expo.out" },
+          "split502525",
+        )
         .to(
           w3,
-          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.38 },
-          "split502525+=0.02",
+          {
+            y: 0,
+            scaleX: 1,
+            scaleY: 1,
+            opacity: 1,
+            pointerEvents: "auto",
+            duration: 0.36,
+            ease: "back.out(1.18)",
+          },
+          "split502525",
         )
         .to(
           fetchLines,
-          { x: 0, opacity: 1, duration: 0.18, stagger: 0.02 },
+          { x: 0, opacity: 1, duration: 0.16, stagger: 0.018, ease: HYPR_EASE },
           "split502525+=0.08",
         )
-        // Stage 4: 4 windows (beyond-code pops into bottom-left, splitting W1)
-        .addLabel("splitFour", "+=0.18")
+        // Stage 4: 4 windows — W4 shoots downward out of W1
+        .addLabel("splitFour", "split502525+=0.34")
         .call(() => setDomActive("life"), [], "splitFour")
-        .to(w1, { height: topH, duration: 0.4 }, "splitFour")
+        .to(
+          w1,
+          { height: topH, duration: 0.34, ease: "expo.out" },
+          "splitFour",
+        )
         .to(
           w4,
-          { scale: 1, opacity: 1, pointerEvents: "auto", duration: 0.38 },
-          "splitFour+=0.02",
+          {
+            y: 0,
+            scaleX: 1,
+            scaleY: 1,
+            opacity: 1,
+            pointerEvents: "auto",
+            duration: 0.36,
+            ease: "back.out(1.18)",
+          },
+          "splitFour",
         )
         .to(
           lifeLines,
-          { x: 0, opacity: 1, duration: 0.18, stagger: 0.025 },
+          { x: 0, opacity: 1, duration: 0.16, stagger: 0.02, ease: HYPR_EASE },
           "splitFour+=0.08",
         )
-        .to({}, { duration: 0.18 });
+        .to({}, { duration: 0.12 });
     };
 
     const scheduleStart = () => {

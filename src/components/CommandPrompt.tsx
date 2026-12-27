@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
-import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WIN_OUT, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, useGSAP } from "@/lib/gsap";
 import { smoothScrollToId } from "@/lib/scroll";
 import { requestOmarchyTheme, type ThemeId } from "@/lib/themes";
 
@@ -157,13 +157,13 @@ export default function CommandPrompt() {
       closingRef.current = true;
       gsap.to(backdropRef.current, {
         opacity: 0,
-        duration: HYPR_WIN_OUT + 0.04,
+        duration: 0.12,
         ease: "none",
       });
       gsap.to(dialogRef.current, {
-        scale: 0.66,
+        scale: 0.72,
         opacity: 0,
-        duration: HYPR_WIN_OUT + 0.04,
+        duration: 0.12,
         ease: "none",
         transformOrigin: "center center",
         onComplete: () => finishClose(restoreFocus),
@@ -196,15 +196,14 @@ export default function CommandPrompt() {
           );
         }
         if (dialogRef.current) {
-          // True Super+Esc omarchy-menu popin 60% animation
           gsap.fromTo(
             dialogRef.current,
-            { scale: 0.6, opacity: 0, transformOrigin: "center center" },
+            { scale: 0.66, opacity: 0, transformOrigin: "center center" },
             {
               scale: 1,
               opacity: 1,
-              duration: HYPR_MENU + 0.1,
-              ease: HYPR_EASE,
+              duration: 0.26,
+              ease: "back.out(1.2)",
               clearProps: "transform,opacity",
             },
           );

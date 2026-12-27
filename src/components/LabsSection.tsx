@@ -7,7 +7,7 @@ import ProjectModal, { type ProjectModalTab } from "@/components/ProjectModal";
 import SectionHeader from "@/components/SectionHeader";
 import { alsoOnGithub, labs } from "@/data/labs";
 import type { ProjectItem } from "@/data/types";
-import { gsap, HYPR_EASE, HYPR_WORKSPACE, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const SIDE_TRACKS = ["All", "Full-Stack & Mobile", "ML & CTF"] as const;
 type SideTrack = (typeof SIDE_TRACKS)[number];
@@ -86,11 +86,11 @@ export default function LabsSection() {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(".lab-tile", {
-          scale: 0.82,
+          scale: 0.84,
           opacity: 0,
-          duration: HYPR_WORKSPACE + 0.06,
-          stagger: 0.05,
-          ease: HYPR_EASE,
+          duration: 0.3,
+          stagger: 0.03,
+          ease: "back.out(1.15)",
           transformOrigin: "center center",
           overwrite: true,
           clearProps: "transform,opacity",

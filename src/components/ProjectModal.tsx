@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
 import ProjectIllustration from "@/components/ProjectIllustrations";
 import type { ProjectItem } from "@/data/types";
-import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WIN_OUT, HYPR_WORKSPACE, useGSAP } from "@/lib/gsap";
+import { gsap, HYPR_EASE, HYPR_WORKSPACE, useGSAP } from "@/lib/gsap";
 
 export type ProjectModalTab = "overview" | "architecture";
 
@@ -54,13 +54,13 @@ function ProjectModalContent({
     closingRef.current = true;
     gsap.to(backdropRef.current, {
       opacity: 0,
-      duration: HYPR_WIN_OUT + 0.04,
+      duration: 0.12,
       ease: "none",
     });
     gsap.to(dialogRef.current, {
-      scale: 0.68,
+      scale: 0.72,
       opacity: 0,
-      duration: HYPR_WIN_OUT + 0.04,
+      duration: 0.12,
       ease: "none",
       transformOrigin: "center center",
       onComplete: onClose,
@@ -79,12 +79,11 @@ function ProjectModalContent({
           });
         }
         if (dialogRef.current) {
-          // Hyprland Super+Esc popin 60% window appearance
           gsap.from(dialogRef.current, {
-            scale: 0.64,
+            scale: 0.68,
             opacity: 0,
-            duration: HYPR_MENU + 0.12,
-            ease: HYPR_EASE,
+            duration: 0.28,
+            ease: "back.out(1.16)",
             transformOrigin: "center center",
             clearProps: "transform,opacity",
           });

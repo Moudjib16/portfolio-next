@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { gsap, HYPR_EASE, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 interface HyprlandMotionProps {
   children: ReactNode;
@@ -19,16 +19,17 @@ export default function HyprlandMotion({ children, className }: HyprlandMotionPr
         const targets = gsap.utils.toArray<HTMLElement>(".hypr-reveal", scopeRef.current);
         if (targets.length === 0) return;
 
-        // Smooth Hyprland popin window appearance
-        gsap.set(targets, { opacity: 0, scale: 0.82, transformOrigin: "center center" });
+        // Fast, elastic pop-in window appearance
+        gsap.set(targets, { opacity: 0, scale: 0.84, y: 12, transformOrigin: "center center" });
 
         const revealBatch = (batch: Element[]) => {
           gsap.to(batch, {
             opacity: 1,
             scale: 1,
-            duration: 0.4,
-            ease: HYPR_EASE,
-            stagger: 0.04,
+            y: 0,
+            duration: 0.32,
+            ease: "back.out(1.16)",
+            stagger: 0.03,
             overwrite: true,
             clearProps: "transform,opacity",
           });
@@ -68,9 +69,10 @@ export default function HyprlandMotion({ children, className }: HyprlandMotionPr
         gsap.to(Array.from(toReveal), {
           opacity: 1,
           scale: 1,
-          duration: 0.44,
-          ease: HYPR_EASE,
-          stagger: 0.04,
+          y: 0,
+          duration: 0.28,
+          ease: "back.out(1.16)",
+          stagger: 0.03,
           overwrite: true,
           clearProps: "transform,opacity",
         });

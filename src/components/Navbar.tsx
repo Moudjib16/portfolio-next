@@ -251,13 +251,13 @@ export default function Navbar() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           themePopoverRef.current,
-          { scale: 0.64, opacity: 0, y: -4, transformOrigin: "top right" },
+          { scale: 0.68, opacity: 0, y: -4, transformOrigin: "top right" },
           {
             scale: 1,
             opacity: 1,
             y: 0,
-            duration: HYPR_MENU + 0.06,
-            ease: HYPR_EASE,
+            duration: 0.24,
+            ease: "back.out(1.22)",
             clearProps: "transform,opacity",
           },
         );
