@@ -269,15 +269,16 @@ export default function Hero() {
       tl.to(w1, {
         scale: 1,
         opacity: 1,
-        duration: 0.24,
+        duration: 0.22,
         ease: "back.out(1.22)",
       })
-        // Stage 2: 50 / 50 horizontal split — W2 launches rightward out of W1
-        .addLabel("split5050", "+=0.14")
+        // Rapid Super+Enter spam cadence (~0.15s between splits, overlapping smoothly mid-flight)
+        // TAP 1: 50 / 50 horizontal split — W2 shoots rightward out of W1
+        .addLabel("split5050", "+=0.12")
         .call(() => setDomActive("terminal"), [], "split5050")
         .to(
           w1,
-          { width: halfW, duration: 0.34, ease: "expo.out" },
+          { width: halfW, duration: 0.3, ease: "expo.out" },
           "split5050",
         )
         .to(
@@ -288,22 +289,22 @@ export default function Hero() {
             scaleY: 1,
             opacity: 1,
             pointerEvents: "auto",
-            duration: 0.36,
-            ease: "back.out(1.18)",
+            duration: 0.32,
+            ease: "back.out(1.2)",
           },
           "split5050",
         )
         .to(
           termLines,
-          { x: 0, opacity: 1, duration: 0.18, stagger: 0.02, ease: HYPR_EASE },
-          "split5050+=0.08",
+          { x: 0, opacity: 1, duration: 0.16, stagger: 0.018, ease: HYPR_EASE },
+          "split5050+=0.06",
         )
-        // Stage 3: 50 / 25 / 25 vertical split — W3 shoots downward out of W2
-        .addLabel("split502525", "split5050+=0.34")
+        // TAP 2 (+0.15s): 50 / 25 / 25 vertical split — W3 shoots downward out of W2
+        .addLabel("split502525", "split5050+=0.15")
         .call(() => setDomActive("fastfetch"), [], "split502525")
         .to(
           w2,
-          { height: topH, duration: 0.34, ease: "expo.out" },
+          { height: topH, duration: 0.3, ease: "expo.out" },
           "split502525",
         )
         .to(
@@ -314,22 +315,22 @@ export default function Hero() {
             scaleY: 1,
             opacity: 1,
             pointerEvents: "auto",
-            duration: 0.36,
-            ease: "back.out(1.18)",
+            duration: 0.32,
+            ease: "back.out(1.2)",
           },
           "split502525",
         )
         .to(
           fetchLines,
-          { x: 0, opacity: 1, duration: 0.16, stagger: 0.018, ease: HYPR_EASE },
-          "split502525+=0.08",
+          { x: 0, opacity: 1, duration: 0.15, stagger: 0.015, ease: HYPR_EASE },
+          "split502525+=0.06",
         )
-        // Stage 4: 4 windows — W4 shoots downward out of W1
-        .addLabel("splitFour", "split502525+=0.34")
+        // TAP 3 (+0.15s): 4 windows — W4 shoots downward out of W1
+        .addLabel("splitFour", "split502525+=0.15")
         .call(() => setDomActive("life"), [], "splitFour")
         .to(
           w1,
-          { height: topH, duration: 0.34, ease: "expo.out" },
+          { height: topH, duration: 0.3, ease: "expo.out" },
           "splitFour",
         )
         .to(
@@ -340,17 +341,17 @@ export default function Hero() {
             scaleY: 1,
             opacity: 1,
             pointerEvents: "auto",
-            duration: 0.36,
-            ease: "back.out(1.18)",
+            duration: 0.32,
+            ease: "back.out(1.2)",
           },
           "splitFour",
         )
         .to(
           lifeLines,
-          { x: 0, opacity: 1, duration: 0.16, stagger: 0.02, ease: HYPR_EASE },
-          "splitFour+=0.08",
+          { x: 0, opacity: 1, duration: 0.15, stagger: 0.018, ease: HYPR_EASE },
+          "splitFour+=0.06",
         )
-        .to({}, { duration: 0.12 });
+        .to({}, { duration: 0.08 });
     };
 
     const scheduleStart = () => {
