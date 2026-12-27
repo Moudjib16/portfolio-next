@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import {
   DEFAULT_THEME,
-  getThemeMeta,
   isThemeId,
   OMARCHY_THEMES,
   readDomTheme,
@@ -26,7 +25,7 @@ function buildSlantedClip(progress: number): string {
   const br = ((centerBottom + spread) / w) * 100;
   const bl = ((centerBottom - spread) / w) * 100;
 
-  return `polygon(${tl.toFixed(3)}% 0%, ${tr.toFixed(3)}% 0%, ${br.toFixed(3)}% 100%, ${bl.toFixed(3)}% 100%)`;
+  return `polygon(${tl.toFixed(2)}% 0%, ${tr.toFixed(2)}% 0%, ${br.toFixed(2)}% 100%, ${bl.toFixed(2)}% 100%)`;
 }
 
 function prefersReducedMotion(): boolean {
@@ -34,7 +33,6 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Lightweight per-theme tint scrims (replaces expensive per-pixel CSS filter: brightness/saturate/contrast)
 const WALLPAPER_SCRIMS: Record<ThemeId, string> = {
   "tokyo-night": "rgba(14, 14, 22, 0.24)",
   "matte-black": "rgba(8, 8, 8, 0.22)",
@@ -45,7 +43,13 @@ const WALLPAPER_SCRIMS: Record<ThemeId, string> = {
 export default function HyprlandWallpaper() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const parallaxRef = useRef<HTMLDivElement>(null);
-  const incomingRef = useRef<HTMLDivElement>(null);
+  const layerRefs = useRef<Record<ThemeId, HTMLDivElement | null>>({
+    "tokyo-night": null,
+    "matte-black": null,
+    vantablack: null,
+    everforest: null,
+  });
+
   const activeAnimRef = useRef<Animation | null>(null);
   const themeCommitTimerRef = useRef<number | null>(null);
   const transitionIdRef = useRef(0);
@@ -64,7 +68,7 @@ export default function HyprlandWallpaper() {
     }
   }, []);
 
-  // Preload & pre-decode all 4 wallpapers softly in background so theme switches never stall
+  // Pre-decode all 4 compact 1920px wallpapers once so every switch is instant & GPU-resident
   useEffect(() => {
     const timer = window.setTimeout(() => {
       for (const theme of OMARCHY_THEMES) {
@@ -73,11 +77,11 @@ export default function HyprlandWallpaper() {
         img.src = theme.wallpaper;
         img.decode?.().catch(() => {});
       }
-    }, 600);
+    }, 500);
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Compositor-accelerated WAAPI slanted diagonal wipe (off main thread, zero per-frame JS clipPath updates)
+  // Compositor-accelerated WAAPI slanted diagonal wipe across pre-mounted 1920px layers
   useEffect(() => {
     const commitDomTheme = (next: ThemeId) => {
       document.documentElement.dataset.theme = next;
@@ -111,74 +115,45 @@ export default function HyprlandWallpaper() {
         return;
       }
 
-      const startReveal = () => {
-        if (transitionIdRef.current !== reqId) return;
-        activeAnimRef.current?.cancel();
-        incomingThemeRef.current = requested;
-        setIncomingTheme(requested);
+      activeAnimRef.current?.cancel();
+      incomingThemeRef.current = requested;
+      setIncomingTheme(requested);
 
-        window.requestAnimationFrame(() => {
-          if (transitionIdRef.current !== reqId) return;
-          const el = incomingRef.current;
-          if (!el) {
-            displayedThemeRef.current = requested;
-            incomingThemeRef.current = null;
-            setDisplayedTheme(requested);
-            setIncomingTheme(null);
-            commitDomTheme(requested);
-            return;
-          }
+      const el = layerRefs.current[requested];
+      if (!el) {
+        displayedThemeRef.current = requested;
+        incomingThemeRef.current = null;
+        setDisplayedTheme(requested);
+        setIncomingTheme(null);
+        commitDomTheme(requested);
+        return;
+      }
 
-          const startPoly = buildSlantedClip(0);
-          const endPoly = buildSlantedClip(1);
+      const startPoly = buildSlantedClip(0);
+      const endPoly = buildSlantedClip(1);
 
-          // Flip CSS palette slightly after wipe starts so frame 0 launches with zero style-recalc hitch
-          themeCommitTimerRef.current = window.setTimeout(() => {
-            if (transitionIdRef.current === reqId) {
-              commitDomTheme(requested);
-            }
-          }, 110);
-
-          const anim = el.animate([{ clipPath: startPoly }, { clipPath: endPoly }], {
-            duration: 580,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            fill: "forwards",
-          });
-          activeAnimRef.current = anim;
-
-          anim.onfinish = () => {
-            if (transitionIdRef.current !== reqId) return;
-            displayedThemeRef.current = requested;
-            incomingThemeRef.current = null;
-            setDisplayedTheme(requested);
-            setIncomingTheme(null);
-          };
-        });
-      };
-
-      let started = false;
-      const runOnce = () => {
-        if (started) return;
-        started = true;
-        startReveal();
-      };
-
-      const graceTimer = window.setTimeout(runOnce, 160);
-      const loader = new window.Image();
-      loader.decoding = "async";
-      loader.onload = () => {
-        window.clearTimeout(graceTimer);
-        if (loader.decode) {
-          loader.decode().finally(runOnce);
-        } else {
-          runOnce();
+      themeCommitTimerRef.current = window.setTimeout(() => {
+        if (transitionIdRef.current === reqId) {
+          commitDomTheme(requested);
         }
+      }, 90);
+
+      const anim = el.animate([{ clipPath: startPoly }, { clipPath: endPoly }], {
+        duration: 520,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      });
+      activeAnimRef.current = anim;
+
+      anim.onfinish = () => {
+        if (transitionIdRef.current !== reqId) return;
+        anim.cancel();
+        el.style.clipPath = "";
+        displayedThemeRef.current = requested;
+        incomingThemeRef.current = null;
+        setDisplayedTheme(requested);
+        setIncomingTheme(null);
       };
-      loader.onerror = () => {
-        window.clearTimeout(graceTimer);
-        runOnce();
-      };
-      loader.src = getThemeMeta(requested).wallpaper;
     };
 
     window.addEventListener("portfolio:request-theme", handleRequest);
@@ -240,9 +215,6 @@ export default function HyprlandWallpaper() {
     { scope: wrapRef },
   );
 
-  const displayedMeta = getThemeMeta(displayedTheme);
-  const incomingMeta = incomingTheme ? getThemeMeta(incomingTheme) : null;
-
   return (
     <div
       ref={wrapRef}
@@ -251,35 +223,32 @@ export default function HyprlandWallpaper() {
       style={{ contain: "strict" }}
     >
       <div ref={parallaxRef} className="absolute -inset-y-8 inset-x-0 will-change-transform">
-        {/* Base wallpaper layer (zero live CSS filter for GPU speed) */}
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage: `url("${displayedMeta.wallpaper}")`,
-          }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{ backgroundColor: WALLPAPER_SCRIMS[displayedTheme] }}
-          />
-        </div>
-
-        {/* Incoming wallpaper layer revealed via GPU WAAPI slanted diagonal center-out wipe */}
-        {incomingMeta && incomingTheme ? (
-          <div
-            ref={incomingRef}
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat will-change-[clip-path]"
-            style={{
-              backgroundImage: `url("${incomingMeta.wallpaper}")`,
-              clipPath: "polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%)",
-            }}
-          >
+        {OMARCHY_THEMES.map((themeItem) => {
+          const isBase = themeItem.id === displayedTheme;
+          const isIncoming = themeItem.id === incomingTheme;
+          const isVisible = isBase || isIncoming;
+          return (
             <div
-              className="absolute inset-0"
-              style={{ backgroundColor: WALLPAPER_SCRIMS[incomingTheme] }}
-            />
-          </div>
-        ) : null}
+              key={themeItem.id}
+              ref={(node) => {
+                layerRefs.current[themeItem.id] = node;
+              }}
+              className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+              style={{
+                backgroundImage: `url("${themeItem.wallpaper}")`,
+                opacity: isVisible ? 1 : 0,
+                zIndex: isIncoming ? 2 : isBase ? 1 : 0,
+                visibility: isVisible ? "visible" : "hidden",
+                willChange: isIncoming ? "clip-path" : "auto",
+              }}
+            >
+              <div
+                className="absolute inset-0"
+                style={{ backgroundColor: WALLPAPER_SCRIMS[themeItem.id] }}
+              />
+            </div>
+          );
+        })}
       </div>
 
       {/* Light top-to-bottom readability scrim */}

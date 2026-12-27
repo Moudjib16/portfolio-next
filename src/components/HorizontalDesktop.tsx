@@ -167,7 +167,8 @@ export default function HorizontalDesktop({ children }: HorizontalDesktopProps) 
       const panels = trackRef.current?.querySelectorAll<HTMLElement>(".ws-panel");
       if (!panels) return;
       panels.forEach((panel, i) => {
-        const offscreen = Math.abs(i - activeIdx) > 1;
+        // Keep backdrop-filter active only on the currently visible workspace to cut GPU blur load ~3x
+        const offscreen = i !== activeIdx;
         panel.setAttribute("data-ws-offscreen", offscreen ? "true" : "false");
       });
     };
