@@ -8,6 +8,7 @@ import { projects } from "@/data/projects";
 import type { ProjectItem } from "@/data/types";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { UI_COPY, useLocale } from "@/lib/i18n";
+import { isHorizontalDesktopActive } from "@/lib/scroll";
 
 const TRACKS = ["All", "Security", "Cloud & Network", "Systems & Go"] as const;
 type DomainTrack = (typeof TRACKS)[number];
@@ -25,6 +26,7 @@ export default function ProjectsSection() {
   const [activeTrack, setActiveTrack] = useState<DomainTrack>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [modalTab, setModalTab] = useState<ProjectModalTab>("overview");
+  const [originRect, setOriginRect] = useState<DOMRect | null>(null);
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const hasMountedRef = useRef(false);
@@ -69,7 +71,9 @@ export default function ProjectsSection() {
         });
       });
 
-      ScrollTrigger.refresh();
+      if (!isHorizontalDesktopActive()) {
+        ScrollTrigger.refresh();
+      }
       return () => mm.revert();
     },
     { dependencies: [activeTrack], scope: gridRef },
@@ -128,9 +132,10 @@ export default function ProjectsSection() {
           <div key={project.id} className="project-tile hypr-reveal flex">
             <ProjectCard
               project={project}
-              onInspect={(item, el, tab = "overview") => {
+              onInspect={(item, el, tab = "overview", rect = null) => {
                 setTriggerEl(el);
                 setModalTab(tab);
+                setOriginRect(rect);
                 setSelected(item);
               }}
             />
@@ -141,6 +146,7 @@ export default function ProjectsSection() {
       <ProjectModal
         project={selected}
         initialTab={modalTab}
+        originRect={originRect}
         onClose={() => setSelected(null)}
         restoreFocusTo={triggerEl}
       />

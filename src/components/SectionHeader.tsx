@@ -29,8 +29,8 @@ export default function SectionHeader({
   const resolvedHeading = heading.startsWith("/") && preset ? preset.title : heading;
 
   return (
-    <div className="mb-8">
-      <div className="mb-2.5 flex items-center gap-2.5 font-mono text-xs tracking-[0.14em] uppercase">
+    <div className="mb-6 lg:mb-4">
+      <div className="mb-1.5 flex items-center gap-2.5 font-mono text-xs tracking-[0.14em] uppercase">
         <span className="h-1.5 w-1.5 rounded-[2px] bg-primary" aria-hidden="true" />
         <span className="font-semibold text-primary">{resolvedIndex}</span>
         <span className="text-muted-foreground/50" aria-hidden="true">
@@ -39,11 +39,11 @@ export default function SectionHeader({
         <span className="text-muted-foreground">{resolvedEyebrow}</span>
         <span className="hidden h-px max-w-[96px] flex-1 bg-border/80 sm:block" aria-hidden="true" />
       </div>
-      <h2 className="font-sans text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <h2 className="font-sans text-2xl font-bold tracking-tight text-foreground sm:text-[1.7rem]">
         {resolvedHeading}
       </h2>
       {subtitle ? (
-        <p className="mt-2.5 max-w-2xl font-sans text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 max-w-2xl font-sans text-sm leading-relaxed text-muted-foreground">
           {subtitle}
         </p>
       ) : null}

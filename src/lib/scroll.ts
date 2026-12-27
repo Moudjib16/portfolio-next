@@ -1,19 +1,51 @@
 "use client";
 
-import { gsap, HYPR_EASE } from "@/lib/gsap";
+import { gsap, HYPR_EASE, type ScrollTrigger } from "@/lib/gsap";
 
+export const WORKSPACE_IDS = [
+  "top",
+  "about",
+  "experience",
+  "projects",
+  "labs",
+  "skills",
+  "education",
+  "contact",
+] as const;
+
+export type WorkspaceId = (typeof WORKSPACE_IDS)[number];
+
+interface HorizontalController {
+  trigger: ScrollTrigger;
+  ids: readonly string[];
+}
+
+let horizontalController: HorizontalController | null = null;
 let activeScrollTween: gsap.core.Tween | null = null;
 let cancelListenersAttached = false;
+
+export function registerHorizontalDesktop(
+  trigger: ScrollTrigger | null,
+  ids: readonly string[] = WORKSPACE_IDS,
+) {
+  horizontalController = trigger ? { trigger, ids } : null;
+}
+
+export function isHorizontalDesktopActive(): boolean {
+  return horizontalController !== null;
+}
+
+export function getCurrentWorkspaceIndex(): number {
+  if (!horizontalController) return 0;
+  const { trigger, ids } = horizontalController;
+  return Math.round(trigger.progress * (ids.length - 1));
+}
 
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/**
- * Computes an element's true document Y offset without being skewed by CSS
- * transform: scale(...) on reveal wrappers.
- */
 export function getLayoutOffsetTop(element: HTMLElement): number {
   let y = 0;
   let current: HTMLElement | null = element;
@@ -65,16 +97,38 @@ function detachCancelListeners() {
 
 const NAV_OFFSET = 56;
 
+function resolveWorkspaceTargetY(sectionId: string): number | null {
+  if (!horizontalController) return null;
+  const { trigger, ids } = horizontalController;
+  let idx = ids.indexOf(sectionId);
+  if (idx === -1 && sectionId.startsWith("project-")) {
+    idx = ids.indexOf("projects");
+  }
+  if (idx === -1) return null;
+
+  const progress = ids.length <= 1 ? 0 : idx / (ids.length - 1);
+  return Math.round(trigger.start + progress * (trigger.end - trigger.start));
+}
+
 export function smoothScrollToId(
   targetId: string,
   options?: { navSectionId?: string; updateHash?: boolean },
 ) {
   if (typeof window === "undefined") return;
-  const target = document.getElementById(targetId);
-  if (!target) return;
 
-  const navSectionId = options?.navSectionId ?? targetId;
+  const navSectionId = options?.navSectionId ?? (targetId === "top" ? "" : targetId);
   const updateHash = options?.updateHash ?? true;
+
+  let targetY: number | null = resolveWorkspaceTargetY(
+    options?.navSectionId ?? targetId,
+  );
+
+  if (targetY === null) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    targetY = Math.min(maxScroll, Math.max(0, getLayoutOffsetTop(target) - NAV_OFFSET));
+  }
 
   cancelActiveScroll();
   window.dispatchEvent(
@@ -83,15 +137,16 @@ export function smoothScrollToId(
     }),
   );
 
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const targetY = Math.min(maxScroll, Math.max(0, getLayoutOffsetTop(target) - NAV_OFFSET));
-
   const finish = () => {
     activeScrollTween = null;
     detachCancelListeners();
     window.scrollTo(0, targetY);
     if (updateHash && window.history?.replaceState) {
-      window.history.replaceState(null, "", `#${targetId}`);
+      window.history.replaceState(
+        null,
+        "",
+        targetId === "top" ? window.location.pathname : `#${targetId}`,
+      );
     }
     window.dispatchEvent(new CustomEvent("portfolio:nav-jump-end"));
   };
@@ -104,7 +159,7 @@ export function smoothScrollToId(
   attachCancelListeners();
   const state = { y: window.scrollY };
   const distance = Math.abs(targetY - state.y);
-  const duration = Math.min(0.78, Math.max(0.42, distance / 4200));
+  const duration = Math.min(0.75, Math.max(0.4, distance / 4600));
 
   activeScrollTween = gsap.to(state, {
     y: targetY,
@@ -118,36 +173,19 @@ export function smoothScrollToId(
 }
 
 export function smoothScrollToTop() {
-  if (typeof window === "undefined") return;
-  cancelActiveScroll();
-  window.dispatchEvent(new CustomEvent("portfolio:nav-jump", { detail: { id: "" } }));
+  smoothScrollToId("top", { navSectionId: "", updateHash: true });
+}
 
-  const finish = () => {
-    activeScrollTween = null;
-    detachCancelListeners();
-    window.scrollTo(0, 0);
-    if (window.history?.replaceState) {
-      window.history.replaceState(null, "", window.location.pathname);
-    }
-    window.dispatchEvent(new CustomEvent("portfolio:nav-jump-end"));
-  };
-
-  if (prefersReducedMotion() || window.scrollY < 4) {
-    finish();
-    return;
+export function stepWorkspace(delta: -1 | 1) {
+  if (!horizontalController) return;
+  const { ids } = horizontalController;
+  const current = getCurrentWorkspaceIndex();
+  const next = Math.min(ids.length - 1, Math.max(0, current + delta));
+  if (next === current) return;
+  const nextId = ids[next];
+  if (nextId === "top") {
+    smoothScrollToTop();
+  } else {
+    smoothScrollToId(nextId);
   }
-
-  attachCancelListeners();
-  const state = { y: window.scrollY };
-  const duration = Math.min(0.75, Math.max(0.42, state.y / 4200));
-
-  activeScrollTween = gsap.to(state, {
-    y: 0,
-    duration,
-    ease: HYPR_EASE,
-    onUpdate: () => {
-      window.scrollTo(0, Math.round(state.y));
-    },
-    onComplete: finish,
-  });
 }

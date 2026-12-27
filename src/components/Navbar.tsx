@@ -6,7 +6,13 @@ import { navCommands } from "@/data/profile";
 import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WORKSPACE, useGSAP } from "@/lib/gsap";
 import { isDesktopUnlocked } from "@/lib/boot";
 import { toggleLocale, UI_COPY, useLocale } from "@/lib/i18n";
-import { getLayoutOffsetTop, smoothScrollToId, smoothScrollToTop } from "@/lib/scroll";
+import {
+  getLayoutOffsetTop,
+  isHorizontalDesktopActive,
+  smoothScrollToId,
+  smoothScrollToTop,
+  stepWorkspace,
+} from "@/lib/scroll";
 import {
   DEFAULT_THEME,
   getThemeMeta,
@@ -128,6 +134,18 @@ export default function Navbar() {
         return;
       }
 
+      if (event.key === "ArrowLeft" && isHorizontalDesktopActive()) {
+        event.preventDefault();
+        stepWorkspace(-1);
+        return;
+      }
+
+      if (event.key === "ArrowRight" && isHorizontalDesktopActive()) {
+        event.preventDefault();
+        stepWorkspace(1);
+        return;
+      }
+
       if (event.key.toLowerCase() === "t") {
         event.preventDefault();
         const current = readDomTheme();
@@ -151,6 +169,11 @@ export default function Navbar() {
     const handleScroll = () => {
       const scrollY = window.scrollY;
       setScrolled(scrollY > 18);
+
+      // In desktop horizontal mode, portfolio:workspace-change drives activeId & progress bar
+      if (isHorizontalDesktopActive()) {
+        return;
+      }
 
       if (progressRef.current) {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -210,6 +233,23 @@ export default function Navbar() {
       }
     };
 
+    const onWorkspaceChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ index: number; id: string; progress: number }>).detail;
+      if (!detail) return;
+
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, detail.progress))})`;
+      }
+
+      if (navLockedRef.current) return;
+
+      const nextActive = detail.id === "top" ? "" : detail.id;
+      if (nextActive !== activeIdRef.current) {
+        activeIdRef.current = nextActive;
+        setActiveId(nextActive);
+      }
+    };
+
     const onNavJump = (event: Event) => {
       const id = (event as CustomEvent<{ id?: string }>).detail?.id ?? "";
       navLockedRef.current = true;
@@ -222,12 +262,14 @@ export default function Navbar() {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("portfolio:workspace-change", onWorkspaceChange);
     window.addEventListener("portfolio:nav-jump", onNavJump);
     window.addEventListener("portfolio:nav-jump-end", onNavJumpEnd);
     handleScroll();
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("portfolio:workspace-change", onWorkspaceChange);
       window.removeEventListener("portfolio:nav-jump", onNavJump);
       window.removeEventListener("portfolio:nav-jump-end", onNavJumpEnd);
     };

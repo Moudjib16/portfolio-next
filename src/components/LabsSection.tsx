@@ -9,6 +9,7 @@ import { alsoOnGithub, labs } from "@/data/labs";
 import type { ProjectItem } from "@/data/types";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { UI_COPY, useLocale } from "@/lib/i18n";
+import { isHorizontalDesktopActive } from "@/lib/scroll";
 
 const SIDE_TRACKS = ["All", "Full-Stack & Mobile", "ML & CTF"] as const;
 type SideTrack = (typeof SIDE_TRACKS)[number];
@@ -28,6 +29,7 @@ export default function LabsSection() {
   const [activeTrack, setActiveTrack] = useState<SideTrack>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [modalTab, setModalTab] = useState<ProjectModalTab>("overview");
+  const [originRect, setOriginRect] = useState<DOMRect | null>(null);
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const hasMountedRef = useRef(false);
@@ -58,7 +60,9 @@ export default function LabsSection() {
         });
       });
 
-      ScrollTrigger.refresh();
+      if (!isHorizontalDesktopActive()) {
+        ScrollTrigger.refresh();
+      }
       return () => mm.revert();
     },
     { dependencies: [activeTrack], scope: gridRef },
@@ -76,7 +80,7 @@ export default function LabsSection() {
       <div
         role="group"
         aria-label="Filter side-domain projects"
-        className="mb-5 flex flex-wrap items-center gap-1.5"
+        className="mb-4 flex flex-wrap items-center gap-1.5"
       >
         {SIDE_TRACKS.map((track) => {
           const isActive = activeTrack === track;
@@ -90,7 +94,7 @@ export default function LabsSection() {
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveTrack(track)}
-              className={`inline-flex items-center gap-2 rounded-[4px] border px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-[4px] border px-3 py-1 font-mono text-xs transition-colors ${
                 isActive
                   ? "border-accent-rose bg-accent-rose/12 text-accent-rose"
                   : "border-border bg-card/85 text-muted-foreground hover:border-primary/60 hover:text-foreground"
@@ -117,48 +121,56 @@ export default function LabsSection() {
             <ProjectCard
               project={lab}
               compact
-              onInspect={(item, el, tab = "overview") => {
+              onInspect={(item, el, tab = "overview", rect = null) => {
                 setTriggerEl(el);
                 setModalTab(tab);
+                setOriginRect(rect);
                 setSelected(item);
               }}
             />
           </div>
         ))}
-      </div>
 
-      <div className="hypr-pane-static mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-xs text-muted-foreground">
-        <span className="font-mono text-[11px] font-semibold tracking-wider text-primary uppercase">
-          {copy.alsoOnGithub}
-        </span>
-        {alsoOnGithub.map((item, idx) => (
-          <span key={item.name} className="inline-flex items-center gap-4">
-            <a
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-sans text-card-foreground transition-colors hover:text-primary"
-            >
-              <span>{item.name}</span>
-              {item.detail ? (
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  ({item.detail})
-                </span>
-              ) : null}
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-            {idx < alsoOnGithub.length - 1 ? (
-              <span className="text-border" aria-hidden="true">
-                ·
+        {/* 6th symmetrical Hyprland tile in the 3x2 grid: Also on GitHub */}
+        <div className="lab-tile hypr-pane hypr-reveal flex flex-col justify-between p-4">
+          <div>
+            <p className="mb-3 flex items-center justify-between border-b border-border/60 pb-2 font-mono text-[11px] font-semibold tracking-wider text-primary uppercase">
+              <span>{copy.alsoOnGithub}</span>
+              <span className="text-[10px] font-normal text-muted-foreground">
+                +{alsoOnGithub.length} repos
               </span>
-            ) : null}
-          </span>
-        ))}
+            </p>
+            <ul className="divide-y divide-border/50">
+              {alsoOnGithub.map((item) => (
+                <li key={item.name} className="py-2 first:pt-0 last:pb-0">
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-baseline justify-between gap-2 text-xs transition-colors hover:text-primary"
+                  >
+                    <span className="font-sans font-medium text-foreground group-hover:text-primary">
+                      {item.name}
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-muted-foreground">
+                      {item.detail ? <span>{item.detail}</span> : null}
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="mt-3 border-t border-border/50 pt-2 font-mono text-[10px] text-muted-foreground">
+            github.com/Moudjib16
+          </p>
+        </div>
       </div>
 
       <ProjectModal
         project={selected}
         initialTab={modalTab}
+        originRect={originRect}
         onClose={() => setSelected(null)}
         restoreFocusTo={triggerEl}
       />

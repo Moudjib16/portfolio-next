@@ -15,11 +15,12 @@ export default function HyprlandMotion({ children, className }: HyprlandMotionPr
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Mobile / tablet (< 1024px) vertical flow: elastic pop-in reveal on scroll.
+      // On desktop (>= 1024px) workspaces slide horizontally in HorizontalDesktop, so panes stay visible.
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
         const targets = gsap.utils.toArray<HTMLElement>(".hypr-reveal", scopeRef.current);
         if (targets.length === 0) return;
 
-        // Fast, elastic pop-in window appearance
         gsap.set(targets, { opacity: 0, scale: 0.84, y: 12, transformOrigin: "center center" });
 
         const revealBatch = (batch: Element[]) => {
@@ -50,9 +51,10 @@ export default function HyprlandMotion({ children, className }: HyprlandMotionPr
     { scope: scopeRef },
   );
 
-  // Immediately reveal any target section when jumped to via Navbar or Command Palette
+  // Immediately reveal any target section on mobile nav jump
   useEffect(() => {
     const onNavJump = (event: Event) => {
+      if (window.matchMedia("(min-width: 1024px)").matches) return;
       const detail = (event as CustomEvent<{ id?: string; targetId?: string }>).detail;
       const targetId = detail?.targetId || detail?.id;
       if (!targetId) return;

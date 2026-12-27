@@ -10,19 +10,12 @@ export default function ExperienceSection() {
 
   return (
     <section id="experience" className="scroll-mt-16">
-      <SectionHeader
-        index="02"
-        eyebrow={copy.eyebrow}
-        heading={copy.heading}
-      />
+      <SectionHeader index="02" eyebrow={copy.eyebrow} heading={copy.heading} />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2">
+      <div className="mb-2.5 grid gap-2.5 sm:grid-cols-2">
         {highlightMetrics.map((metric) => (
-          <div
-            key={metric.label}
-            className="hypr-pane p-4"
-          >
-            <p className="mb-2 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+          <div key={metric.label} className="hypr-pane px-3.5 py-2.5">
+            <p className="mb-1 font-mono text-[10.5px] tracking-wider text-muted-foreground uppercase">
               {metric.label}
             </p>
             <p className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[13px]">
@@ -36,51 +29,60 @@ export default function ExperienceSection() {
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-3">
         {experiences.map((role, idx) => (
-          <article key={`${role.title}-${role.period}`} className="hypr-pane space-y-3 p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-[2px] border ${
-                    idx === 0
-                      ? "border-primary bg-primary"
-                      : "border-primary/70 bg-transparent"
-                  }`}
-                />
-                <h3 className="font-sans text-base font-bold tracking-tight text-foreground sm:text-lg">
-                  {role.title}
-                </h3>
-              </div>
-              <span className="rounded-[4px] border border-primary/35 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-medium text-primary">
-                {role.period}
-              </span>
-            </div>
-
-            <p className="font-sans text-sm font-medium text-muted-foreground">
-              {role.organization} · {role.location}
-            </p>
-
-            <ul className="space-y-2 font-sans text-sm leading-relaxed text-card-foreground/85">
-              {role.bullets.map((bullet) => (
-                <li key={bullet} className="relative pl-4">
+          <article
+            key={`${role.title}-${role.period}`}
+            className="hypr-pane flex flex-col justify-between p-3.5 sm:p-4"
+          >
+            <div>
+              <div className="mb-1.5 flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-0 select-none font-mono text-xs font-semibold text-primary"
-                  >
-                    &gt;
-                  </span>
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
+                    className={`h-2 w-2 shrink-0 rounded-[2px] border ${
+                      idx === 0
+                        ? "border-primary bg-primary"
+                        : "border-primary/70 bg-transparent"
+                    }`}
+                  />
+                  <h3 className="font-sans text-sm font-bold tracking-tight text-foreground sm:text-[15px]">
+                    {role.title}
+                  </h3>
+                </div>
+              </div>
 
-            <ul className="flex flex-wrap gap-1.5 pt-1" aria-label={`${role.title} technologies`}>
-              {role.stack.map((tech) => (
+              <p className="mb-2 font-mono text-[10.5px] font-medium text-primary">
+                {role.period} · {role.location}
+              </p>
+
+              <p className="mb-2 font-sans text-xs font-medium text-muted-foreground">
+                {role.organization}
+              </p>
+
+              <ul className="space-y-1 font-sans text-[11.5px] leading-snug text-card-foreground/85">
+                {role.bullets.map((bullet) => (
+                  <li key={bullet} className="relative pl-3.5">
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-0 select-none font-mono text-[11px] font-semibold text-primary"
+                    >
+                      &gt;
+                    </span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <ul
+              className="mt-2.5 flex flex-wrap gap-1 border-t border-border/60 pt-2.5"
+              aria-label={`${role.title} technologies`}
+            >
+              {role.stack.slice(0, 6).map((tech) => (
                 <li
                   key={tech}
-                  className="rounded-[4px] border border-border/80 bg-secondary/80 px-2 py-0.5 font-mono text-[11px] text-foreground"
+                  className="rounded-[4px] border border-border/80 bg-secondary/80 px-1.5 py-0.5 font-mono text-[10px] text-foreground"
                 >
                   {tech}
                 </li>

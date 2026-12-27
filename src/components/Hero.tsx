@@ -451,12 +451,12 @@ export default function Hero() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[calc(100svh-2.5rem)] items-center py-3 sm:py-4"
+      className="relative flex min-h-[calc(100svh-2.5rem)] items-center py-3 sm:py-4 lg:h-full lg:pb-14"
     >
       <div className="relative z-10 mx-auto w-full max-w-[1160px] px-3 sm:px-4">
         <div
           ref={stageRef}
-          className="grid grid-cols-1 gap-2 md:relative md:block md:h-[min(calc(100svh-4.75rem),650px)] md:min-h-[560px]"
+          className="grid grid-cols-1 gap-2 md:relative md:block md:h-[min(calc(100svh-7.5rem),620px)] md:min-h-[510px]"
         >
           {/* Window 1: [01/home] */}
           <div

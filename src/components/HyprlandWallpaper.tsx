@@ -172,17 +172,38 @@ export default function HyprlandWallpaper() {
     };
   }, []);
 
-  // Subtle vertical parallax on scroll
+  // Subtle panoramic parallax: pans horizontally across desktop workspaces, vertically on mobile
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         if (!parallaxRef.current) return;
         gsap.fromTo(
           parallaxRef.current,
-          { yPercent: 0, scale: 1.06 },
+          { xPercent: 2.5, yPercent: 0, scale: 1.08 },
           {
+            xPercent: -2.5,
+            yPercent: 0,
+            scale: 1.08,
+            ease: "none",
+            scrollTrigger: {
+              trigger: document.documentElement,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 0.6,
+            },
+          },
+        );
+      });
+
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        if (!parallaxRef.current) return;
+        gsap.fromTo(
+          parallaxRef.current,
+          { xPercent: 0, yPercent: 0, scale: 1.06 },
+          {
+            xPercent: 0,
             yPercent: -5,
             scale: 1.06,
             ease: "none",

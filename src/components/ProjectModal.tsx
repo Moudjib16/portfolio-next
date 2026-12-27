@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ExternalLink, X } from "lucide-react";
 import ProjectIllustration from "@/components/ProjectIllustrations";
 import type { ProjectItem } from "@/data/types";
@@ -11,6 +12,7 @@ export type ProjectModalTab = "overview" | "architecture";
 interface ProjectModalProps {
   project: ProjectItem | null;
   initialTab?: ProjectModalTab;
+  originRect?: DOMRect | null;
   onClose: () => void;
   restoreFocusTo: HTMLElement | null;
 }
@@ -23,6 +25,7 @@ const TABS: { id: ProjectModalTab; label: string }[] = [
 interface ProjectModalContentProps {
   project: ProjectItem;
   initialTab: ProjectModalTab;
+  originRect?: DOMRect | null;
   onClose: () => void;
   restoreFocusTo: HTMLElement | null;
 }
@@ -30,6 +33,7 @@ interface ProjectModalContentProps {
 function ProjectModalContent({
   project,
   initialTab,
+  originRect,
   onClose,
   restoreFocusTo,
 }: ProjectModalContentProps) {
@@ -41,6 +45,18 @@ function ProjectModalContent({
   const firstTabRenderRef = useRef(true);
   const closingRef = useRef(false);
 
+  const getOriginOffset = useCallback(() => {
+    if (!originRect || typeof window === "undefined") {
+      return { x: 0, y: 18 };
+    }
+    const cx = originRect.left + originRect.width / 2;
+    const cy = originRect.top + originRect.height / 2;
+    return {
+      x: Math.round((cx - window.innerWidth / 2) * 0.42),
+      y: Math.round((cy - window.innerHeight / 2) * 0.42),
+    };
+  }, [originRect]);
+
   const animateClose = useCallback(() => {
     if (closingRef.current) return;
     const reduced =
@@ -51,42 +67,57 @@ function ProjectModalContent({
       return;
     }
 
+    const { x, y } = getOriginOffset();
     closingRef.current = true;
     gsap.to(backdropRef.current, {
       opacity: 0,
-      duration: 0.12,
-      ease: "none",
+      duration: 0.16,
+      ease: HYPR_EASE,
     });
     gsap.to(dialogRef.current, {
-      scale: 0.72,
+      x,
+      y,
+      scale: 0.56,
       opacity: 0,
-      duration: 0.12,
-      ease: "none",
+      duration: 0.18,
+      ease: HYPR_EASE,
       transformOrigin: "center center",
       onComplete: onClose,
     });
-  }, [onClose]);
+  }, [getOriginOffset, onClose]);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         if (backdropRef.current) {
-          gsap.from(backdropRef.current, {
-            opacity: 0,
-            duration: 0.22,
-            ease: HYPR_EASE,
-          });
+          gsap.fromTo(
+            backdropRef.current,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.24, ease: HYPR_EASE },
+          );
         }
         if (dialogRef.current) {
-          gsap.from(dialogRef.current, {
-            scale: 0.68,
-            opacity: 0,
-            duration: 0.28,
-            ease: "back.out(1.16)",
-            transformOrigin: "center center",
-            clearProps: "transform,opacity",
-          });
+          const { x, y } = getOriginOffset();
+          gsap.fromTo(
+            dialogRef.current,
+            {
+              x,
+              y,
+              scale: 0.46,
+              opacity: 0,
+              transformOrigin: "center center",
+            },
+            {
+              x: 0,
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.44,
+              ease: "back.out(1.24)",
+              clearProps: "transform,opacity",
+            },
+          );
         }
       });
       return () => mm.revert();
@@ -476,18 +507,21 @@ function ProjectModalContent({
 export default function ProjectModal({
   project,
   initialTab = "overview",
+  originRect = null,
   onClose,
   restoreFocusTo,
 }: ProjectModalProps) {
-  if (!project) return null;
+  if (!project || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <ProjectModalContent
       key={`${project.id}-${initialTab}`}
       project={project}
       initialTab={initialTab}
+      originRect={originRect}
       onClose={onClose}
       restoreFocusTo={restoreFocusTo}
-    />
+    />,
+    document.body,
   );
 }
