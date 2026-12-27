@@ -246,6 +246,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lock-splash {
+    display: none !important;
+  }
+
   .terminal-cursor {
     animation: none;
     opacity: 1;

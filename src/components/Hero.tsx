@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDownRight, Command } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
+import { isDesktopUnlocked } from "@/lib/boot";
 import { gsap, HYPR_EASE } from "@/lib/gsap";
 import { UI_COPY, useLocale } from "@/lib/i18n";
 import { smoothScrollToId } from "@/lib/scroll";
@@ -140,20 +141,46 @@ export default function Hero() {
 
     if (!isDesktopStage) {
       const panes = [w1, w2, w4, w3];
-      const tween = gsap.fromTo(
-        panes,
-        { scale: 0.78, opacity: 0, transformOrigin: "center center" },
-        {
-          scale: 1,
-          opacity: 1,
-          duration: 0.48,
-          stagger: 0.08,
-          ease: HYPR_EASE,
-          clearProps: "transform,opacity",
-        },
-      );
+      let mobileTween: gsap.core.Tween | null = null;
+      let mobileTimer = 0;
+
+      const playMobile = () => {
+        mobileTween?.kill();
+        mobileTimer = window.setTimeout(() => {
+          mobileTween = gsap.fromTo(
+            panes,
+            { scale: 0.78, opacity: 0, transformOrigin: "center center" },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.36,
+              stagger: 0.06,
+              ease: "back.out(1.18)",
+              clearProps: "transform,opacity",
+            },
+          );
+        }, 220);
+      };
+
+      const hideMobile = () => {
+        mobileTween?.kill();
+        window.clearTimeout(mobileTimer);
+        gsap.set(panes, { opacity: 0 });
+      };
+
+      if (isDesktopUnlocked()) {
+        playMobile();
+      } else {
+        hideMobile();
+      }
+
+      window.addEventListener("portfolio:desktop-unlocked", playMobile);
+      window.addEventListener("portfolio:lock-screen", hideMobile);
       return () => {
-        tween.kill();
+        window.clearTimeout(mobileTimer);
+        window.removeEventListener("portfolio:desktop-unlocked", playMobile);
+        window.removeEventListener("portfolio:lock-screen", hideMobile);
+        mobileTween?.kill();
       };
     }
 
@@ -191,7 +218,7 @@ export default function Hero() {
       const fetchLines = w3.querySelectorAll(".hero-fetch-line");
       const lifeLines = w4.querySelectorAll(".hero-life-line");
 
-      // Stage 1: ONLY Window 1 fills 100% of the workspace
+      // Stage 1: ONLY Window 1 fills 100% of the workspace (pops in cleanly after Navbar + Dock arrive)
       gsap.set(w1, {
         position: "absolute",
         left: 0,
@@ -200,8 +227,8 @@ export default function Hero() {
         height: H,
         x: 0,
         y: 0,
-        scale: 0.86,
-        opacity: 0.9,
+        scale: 0.68,
+        opacity: 0,
         zIndex: 30,
         transformOrigin: "center center",
         pointerEvents: "auto",
@@ -359,17 +386,30 @@ export default function Hero() {
         .to({}, { duration: 0.08 });
     };
 
-    const scheduleStart = () => {
-      raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(() => startSequence());
-      });
+    const hideAllForLock = () => {
+      tl?.kill();
+      started = false;
+      gsap.set([w1, w2, w3, w4], { opacity: 0, pointerEvents: "none" });
     };
 
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") {
-        document.removeEventListener("visibilitychange", onVisibility);
-        scheduleStart();
+    const scheduleStart = (delayMs = 0) => {
+      if (delayMs > 0) {
+        const tid = window.setTimeout(() => {
+          raf1 = window.requestAnimationFrame(() => startSequence(true));
+        }, delayMs);
+        delayTimers.push(tid);
+      } else {
+        raf1 = window.requestAnimationFrame(() => {
+          raf2 = window.requestAnimationFrame(() => startSequence(true));
+        });
       }
+    };
+
+    const delayTimers: number[] = [];
+
+    const onUnlocked = () => {
+      // Let Navbar (top) and Dock (bottom) slide in first (~260ms), then pop Big Window -> rapid Super+Enter splits
+      scheduleStart(260);
     };
 
     const onReplay = () => {
@@ -378,18 +418,22 @@ export default function Hero() {
       }
     };
 
+    window.addEventListener("portfolio:desktop-unlocked", onUnlocked);
+    window.addEventListener("portfolio:lock-screen", hideAllForLock);
     window.addEventListener("portfolio:replay-hero", onReplay);
 
-    if (document.visibilityState === "visible") {
-      scheduleStart();
+    if (isDesktopUnlocked()) {
+      scheduleStart(0);
     } else {
-      document.addEventListener("visibilitychange", onVisibility);
+      hideAllForLock();
     }
 
     return () => {
       window.cancelAnimationFrame(raf1);
       window.cancelAnimationFrame(raf2);
-      document.removeEventListener("visibilitychange", onVisibility);
+      delayTimers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener("portfolio:desktop-unlocked", onUnlocked);
+      window.removeEventListener("portfolio:lock-screen", hideAllForLock);
       window.removeEventListener("portfolio:replay-hero", onReplay);
       tl?.kill();
     };

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
+import { requestLockReplay } from "@/lib/boot";
 import { gsap, HYPR_EASE, useGSAP } from "@/lib/gsap";
 import { setLocale, type Locale } from "@/lib/i18n";
 import { smoothScrollToId, smoothScrollToTop } from "@/lib/scroll";
@@ -18,7 +19,7 @@ type PaletteAction =
       id: string;
       command: string;
       description: string;
-      shellCmd: "whoami" | "replay" | "copy:email" | "clear";
+      shellCmd: "whoami" | "lock" | "replay" | "copy:email" | "clear";
     };
 
 const PALETTE_ITEMS: PaletteAction[] = [
@@ -98,6 +99,13 @@ const PALETTE_ITEMS: PaletteAction[] = [
     command: "lang:fr",
     description: "Passer l'interface en français",
     locale: "fr",
+  },
+  {
+    kind: "shell",
+    id: "shell-lock",
+    command: "lock",
+    description: "Replay lock screen password unlock and full desktop boot",
+    shellCmd: "lock",
   },
   {
     kind: "shell",
@@ -279,6 +287,15 @@ export default function CommandPrompt() {
       if (item.kind === "lang") {
         setLocale(item.locale);
         closePalette(true);
+        return;
+      }
+
+      if (item.shellCmd === "lock") {
+        closePalette(false);
+        window.scrollTo(0, 0);
+        window.setTimeout(() => {
+          requestLockReplay();
+        }, 120);
         return;
       }
 

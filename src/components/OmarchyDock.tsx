@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Command, Home, Layers, Mail, Terminal } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
+import { isDesktopUnlocked } from "@/lib/boot";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { UI_COPY, useLocale } from "@/lib/i18n";
 import { smoothScrollToId, smoothScrollToTop } from "@/lib/scroll";
@@ -50,20 +51,41 @@ export default function OmarchyDock() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        if (!dockRef.current) return;
-        gsap.fromTo(
-          dockRef.current,
-          { y: 24, scale: 0.88, opacity: 0 },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.36,
-            delay: 0.95,
-            ease: "back.out(1.2)",
-            clearProps: "transform,opacity",
-          },
-        );
+        const dock = dockRef.current;
+        if (!dock) return;
+
+        const slideUp = () => {
+          gsap.fromTo(
+            dock,
+            { y: 48, scale: 0.92, opacity: 0 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.36,
+              delay: 0.04,
+              ease: "back.out(1.2)",
+              clearProps: "transform,opacity",
+            },
+          );
+        };
+
+        const hideForLock = () => {
+          gsap.set(dock, { y: 48, scale: 0.92, opacity: 0 });
+        };
+
+        if (isDesktopUnlocked()) {
+          slideUp();
+        } else {
+          hideForLock();
+        }
+
+        window.addEventListener("portfolio:desktop-unlocked", slideUp);
+        window.addEventListener("portfolio:lock-screen", hideForLock);
+        return () => {
+          window.removeEventListener("portfolio:desktop-unlocked", slideUp);
+          window.removeEventListener("portfolio:lock-screen", hideForLock);
+        };
       });
       return () => mm.revert();
     },

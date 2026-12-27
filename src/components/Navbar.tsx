@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { Check, ChevronDown, Menu, Terminal, X } from "lucide-react";
 import { navCommands } from "@/data/profile";
 import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WORKSPACE, useGSAP } from "@/lib/gsap";
+import { isDesktopUnlocked } from "@/lib/boot";
 import { toggleLocale, UI_COPY, useLocale } from "@/lib/i18n";
 import { getLayoutOffsetTop, smoothScrollToId, smoothScrollToTop } from "@/lib/scroll";
 import {
@@ -261,19 +262,45 @@ export default function Navbar() {
     };
   }, [mobileOpen, themeMenuOpen]);
 
-  // Top bar entrance animation
+  // Top bar slides down from top right as the lock screen unlocks
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".desktop-bar", {
-          y: -10,
-          opacity: 0,
-          duration: 0.34,
-          ease: HYPR_EASE,
-          clearProps: "transform,opacity",
-        });
+        const bar = headerRef.current?.querySelector<HTMLElement>(".desktop-bar");
+        if (!bar) return;
+
+        const slideIn = () => {
+          gsap.fromTo(
+            bar,
+            { y: -48, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.34,
+              ease: HYPR_EASE,
+              clearProps: "transform,opacity",
+            },
+          );
+        };
+
+        const hideForLock = () => {
+          gsap.set(bar, { y: -48, opacity: 0 });
+        };
+
+        if (isDesktopUnlocked()) {
+          slideIn();
+        } else {
+          hideForLock();
+        }
+
+        window.addEventListener("portfolio:desktop-unlocked", slideIn);
+        window.addEventListener("portfolio:lock-screen", hideForLock);
+        return () => {
+          window.removeEventListener("portfolio:desktop-unlocked", slideIn);
+          window.removeEventListener("portfolio:lock-screen", hideForLock);
+        };
       });
 
       return () => mm.revert();

@@ -8,6 +8,7 @@ import Hero from "@/components/Hero";
 import HyprlandMotion from "@/components/HyprlandMotion";
 import HyprlandWallpaper from "@/components/HyprlandWallpaper";
 import LabsSection from "@/components/LabsSection";
+import LockSplash from "@/components/LockSplash";
 import Navbar from "@/components/Navbar";
 import OmarchyDock from "@/components/OmarchyDock";
 import ProjectsSection from "@/components/ProjectsSection";
@@ -23,6 +24,7 @@ export default function Home() {
         Skip to content
       </a>
       <HyprlandWallpaper />
+      <LockSplash />
       <Navbar />
       <CommandPrompt />
       <main id="main">
