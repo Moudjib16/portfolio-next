@@ -20,9 +20,20 @@ export default function HorizontalDesktop({ children }: HorizontalDesktopProps) 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
 
+    const updateOffscreenPanels = (activeIdx: number) => {
+      const panels = trackRef.current?.querySelectorAll<HTMLElement>(".ws-panel");
+      if (!panels) return;
+      panels.forEach((panel, i) => {
+        // Keep active workspace + immediate neighbors blurred so transitions stay seamless
+        const offscreen = Math.abs(i - activeIdx) > 1;
+        panel.setAttribute("data-ws-offscreen", offscreen ? "true" : "false");
+      });
+    };
+
     const emitWorkspace = (idx: number) => {
       const id = WORKSPACE_IDS[idx] ?? "top";
       const progress = WORKSPACE_IDS.length <= 1 ? 0 : idx / (WORKSPACE_IDS.length - 1);
+      updateOffscreenPanels(idx);
       window.dispatchEvent(
         new CustomEvent("portfolio:workspace-change", {
           detail: { index: idx, id, progress },
@@ -138,6 +149,9 @@ export default function HorizontalDesktop({ children }: HorizontalDesktopProps) 
         registerDiscreteDesktop(null);
         slideTweenRef.current?.kill();
         gsap.set(track, { clearProps: "transform" });
+        track.querySelectorAll<HTMLElement>(".ws-panel").forEach((panel) => {
+          panel.removeAttribute("data-ws-offscreen");
+        });
       }
     };
 
