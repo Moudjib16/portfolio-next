@@ -146,6 +146,18 @@ export default function Navbar() {
         return;
       }
 
+      if (event.key === "PageUp" && isHorizontalDesktopActive()) {
+        event.preventDefault();
+        stepWorkspace(-1);
+        return;
+      }
+
+      if (event.key === "PageDown" && isHorizontalDesktopActive()) {
+        event.preventDefault();
+        stepWorkspace(1);
+        return;
+      }
+
       if (event.key.toLowerCase() === "t") {
         event.preventDefault();
         const current = readDomTheme();
@@ -237,8 +249,15 @@ export default function Navbar() {
       const detail = (event as CustomEvent<{ index: number; id: string; progress: number }>).detail;
       if (!detail) return;
 
+      setScrolled(detail.index > 0);
+
       if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, detail.progress))})`;
+        gsap.to(progressRef.current, {
+          scaleX: Math.min(1, Math.max(0, detail.progress)),
+          duration: 0.44,
+          ease: HYPR_EASE,
+          overwrite: true,
+        });
       }
 
       if (navLockedRef.current) return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { gsap, HYPR_EASE, type ScrollTrigger } from "@/lib/gsap";
+import { gsap, HYPR_EASE } from "@/lib/gsap";
 
 export const WORKSPACE_IDS = [
   "top",
@@ -15,30 +15,26 @@ export const WORKSPACE_IDS = [
 
 export type WorkspaceId = (typeof WORKSPACE_IDS)[number];
 
-interface HorizontalController {
-  trigger: ScrollTrigger;
+interface DiscreteDesktopController {
+  goToIndex: (index: number, options?: { updateHash?: boolean }) => void;
+  getIndex: () => number;
   ids: readonly string[];
 }
 
-let horizontalController: HorizontalController | null = null;
+let desktopController: DiscreteDesktopController | null = null;
 let activeScrollTween: gsap.core.Tween | null = null;
 let cancelListenersAttached = false;
 
-export function registerHorizontalDesktop(
-  trigger: ScrollTrigger | null,
-  ids: readonly string[] = WORKSPACE_IDS,
-) {
-  horizontalController = trigger ? { trigger, ids } : null;
+export function registerDiscreteDesktop(controller: DiscreteDesktopController | null) {
+  desktopController = controller;
 }
 
 export function isHorizontalDesktopActive(): boolean {
-  return horizontalController !== null;
+  return desktopController !== null;
 }
 
 export function getCurrentWorkspaceIndex(): number {
-  if (!horizontalController) return 0;
-  const { trigger, ids } = horizontalController;
-  return Math.round(trigger.progress * (ids.length - 1));
+  return desktopController ? desktopController.getIndex() : 0;
 }
 
 function prefersReducedMotion(): boolean {
@@ -97,38 +93,31 @@ function detachCancelListeners() {
 
 const NAV_OFFSET = 56;
 
-function resolveWorkspaceTargetY(sectionId: string): number | null {
-  if (!horizontalController) return null;
-  const { trigger, ids } = horizontalController;
-  let idx = ids.indexOf(sectionId);
-  if (idx === -1 && sectionId.startsWith("project-")) {
-    idx = ids.indexOf("projects");
-  }
-  if (idx === -1) return null;
-
-  const progress = ids.length <= 1 ? 0 : idx / (ids.length - 1);
-  return Math.round(trigger.start + progress * (trigger.end - trigger.start));
-}
-
 export function smoothScrollToId(
   targetId: string,
   options?: { navSectionId?: string; updateHash?: boolean },
 ) {
   if (typeof window === "undefined") return;
 
+  // Desktop discrete Hyprland workspace slide (Option A)
+  if (desktopController) {
+    const lookup = options?.navSectionId || targetId;
+    let idx = desktopController.ids.indexOf(lookup);
+    if (idx === -1 && targetId.startsWith("project-")) {
+      idx = desktopController.ids.indexOf("projects");
+    }
+    if (idx !== -1) {
+      desktopController.goToIndex(idx, { updateHash: options?.updateHash ?? true });
+      return;
+    }
+  }
+
+  // Mobile / tablet vertical smooth scroll fallback
+  const target = document.getElementById(targetId);
+  if (!target) return;
+
   const navSectionId = options?.navSectionId ?? (targetId === "top" ? "" : targetId);
   const updateHash = options?.updateHash ?? true;
-
-  let targetY: number | null = resolveWorkspaceTargetY(
-    options?.navSectionId ?? targetId,
-  );
-
-  if (targetY === null) {
-    const target = document.getElementById(targetId);
-    if (!target) return;
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    targetY = Math.min(maxScroll, Math.max(0, getLayoutOffsetTop(target) - NAV_OFFSET));
-  }
 
   cancelActiveScroll();
   window.dispatchEvent(
@@ -136,6 +125,9 @@ export function smoothScrollToId(
       detail: { id: navSectionId, targetId },
     }),
   );
+
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const targetY = Math.min(maxScroll, Math.max(0, getLayoutOffsetTop(target) - NAV_OFFSET));
 
   const finish = () => {
     activeScrollTween = null;
@@ -173,19 +165,17 @@ export function smoothScrollToId(
 }
 
 export function smoothScrollToTop() {
+  if (desktopController) {
+    desktopController.goToIndex(0, { updateHash: true });
+    return;
+  }
   smoothScrollToId("top", { navSectionId: "", updateHash: true });
 }
 
 export function stepWorkspace(delta: -1 | 1) {
-  if (!horizontalController) return;
-  const { ids } = horizontalController;
-  const current = getCurrentWorkspaceIndex();
-  const next = Math.min(ids.length - 1, Math.max(0, current + delta));
+  if (!desktopController) return;
+  const current = desktopController.getIndex();
+  const next = Math.min(desktopController.ids.length - 1, Math.max(0, current + delta));
   if (next === current) return;
-  const nextId = ids[next];
-  if (nextId === "top") {
-    smoothScrollToTop();
-  } else {
-    smoothScrollToId(nextId);
-  }
+  desktopController.goToIndex(next, { updateHash: true });
 }

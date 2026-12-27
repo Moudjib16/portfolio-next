@@ -172,29 +172,28 @@ export default function HyprlandWallpaper() {
     };
   }, []);
 
-  // Subtle panoramic parallax: pans horizontally across desktop workspaces, vertically on mobile
+  // Panoramic wallpaper parallax: slides with discrete Hyprland workspaces on desktop, vertical scrub on mobile
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-        if (!parallaxRef.current) return;
-        gsap.fromTo(
-          parallaxRef.current,
-          { xPercent: 2.5, yPercent: 0, scale: 1.08 },
-          {
-            xPercent: -2.5,
-            yPercent: 0,
-            scale: 1.08,
-            ease: "none",
-            scrollTrigger: {
-              trigger: document.documentElement,
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 0.6,
-            },
-          },
-        );
+        const el = parallaxRef.current;
+        if (!el) return;
+        gsap.set(el, { xPercent: 2.5, yPercent: 0, scale: 1.08 });
+
+        const onWorkspace = (event: Event) => {
+          const progress = (event as CustomEvent<{ progress?: number }>).detail?.progress ?? 0;
+          gsap.to(el, {
+            xPercent: 2.5 - progress * 5,
+            duration: 0.52,
+            ease: "power3.out",
+            overwrite: true,
+          });
+        };
+
+        window.addEventListener("portfolio:workspace-change", onWorkspace);
+        return () => window.removeEventListener("portfolio:workspace-change", onWorkspace);
       });
 
       mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
