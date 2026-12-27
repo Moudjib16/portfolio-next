@@ -278,7 +278,7 @@ export default function Navbar() {
             {
               y: 0,
               opacity: 1,
-              duration: 0.34,
+              duration: 0.48,
               ease: HYPR_EASE,
               clearProps: "transform,opacity",
             },

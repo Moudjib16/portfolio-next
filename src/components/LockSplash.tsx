@@ -5,7 +5,7 @@ import { gsap, HYPR_EASE } from "@/lib/gsap";
 import { markDesktopUnlocked } from "@/lib/boot";
 
 const PASSWORD_LENGTH = 8;
-const KEYSTROKE_DELAYS = [160, 75, 65, 85, 60, 70, 65, 75];
+const KEYSTROKE_DELAYS = [220, 105, 90, 115, 85, 95, 90, 105];
 
 export default function LockSplash() {
   const [visible, setVisible] = useState(true);
@@ -48,7 +48,7 @@ export default function LockSplash() {
       tl.to(fieldRef.current, {
         scale: 0.86,
         opacity: 0,
-        duration: 0.2,
+        duration: 0.26,
         ease: HYPR_EASE,
       })
         .call(() => markDesktopUnlocked(), [], "-=0.06")
@@ -56,10 +56,10 @@ export default function LockSplash() {
           overlayRef.current,
           {
             opacity: 0,
-            duration: 0.28,
+            duration: 0.4,
             ease: HYPR_EASE,
           },
-          "-=0.14",
+          "-=0.16",
         );
     },
     [clearAllTimers],
@@ -116,12 +116,12 @@ export default function LockSplash() {
       if (!unlockingRef.current) {
         setAuthenticated(true);
       }
-    }, elapsed + 90);
+    }, elapsed + 140);
     timersRef.current.push(authTid);
 
     const unlockTid = window.setTimeout(() => {
       unlockNow(false);
-    }, elapsed + 210);
+    }, elapsed + 310);
     timersRef.current.push(unlockTid);
   }, [clearAllTimers, unlockNow]);
 

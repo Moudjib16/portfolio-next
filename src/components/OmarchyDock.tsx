@@ -62,9 +62,9 @@ export default function OmarchyDock() {
               y: 0,
               scale: 1,
               opacity: 1,
-              duration: 0.36,
-              delay: 0.04,
-              ease: "back.out(1.2)",
+              duration: 0.5,
+              delay: 0.06,
+              ease: "back.out(1.18)",
               clearProps: "transform,opacity",
             },
           );
