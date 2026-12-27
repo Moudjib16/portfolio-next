@@ -8,6 +8,7 @@ import SectionHeader from "@/components/SectionHeader";
 import { alsoOnGithub, labs } from "@/data/labs";
 import type { ProjectItem } from "@/data/types";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { UI_COPY, useLocale } from "@/lib/i18n";
 
 const SIDE_TRACKS = ["All", "Full-Stack & Mobile", "ML & CTF"] as const;
 type SideTrack = (typeof SIDE_TRACKS)[number];
@@ -20,50 +21,10 @@ const LAB_TRACKS: Record<string, SideTrack> = {
   "ctf-writeups": "ML & CTF",
 };
 
-const SIDE_DOMAIN_PANES = [
-  {
-    domain: "Full-Stack & Mobile Shipping",
-    items: [
-      {
-        name: "Operative Report Portal",
-        note: "Active hospital intranet · Next.js 16, Prisma 7, RBAC",
-        labId: "hospital-portal",
-      },
-      {
-        name: "Sahl Android",
-        note: "10 Gradle modules · 332 unit tests · zero-INTERNET F-Droid",
-        labId: "sahl-android",
-      },
-      {
-        name: "SupportPilot",
-        note: "Multi-tenant RAG SaaS · org-scoped Qdrant · 161 Vitest tests",
-        labId: "supportpilot",
-      },
-    ],
-  },
-  {
-    domain: "Applied ML & Security Research",
-    items: [
-      {
-        name: "Packet Router RL",
-        note: "MaskablePPO · 95.8% win rate · 98.5% DDoS blocked",
-        labId: "packet-router-rl",
-      },
-      {
-        name: "Chest X-ray Classifier",
-        note: "ResNet18 + Grad-CAM · leak-free pHash split · 0.968 ROC-AUC",
-        href: "https://github.com/Moudjib16/chest-xray-pneumonia-cv",
-      },
-      {
-        name: "Heart Disease Prediction",
-        note: "XGBoost + SHAP + MLflow + Docker · 0.907 ROC-AUC",
-        href: "https://github.com/Moudjib16/Heart-Disease-Prediction",
-      },
-    ],
-  },
-] as const;
-
 export default function LabsSection() {
+  const locale = useLocale();
+  const copy = UI_COPY[locale];
+
   const [activeTrack, setActiveTrack] = useState<SideTrack>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [modalTab, setModalTab] = useState<ProjectModalTab>("overview");
@@ -103,75 +64,14 @@ export default function LabsSection() {
     { dependencies: [activeTrack], scope: gridRef },
   );
 
-  const openLabById = (id: string, el: HTMLElement | null) => {
-    const match = labs.find((item) => item.id === id);
-    if (!match) return;
-    setTriggerEl(el);
-    setModalTab("overview");
-    setSelected(match);
-  };
-
   return (
     <section id="labs" className="scroll-mt-16">
       <SectionHeader
         index="04"
-        eyebrow="SIDE DOMAINS & LABS"
-        heading="Side Domains & Labs"
-        subtitle="Secondary tracks beyond security and infrastructure: production full-stack & mobile shipping, applied ML/RL, and CTF write-ups."
+        eyebrow={copy.sections.labs.eyebrow}
+        heading={copy.sections.labs.heading}
+        subtitle={copy.sections.labs.subtitle}
       />
-
-      <div className="mb-5 grid gap-3 md:grid-cols-2">
-        {SIDE_DOMAIN_PANES.map((pane) => (
-          <div key={pane.domain} className="hypr-pane hypr-reveal p-5">
-            <div className="mb-3 flex items-center justify-between border-b border-border/70 pb-2.5">
-              <h3 className="font-mono text-xs font-semibold tracking-wider text-accent-rose uppercase">
-                {pane.domain}
-              </h3>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                SIDE TRACK
-              </span>
-            </div>
-            <ul className="divide-y divide-border/60">
-              {pane.items.map((item) => (
-                <li key={item.name} className="py-2.5 first:pt-0.5 last:pb-0.5">
-                  {"labId" in item ? (
-                    <button
-                      type="button"
-                      onClick={(event) => openLabById(item.labId, event.currentTarget)}
-                      className="group flex w-full items-baseline justify-between gap-3 text-left"
-                    >
-                      <span className="font-sans text-sm font-medium text-foreground transition-colors group-hover:text-primary">
-                        {item.name}
-                      </span>
-                      <span className="font-mono text-[10px] text-muted-foreground group-hover:text-primary">
-                        inspect →
-                      </span>
-                    </button>
-                  ) : (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-baseline justify-between gap-3"
-                    >
-                      <span className="font-sans text-sm font-medium text-foreground transition-colors group-hover:text-primary">
-                        {item.name}
-                      </span>
-                      <ExternalLink
-                        className="h-3 w-3 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  )}
-                  <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                    {item.note}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
 
       <div
         role="group"
@@ -229,7 +129,7 @@ export default function LabsSection() {
 
       <div className="hypr-pane-static mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-xs text-muted-foreground">
         <span className="font-mono text-[11px] font-semibold tracking-wider text-primary uppercase">
-          Also on GitHub
+          {copy.alsoOnGithub}
         </span>
         {alsoOnGithub.map((item, idx) => (
           <span key={item.name} className="inline-flex items-center gap-4">

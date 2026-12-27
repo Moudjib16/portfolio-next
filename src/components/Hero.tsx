@@ -5,6 +5,7 @@ import { ArrowDownRight, Command } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import { profile } from "@/data/profile";
 import { gsap, HYPR_EASE } from "@/lib/gsap";
+import { UI_COPY, useLocale } from "@/lib/i18n";
 import { smoothScrollToId } from "@/lib/scroll";
 
 type HeroPaneId = "home" | "terminal" | "fastfetch" | "life";
@@ -59,6 +60,8 @@ export default function Hero() {
   const fastfetchRef = useRef<HTMLElement>(null);
   const lifeRef = useRef<HTMLElement>(null);
 
+  const locale = useLocale();
+  const copy = UI_COPY[locale];
   const userInteractedRef = useRef(false);
   const [focusedPane, setFocusedPane] = useState<HeroPaneId>("home");
 
@@ -164,9 +167,11 @@ export default function Hero() {
     let raf2 = 0;
     let started = false;
 
-    const startSequence = () => {
-      if (started) return;
+    const startSequence = (force = false) => {
+      if (started && !force) return;
       started = true;
+      tl?.kill();
+      userInteractedRef.current = false;
 
       const gap = 8;
       const W = stage.clientWidth;
@@ -356,7 +361,7 @@ export default function Hero() {
 
     const scheduleStart = () => {
       raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(startSequence);
+        raf2 = window.requestAnimationFrame(() => startSequence());
       });
     };
 
@@ -366,6 +371,14 @@ export default function Hero() {
         scheduleStart();
       }
     };
+
+    const onReplay = () => {
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        startSequence(true);
+      }
+    };
+
+    window.addEventListener("portfolio:replay-hero", onReplay);
 
     if (document.visibilityState === "visible") {
       scheduleStart();
@@ -377,6 +390,7 @@ export default function Hero() {
       window.cancelAnimationFrame(raf1);
       window.cancelAnimationFrame(raf2);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("portfolio:replay-hero", onReplay);
       tl?.kill();
     };
   }, []);
@@ -421,12 +435,11 @@ export default function Hero() {
                 </h1>
 
                 <p className="mt-1.5 font-sans text-base font-medium text-primary sm:text-lg">
-                  Security, Cloud &amp; Systems Engineer
+                  {copy.heroRole}
                 </p>
 
                 <p className="mt-2.5 font-sans text-sm leading-relaxed text-card-foreground/90">
-                  Hardening network infrastructure, auditing cloud posture in Go, and shipping
-                  production intranet software &amp; leak-free ML systems.
+                  {copy.heroSummary}
                 </p>
 
                 <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -438,7 +451,7 @@ export default function Hero() {
                     }}
                     className="inline-flex items-center gap-1.5 rounded-[4px] bg-primary px-3.5 py-2 font-mono text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                   >
-                    <span>Explore Projects</span>
+                    <span>{copy.exploreProjects}</span>
                     <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
 
@@ -538,7 +551,7 @@ export default function Hero() {
                     }}
                     className="text-accent-rose transition-colors hover:text-foreground"
                   >
-                    side domains →
+                    {copy.sideDomainsLink}
                   </a>
                 </div>
               </div>

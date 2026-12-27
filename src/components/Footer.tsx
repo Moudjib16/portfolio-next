@@ -1,9 +1,15 @@
+"use client";
+
 import { profile } from "@/data/profile";
+import { UI_COPY, useLocale } from "@/lib/i18n";
 
 export default function Footer() {
+  const locale = useLocale();
+  const copy = UI_COPY[locale];
+
   return (
     <footer className="border-t border-border/70 bg-bg-deep/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1160px] flex-col items-start justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
+      <div className="mx-auto flex max-w-[1160px] flex-col items-start justify-between gap-3 px-4 pb-6 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center md:pb-20">
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
@@ -16,16 +22,14 @@ export default function Footer() {
           </p>
         </div>
 
-        <p className="flex items-center gap-2 font-mono text-[11px]">
-          <span>Press</span>
+        <p className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <span>{copy.shortcutsHint}</span>
+          <span className="text-border" aria-hidden="true">
+            ·
+          </span>
           <kbd className="rounded-[3px] border border-border bg-card px-1.5 py-0.5 text-[10px] text-foreground">
             Ctrl+K
           </kbd>
-          <span>or</span>
-          <kbd className="rounded-[3px] border border-border bg-card px-1.5 py-0.5 text-[10px] text-foreground">
-            /
-          </kbd>
-          <span>to jump, filter, or switch theme</span>
         </p>
       </div>
     </footer>

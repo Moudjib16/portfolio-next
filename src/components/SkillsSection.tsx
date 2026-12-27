@@ -4,8 +4,11 @@ import { useState } from "react";
 import SectionHeader from "@/components/SectionHeader";
 import { skillCategories } from "@/data/skills";
 import type { SkillItem } from "@/data/types";
+import { UI_COPY, useLocale } from "@/lib/i18n";
 
 export default function SkillsSection() {
+  const locale = useLocale();
+  const copy = UI_COPY[locale];
   const [hoveredSkill, setHoveredSkill] = useState<SkillItem | null>(null);
   const [pinnedSkill, setPinnedSkill] = useState<SkillItem | null>(null);
 
@@ -15,9 +18,9 @@ export default function SkillsSection() {
     <section id="skills" className="scroll-mt-16">
       <SectionHeader
         index="05"
-        eyebrow="TOOLCHAIN"
-        heading="Toolchain"
-        subtitle="Hover, focus, or click any technology to inspect where it was applied in production or labs."
+        eyebrow={copy.sections.skills.eyebrow}
+        heading={copy.sections.skills.heading}
+        subtitle={copy.sections.skills.subtitle}
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -92,7 +95,7 @@ export default function SkillsSection() {
           </p>
         ) : (
           <p className="font-sans text-sm text-muted-foreground">
-            Hover, focus, or tap a technology above to inspect its verified production or lab usage.
+            {copy.skillsHint}
           </p>
         )}
       </div>

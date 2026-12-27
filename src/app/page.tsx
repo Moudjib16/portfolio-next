@@ -9,6 +9,7 @@ import HyprlandMotion from "@/components/HyprlandMotion";
 import HyprlandWallpaper from "@/components/HyprlandWallpaper";
 import LabsSection from "@/components/LabsSection";
 import Navbar from "@/components/Navbar";
+import OmarchyDock from "@/components/OmarchyDock";
 import ProjectsSection from "@/components/ProjectsSection";
 import SkillsSection from "@/components/SkillsSection";
 
@@ -49,6 +50,7 @@ export default function Home() {
         </div>
       </main>
       <Footer />
+      <OmarchyDock />
     </>
   );
 }

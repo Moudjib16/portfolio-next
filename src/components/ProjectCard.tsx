@@ -6,6 +6,7 @@ import ProjectIllustration from "@/components/ProjectIllustrations";
 import type { ProjectModalTab } from "@/components/ProjectModal";
 import type { ProjectItem } from "@/data/types";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { UI_COPY, useLocale } from "@/lib/i18n";
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -14,6 +15,8 @@ interface ProjectCardProps {
 }
 
 export default function ProjectCard({ project, onInspect }: ProjectCardProps) {
+  const locale = useLocale();
+  const copy = UI_COPY[locale];
   const cardRef = useRef<HTMLElement>(null);
   const spotRef = useRef<HTMLDivElement>(null);
   const moveSpotRef = useRef<{ x: (v: number) => void; y: (v: number) => void } | null>(null);
@@ -117,7 +120,7 @@ export default function ProjectCard({ project, onInspect }: ProjectCardProps) {
             onClick={(event) => onInspect(project, event.currentTarget, "overview")}
             className="rounded-[4px] border border-border bg-secondary px-3 py-1.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
           >
-            Inspect Spec
+            {copy.inspectSpec}
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -145,7 +148,7 @@ export default function ProjectCard({ project, onInspect }: ProjectCardProps) {
                   className="inline-flex items-center gap-1.5 rounded-[4px] border border-primary/50 bg-primary/10 px-2.5 py-1.5 font-mono text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary/18"
                 >
                   <Layers className="h-3 w-3" aria-hidden="true" />
-                  <span>Architecture</span>
+                  <span>{copy.architecture}</span>
                 </button>
               </>
             )}

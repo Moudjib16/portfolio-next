@@ -5,8 +5,12 @@ import { Check, Copy, Mail } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/BrandIcons";
 import SectionHeader from "@/components/SectionHeader";
 import { profile } from "@/data/profile";
+import { UI_COPY, useLocale } from "@/lib/i18n";
 
 export default function ContactSection() {
+  const locale = useLocale();
+  const copy = UI_COPY[locale];
+  const contactCopy = locale === "fr" ? profile.contactFr : profile.contact;
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -54,7 +58,11 @@ export default function ContactSection() {
 
   return (
     <section id="contact" className="scroll-mt-16">
-      <SectionHeader index="07" eyebrow="CONTACT" heading="Contact" />
+      <SectionHeader
+        index="07"
+        eyebrow={copy.sections.contact.eyebrow}
+        heading={copy.sections.contact.heading}
+      />
 
       <div className="hypr-pane relative overflow-hidden p-6 sm:p-9">
         <div className="relative space-y-5">
@@ -63,15 +71,15 @@ export default function ContactSection() {
               aria-hidden="true"
               className="inline-block h-2 w-2 shrink-0 rounded-full bg-status-live"
             />
-            <span>{profile.contact.availability}</span>
+            <span>{contactCopy.availability}</span>
           </p>
 
           <div className="space-y-2">
             <h3 className="font-sans text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {profile.contact.headline}
+              {contactCopy.headline}
             </h3>
             <p className="max-w-2xl font-sans text-sm leading-relaxed text-card-foreground/85 sm:text-base">
-              {profile.contact.subtext}
+              {contactCopy.subtext}
             </p>
           </div>
 
@@ -88,12 +96,12 @@ export default function ContactSection() {
               {copied ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-status-live" aria-hidden="true" />
-                  <span className="text-status-live">Copied</span>
+                  <span className="text-status-live">{copy.copied}</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Copy</span>
+                  <span>{copy.copy}</span>
                 </>
               )}
             </button>
@@ -105,7 +113,7 @@ export default function ContactSection() {
               className="inline-flex items-center gap-2 rounded-[4px] bg-primary px-4 py-2 font-mono text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Email</span>
+              <span>{copy.email}</span>
             </a>
 
             <a

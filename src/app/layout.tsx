@@ -70,7 +70,7 @@ export const viewport: Viewport = {
   themeColor: "#1a1b26",
 };
 
-const themeInitScript = `try{var m={tokyo:"tokyo-night",dark:"matte-black",black:"vantablack",forest:"everforest"};var r=localStorage.getItem("omarchy-theme");var t=m[r]||r;if(t==="tokyo-night"||t==="matte-black"||t==="vantablack"||t==="everforest"){document.documentElement.dataset.theme=t;}else{document.documentElement.dataset.theme="tokyo-night";}}catch(e){}`;
+const themeInitScript = `try{var m={tokyo:"tokyo-night",dark:"matte-black",black:"vantablack",forest:"everforest"};var r=localStorage.getItem("omarchy-theme");var t=m[r]||r;if(t==="tokyo-night"||t==="matte-black"||t==="vantablack"||t==="everforest"){document.documentElement.dataset.theme=t;}else{document.documentElement.dataset.theme="tokyo-night";}var l=localStorage.getItem("portfolio-locale");if(l==="en"||l==="fr"){document.documentElement.dataset.locale=l;document.documentElement.lang=l;}else{document.documentElement.dataset.locale="en";}}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

@@ -7,6 +7,7 @@ import SectionHeader from "@/components/SectionHeader";
 import { projects } from "@/data/projects";
 import type { ProjectItem } from "@/data/types";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { UI_COPY, useLocale } from "@/lib/i18n";
 
 const TRACKS = ["All", "Security", "Cloud & Network", "Systems & Go"] as const;
 type DomainTrack = (typeof TRACKS)[number];
@@ -19,6 +20,8 @@ const PROJECT_TRACKS: Record<string, DomainTrack[]> = {
 };
 
 export default function ProjectsSection() {
+  const locale = useLocale();
+  const copy = UI_COPY[locale].sections.projects;
   const [activeTrack, setActiveTrack] = useState<DomainTrack>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [modalTab, setModalTab] = useState<ProjectModalTab>("overview");
@@ -81,9 +84,9 @@ export default function ProjectsSection() {
     <section id="projects" className="scroll-mt-16">
       <SectionHeader
         index="03"
-        eyebrow="SYSTEMS & SECURITY"
-        heading="Systems & Security"
-        subtitle="Filter by engineering track or inspect any project for architecture, verification, and design decisions."
+        eyebrow={copy.eyebrow}
+        heading={copy.heading}
+        subtitle={copy.subtitle}
       />
 
       <div

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { Check, ChevronDown, Menu, Terminal, X } from "lucide-react";
 import { navCommands } from "@/data/profile";
 import { gsap, HYPR_EASE, HYPR_MENU, HYPR_WORKSPACE, useGSAP } from "@/lib/gsap";
+import { toggleLocale, UI_COPY, useLocale } from "@/lib/i18n";
 import { getLayoutOffsetTop, smoothScrollToId, smoothScrollToTop } from "@/lib/scroll";
 import {
   DEFAULT_THEME,
@@ -13,16 +14,6 @@ import {
   requestOmarchyTheme,
   type ThemeId,
 } from "@/lib/themes";
-
-const SHORT_LABELS: Record<string, string> = {
-  about: "about",
-  experience: "exp",
-  projects: "systems",
-  labs: "labs",
-  skills: "stack",
-  education: "edu",
-  contact: "contact",
-};
 
 function formatClock(date: Date): string {
   const weekday = new Intl.DateTimeFormat("en-US", {
@@ -68,6 +59,9 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
 
+  const locale = useLocale();
+  const copy = UI_COPY[locale];
+
   const theme = useSyncExternalStore(
     subscribeTheme,
     readDomTheme,
@@ -85,7 +79,6 @@ export default function Navbar() {
   const mobileNavRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
-  // Lock scroll-spy while programmatic smooth scroll is running (unlocked by portfolio:nav-jump-end)
   const navLockedRef = useRef(false);
   const activeIdRef = useRef("");
 
@@ -101,6 +94,52 @@ export default function Navbar() {
     smoothScrollToTop();
   }, []);
 
+  // Hyprland-style keyboard workspace shortcuts: 1-7 jump sections, 0 jump top, t cycle theme
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector('[role="dialog"]')) return;
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (event.key === "0") {
+        event.preventDefault();
+        jumpToTop();
+        return;
+      }
+
+      if (event.key >= "1" && event.key <= "7") {
+        const idx = Number(event.key) - 1;
+        const cmd = navCommands[idx];
+        if (cmd) {
+          event.preventDefault();
+          jumpToSection(cmd.id);
+        }
+        return;
+      }
+
+      if (event.key.toLowerCase() === "t") {
+        event.preventDefault();
+        const current = readDomTheme();
+        const idx = OMARCHY_THEMES.findIndex((item) => item.id === current);
+        const next = OMARCHY_THEMES[(idx + 1) % OMARCHY_THEMES.length].id;
+        requestOmarchyTheme(next);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [jumpToSection, jumpToTop]);
+
   useEffect(() => {
     const sections = navCommands
       .map((item) => document.getElementById(item.id))
@@ -112,7 +151,6 @@ export default function Navbar() {
       const scrollY = window.scrollY;
       setScrolled(scrollY > 18);
 
-      // Update hairline progress bar directly on scroll (zero ScrollTrigger scrub overhead/refresh clashes)
       if (progressRef.current) {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const pct = Math.min(1, Math.max(0, scrollY / maxScroll));
@@ -232,7 +270,7 @@ export default function Navbar() {
         gsap.from(".desktop-bar", {
           y: -10,
           opacity: 0,
-          duration: 0.4,
+          duration: 0.34,
           ease: HYPR_EASE,
           clearProps: "transform,opacity",
         });
@@ -243,7 +281,7 @@ export default function Navbar() {
     { scope: headerRef },
   );
 
-  // Popin 60% animation for the desktop theme dropdown popover
+  // Elastic popin animation for the desktop theme dropdown popover
   useGSAP(
     () => {
       if (!themeMenuOpen || !themePopoverRef.current) return;
@@ -267,7 +305,7 @@ export default function Navbar() {
     { dependencies: [themeMenuOpen], scope: themeWrapRef },
   );
 
-  // Popin 60% animation for mobile drawer
+  // Popin animation for mobile drawer
   useGSAP(
     () => {
       if (!mobileOpen || !mobileNavRef.current) return;
@@ -275,13 +313,13 @@ export default function Navbar() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           mobileNavRef.current,
-          { scale: 0.76, opacity: 0, y: -6, transformOrigin: "top center" },
+          { scale: 0.78, opacity: 0, y: -6, transformOrigin: "top center" },
           {
             scale: 1,
             opacity: 1,
             y: 0,
-            duration: HYPR_MENU + 0.06,
-            ease: HYPR_EASE,
+            duration: HYPR_MENU,
+            ease: "back.out(1.16)",
             clearProps: "transform,opacity",
           },
         );
@@ -291,7 +329,7 @@ export default function Navbar() {
     { dependencies: [mobileOpen], scope: headerRef },
   );
 
-  // Hyprland workspace indicator slide (easeOutQuint, speed 4)
+  // Hyprland workspace indicator slide (re-aligns on activeId or locale change)
   useGSAP(
     () => {
       const indicator = indicatorRef.current;
@@ -301,7 +339,7 @@ export default function Navbar() {
       if (!activeLink) {
         gsap.to(indicator, {
           opacity: 0,
-          duration: 0.18,
+          duration: 0.16,
           ease: HYPR_EASE,
           overwrite: true,
         });
@@ -312,15 +350,15 @@ export default function Navbar() {
         x: activeLink.offsetLeft,
         width: activeLink.offsetWidth,
         opacity: 1,
-        duration: HYPR_WORKSPACE,
+        duration: HYPR_WORKSPACE * 0.85,
         ease: HYPR_EASE,
         overwrite: true,
       });
     },
-    { dependencies: [activeId], scope: navRef },
+    { dependencies: [activeId, locale], scope: navRef },
   );
 
-  // Re-align workspace pill ONLY on window resize and once after initial font load (never calling ScrollTrigger.refresh on click)
+  // Re-align workspace pill on window resize and once after initial font load
   useEffect(() => {
     const alignPill = () => {
       const indicator = indicatorRef.current;
@@ -398,7 +436,7 @@ export default function Navbar() {
               />
               {navCommands.map((item, idx) => {
                 const isActive = activeId === item.id;
-                const shortLabel = SHORT_LABELS[item.id] ?? item.label;
+                const shortLabel = copy.navLabels[item.id] ?? item.label;
                 return (
                   <a
                     key={item.id}
@@ -432,7 +470,7 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Right: Live clock + Desktop Theme Selector + Ctrl+K launcher */}
+          {/* Right: Live clock + EN/FR + Desktop Theme Selector + Ctrl+K launcher */}
           <div className="flex shrink-0 items-center gap-1.5">
             {clock ? (
               <div className="hidden items-center gap-1.5 whitespace-nowrap px-1.5 font-mono text-[11px] text-card-foreground/90 xl:flex">
@@ -440,6 +478,17 @@ export default function Navbar() {
                 <span className="tabular-nums">{clock}</span>
               </div>
             ) : null}
+
+            {/* EN / FR toggle */}
+            <button
+              type="button"
+              onClick={toggleLocale}
+              aria-label={locale === "en" ? "Passer en français" : "Switch to English"}
+              title={locale === "en" ? "Switch to French (FR)" : "Switch to English (EN)"}
+              className="inline-flex h-7 items-center rounded-[4px] border border-border/80 bg-card/75 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-card-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              {locale}
+            </button>
 
             {/* Desktop Theme Selector */}
             <div ref={themeWrapRef} className="relative">
@@ -479,8 +528,8 @@ export default function Navbar() {
                   className="hypr-pane-static absolute right-0 top-[calc(100%+6px)] z-50 w-56 overflow-hidden !bg-card/95 p-1.5 will-change-transform"
                 >
                   <div className="mb-1 flex items-center justify-between px-2 py-1 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-                    <span>desktop theme</span>
-                    <span>4 presets</span>
+                    <span>{copy.themeMenuTitle}</span>
+                    <span>{copy.themePresets}</span>
                   </div>
                   <div className="space-y-0.5">
                     {OMARCHY_THEMES.map((item) => {
@@ -581,7 +630,7 @@ export default function Navbar() {
           <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-status-live" />
-              <span>moudjib@omarchy</span>
+              <span>moudjib@arch</span>
             </span>
             <span className="tabular-nums">{clock}</span>
           </div>
@@ -607,7 +656,7 @@ export default function Navbar() {
                       <span className="mr-2 text-primary" aria-hidden="true">
                         {idx + 1}
                       </span>
-                      {SHORT_LABELS[item.id] ?? item.label}
+                      {copy.navLabels[item.id] ?? item.label}
                     </span>
                     <span className="truncate pl-4 font-sans text-[11px] text-muted-foreground">
                       {item.description}

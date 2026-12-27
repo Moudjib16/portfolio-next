@@ -4,14 +4,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { navCommands, profile } from "@/data/profile";
 import { gsap, HYPR_EASE, useGSAP } from "@/lib/gsap";
-import { smoothScrollToId } from "@/lib/scroll";
+import { setLocale, type Locale } from "@/lib/i18n";
+import { smoothScrollToId, smoothScrollToTop } from "@/lib/scroll";
 import { requestOmarchyTheme, type ThemeId } from "@/lib/themes";
 
 type PaletteAction =
   | { kind: "route"; id: string; command: string; description: string; targetId: string }
   | { kind: "filter"; id: string; command: string; description: string; track: string }
   | { kind: "theme"; id: string; command: string; description: string; themeId: ThemeId }
-  | { kind: "shell"; id: string; command: string; description: string; shellCmd: "whoami" | "clear" };
+  | { kind: "lang"; id: string; command: string; description: string; locale: Locale }
+  | {
+      kind: "shell";
+      id: string;
+      command: string;
+      description: string;
+      shellCmd: "whoami" | "replay" | "copy:email" | "clear";
+    };
 
 const PALETTE_ITEMS: PaletteAction[] = [
   ...navCommands.map((cmd) => ({
@@ -76,6 +84,34 @@ const PALETTE_ITEMS: PaletteAction[] = [
     command: "theme:everforest",
     description: "Switch desktop theme to Everforest (dark pine green)",
     themeId: "everforest",
+  },
+  {
+    kind: "lang",
+    id: "lang-en",
+    command: "lang:en",
+    description: "Switch interface language to English",
+    locale: "en",
+  },
+  {
+    kind: "lang",
+    id: "lang-fr",
+    command: "lang:fr",
+    description: "Passer l'interface en français",
+    locale: "fr",
+  },
+  {
+    kind: "shell",
+    id: "shell-replay",
+    command: "replay",
+    description: "Replay the Hyprland Super+Enter window split animation",
+    shellCmd: "replay",
+  },
+  {
+    kind: "shell",
+    id: "shell-copy-email",
+    command: "copy:email",
+    description: "Copy email address to clipboard",
+    shellCmd: "copy:email",
   },
   {
     kind: "shell",
@@ -237,6 +273,32 @@ export default function CommandPrompt() {
       if (item.kind === "theme") {
         requestOmarchyTheme(item.themeId);
         closePalette(true);
+        return;
+      }
+
+      if (item.kind === "lang") {
+        setLocale(item.locale);
+        closePalette(true);
+        return;
+      }
+
+      if (item.shellCmd === "replay") {
+        closePalette(false);
+        smoothScrollToTop();
+        window.setTimeout(() => {
+          window.dispatchEvent(new CustomEvent("portfolio:replay-hero"));
+        }, window.scrollY > 40 ? 480 : 120);
+        return;
+      }
+
+      if (item.shellCmd === "copy:email") {
+        setQuery("");
+        setActiveIndex(0);
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(profile.email).catch(() => {});
+        }
+        setShellOutput(`Copied ${profile.email} to clipboard`);
+        inputRef.current?.focus({ preventScroll: true });
         return;
       }
 
@@ -516,9 +578,11 @@ export default function CommandPrompt() {
                           ? "bg-primary/15 text-primary"
                           : item.kind === "theme"
                             ? "bg-accent-rose/15 text-accent-rose"
-                            : item.kind === "shell"
-                              ? "bg-status-live/15 text-status-live"
-                              : "bg-bg-deep text-muted-foreground"
+                            : item.kind === "lang"
+                              ? "bg-accent-cyan/15 text-accent-cyan"
+                              : item.kind === "shell"
+                                ? "bg-status-live/15 text-status-live"
+                                : "bg-bg-deep text-muted-foreground"
                       }`}
                     >
                       {item.kind}
@@ -547,6 +611,16 @@ export default function CommandPrompt() {
                 ↵
               </kbd>{" "}
               run
+            </span>
+            <span>
+              <kbd className="rounded-[3px] border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
+                1-7
+              </kbd>{" "}
+              workspaces ·{" "}
+              <kbd className="rounded-[3px] border border-border bg-secondary px-1 py-0.5 text-[10px] text-foreground">
+                t
+              </kbd>{" "}
+              theme
             </span>
           </div>
           <span>

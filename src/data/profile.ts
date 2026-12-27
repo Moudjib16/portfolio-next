@@ -9,16 +9,14 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/abdelmoudjib-zerrougue-56a1aa260/",
   siteUrl: "https://portfolio-moudjib16.vercel.app",
 
-  heroHeadline: [
-    { text: "I'm Abdelmoudjib,", muted: false },
-    { text: "an engineer who", muted: true },
-    { text: "hardens networks", muted: false },
-    { text: "and ships reliable systems.", muted: true },
-  ] as const,
-
   aboutParagraphs: [
     "Final-year AI & Data Science engineering student at ESTIN Béjaïa (based in Constantine, Algeria, graduating 2027) focused on network defense, cloud security, Linux infrastructure, and software with strict access boundaries.",
     "Hands-on across the stack: deployed and nmap-verified a pfSense UTM firewall stack on a university network, built a read-only GCP security posture scanner in Go, engineered a leakage-free NetFlow IDS with SHAP triage, and shipped a role-based hospital intranet portal alongside an offline-first Android app.",
+  ],
+
+  aboutParagraphsFr: [
+    "Élève-ingénieur en dernière année (IA & Science des Données) à l'ESTIN Béjaïa (basé à Constantine, Algérie, promotion 2027), orienté défense réseau, sécurité cloud, infrastructure Linux et logiciels à contrôle d'accès strict.",
+    "Expérience pratique de bout en bout : déploiement et vérification nmap d'une pile pare-feu/UTM pfSense en réseau universitaire, scanner de posture GCP en lecture seule écrit en Go, pipeline IDS NetFlow sans fuite de données avec triage SHAP, portail intranet hospitalier RBAC et application Android hors-ligne.",
   ],
 
   terminalLines: [
@@ -45,6 +43,12 @@ export const profile = {
     headline: "Let's build something resilient.",
     subtext: "Constantine, Algeria · Network security, Linux infrastructure, and production systems.",
   },
+
+  contactFr: {
+    availability: "Ouvert aux collaborations en sécurité, infrastructure & systèmes",
+    headline: "Construisons des systèmes résilients.",
+    subtext: "Constantine, Algérie · Sécurité réseau, infrastructure Linux et systèmes en production.",
+  },
 } as const;
 
 export const navCommands: NavCommand[] = [
@@ -64,13 +68,13 @@ export const navCommands: NavCommand[] = [
     id: "projects",
     command: "/projects",
     label: "systems",
-    description: "UTM firewall, GCP posture scanner, NetFlow IDS, Go BitTorrent, RL router",
+    description: "UTM firewall, GCP posture scanner, NetFlow IDS, and Go BitTorrent",
   },
   {
     id: "labs",
     command: "/labs",
     label: "side-domains",
-    description: "Full-stack & mobile shipping, CTF write-ups, and applied ML research",
+    description: "Full-stack & mobile shipping, RL defense, and CTF write-ups",
   },
   {
     id: "skills",

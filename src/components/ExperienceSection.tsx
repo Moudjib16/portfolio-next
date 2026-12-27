@@ -1,13 +1,19 @@
+"use client";
+
 import SectionHeader from "@/components/SectionHeader";
 import { experiences, highlightMetrics } from "@/data/experience";
+import { UI_COPY, useLocale } from "@/lib/i18n";
 
 export default function ExperienceSection() {
+  const locale = useLocale();
+  const copy = UI_COPY[locale].sections.experience;
+
   return (
     <section id="experience" className="scroll-mt-16">
       <SectionHeader
         index="02"
-        eyebrow="INFRASTRUCTURE"
-        heading="Infrastructure & Experience"
+        eyebrow={copy.eyebrow}
+        heading={copy.heading}
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
