@@ -1,5 +1,6 @@
 export type IllustrationKey =
   | "university-utm"
+  | "raft-kv-k8s"
   | "gcp-posture-scanner"
   | "netflow-ids-xai"
   | "bittorrent-go"

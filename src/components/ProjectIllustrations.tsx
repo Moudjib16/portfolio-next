@@ -101,6 +101,97 @@ export default function ProjectIllustration({ kind, className = "" }: ProjectIll
         </svg>
       );
 
+    case "raft-kv-k8s":
+      return (
+        <svg
+          viewBox="0 0 640 360"
+          className={`h-full w-full ${className}`}
+          aria-hidden="true"
+        >
+          <rect width="640" height="360" fill="var(--bg-deep)" />
+          <g stroke="var(--border)" strokeWidth="1" opacity="0.55">
+            <line x1="0" y1="90" x2="640" y2="90" />
+            <line x1="0" y1="180" x2="640" y2="180" />
+            <line x1="0" y1="270" x2="640" y2="270" />
+            <line x1="160" y1="0" x2="160" y2="360" />
+            <line x1="320" y1="0" x2="320" y2="360" />
+            <line x1="480" y1="0" x2="480" y2="360" />
+          </g>
+
+          <rect x="28" y="24" width="584" height="32" rx="6" fill="var(--card)" stroke="var(--border)" />
+          <circle cx="46" cy="40" r="4" fill="var(--primary)" />
+          <text x="60" y="44" fill="var(--muted-foreground)" fontSize="11" fontFamily="monospace">
+            statefulset/raftkv :: 3 pods · peer-only :7000 NetworkPolicy · CRC32 WAL
+          </text>
+          <text x="536" y="44" fill="var(--status-live)" fontSize="11" fontFamily="monospace">
+            0 LOST
+          </text>
+
+          <rect x="34" y="128" width="110" height="104" rx="8" fill="var(--card)" stroke="var(--border)" />
+          <text x="89" y="158" textAnchor="middle" fill="var(--foreground)" fontSize="12" fontWeight="700" fontFamily="monospace">
+            raftbench
+          </text>
+          <text x="89" y="178" textAnchor="middle" fill="var(--muted-foreground)" fontSize="10" fontFamily="monospace">
+            HTTP :8080
+          </text>
+          <rect x="46" y="192" width="86" height="24" rx="4" fill="var(--secondary)" />
+          <text x="89" y="208" textAnchor="middle" fill="var(--primary)" fontSize="9.5" fontFamily="monospace">
+            PUT / GET
+          </text>
+
+          <path d="M144 180 H182" stroke="var(--primary)" strokeWidth="2" />
+          <polygon points="182,175 190,180 182,185" fill="var(--primary)" />
+
+          <rect x="190" y="102" width="156" height="156" rx="8" fill="var(--muted)" stroke="var(--primary)" strokeWidth="1.5" />
+          <text x="268" y="130" textAnchor="middle" fill="var(--foreground)" fontSize="12.5" fontWeight="700" fontFamily="monospace">
+            raftkv-0 (Leader)
+          </text>
+          <text x="268" y="149" textAnchor="middle" fill="var(--muted-foreground)" fontSize="10" fontFamily="monospace">
+            term=2 · ReadIndex
+          </text>
+          <rect x="206" y="164" width="124" height="24" rx="4" fill="var(--secondary)" stroke="var(--border)" />
+          <text x="268" y="180" textAnchor="middle" fill="var(--foreground)" fontSize="10" fontFamily="monospace">
+            CRC32 WAL (fsync)
+          </text>
+          <rect x="206" y="196" width="124" height="24" rx="4" fill="var(--secondary)" stroke="var(--border)" />
+          <text x="268" y="212" textAnchor="middle" fill="var(--status-live)" fontSize="10" fontFamily="monospace">
+            /metrics · /readyz
+          </text>
+          <text x="268" y="242" textAnchor="middle" fill="var(--muted-foreground)" fontSize="9.5" fontFamily="monospace">
+            PVC 1Gi · nonroot
+          </text>
+
+          <path d="M346 144 H406" stroke="var(--primary)" strokeWidth="1.8" strokeDasharray="4 3" />
+          <polygon points="406,139 414,144 406,149" fill="var(--primary)" />
+          <path d="M346 216 H406" stroke="var(--primary)" strokeWidth="1.8" strokeDasharray="4 3" />
+          <polygon points="406,211 414,216 406,221" fill="var(--primary)" />
+          <text x="380" y="183" textAnchor="middle" fill="var(--muted-foreground)" fontSize="9.5" fontFamily="monospace">
+            :7000
+          </text>
+
+          <rect x="414" y="102" width="194" height="70" rx="8" fill="var(--card)" stroke="var(--status-live)" strokeOpacity="0.65" />
+          <text x="511" y="128" textAnchor="middle" fill="var(--foreground)" fontSize="12" fontWeight="700" fontFamily="monospace">
+            raftkv-1 (Follower)
+          </text>
+          <text x="511" y="148" textAnchor="middle" fill="var(--muted-foreground)" fontSize="10" fontFamily="monospace">
+            AppendEntries · WAL PVC
+          </text>
+
+          <rect x="414" y="188" width="194" height="70" rx="8" fill="var(--card)" stroke="var(--status-live)" strokeOpacity="0.65" />
+          <text x="511" y="214" textAnchor="middle" fill="var(--foreground)" fontSize="12" fontWeight="700" fontFamily="monospace">
+            raftkv-2 (Follower)
+          </text>
+          <text x="511" y="234" textAnchor="middle" fill="var(--muted-foreground)" fontSize="10" fontFamily="monospace">
+            AppendEntries · WAL PVC
+          </text>
+
+          <rect x="34" y="284" width="574" height="44" rx="6" fill="var(--card)" stroke="var(--border)" />
+          <text x="52" y="310" fill="var(--muted-foreground)" fontSize="11" fontFamily="monospace">
+            &gt; failover: 425.7ms recovery · 1,370/1,370 writes verified · 4,563 GET/s
+          </text>
+        </svg>
+      );
+
     case "gcp-posture-scanner":
       return (
         <svg

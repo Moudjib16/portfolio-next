@@ -72,6 +72,77 @@ export const projects: ProjectItem[] = [
     },
   },
   {
+    id: "raft-kv-k8s",
+    title: "Raft Distributed KV Store on Kubernetes",
+    summary:
+      "Fault-tolerant key-value store in Go (zero runtime deps) implementing Raft consensus, CRC32 WAL persistence, hardened Kubernetes StatefulSet + NetworkPolicy, and automated failover benchmarks.",
+    metric: "425.7ms failover · 0 lost writes",
+    stack: ["Go", "Raft", "Kubernetes", "Prometheus", "Docker", "WAL"],
+    illustration: "raft-kv-k8s",
+    links: [
+      { label: "Releases", href: `${GH}/raft-kv-k8s/releases/latest` },
+      { label: "Code", href: `${GH}/raft-kv-k8s` },
+    ],
+    details: {
+      metrics: [
+        "425.7ms leader-kill failover",
+        "1,370/1,370 writes verified (0 lost)",
+        "4,563 ops/s linearizable GETs",
+      ],
+      problem:
+        "Distributed state machines must survive sudden node crashes and network partitions without losing acknowledged writes or serving stale reads, while keeping peer consensus traffic isolated from untrusted callers.",
+      whatItDoes: [
+        "Implements Raft leader election, randomized timeouts, term fencing, AppendEntries replication with ConflictTerm/ConflictIndex fast backtracking, and quorum ReadIndex linearizable reads.",
+        "Persists hard state and log entries in an append-only IEEE CRC32-framed WAL with fsync, recovering cleanly from torn tail writes while failing closed on mid-file corruption.",
+        "Exposes GET/PUT/DELETE /kv/{key} with transparent follower-to-leader forwarding, /healthz, /readyz, /status, and Prometheus /metrics, packaged as a non-root distroless Kubernetes StatefulSet with PDB and peer-only NetworkPolicy.",
+      ],
+      verification: [
+        "Deterministic in-memory network simulator tests leader election, split votes, minority partitions, packet loss (15% drop), and crash/restart catch-up (82.0% coverage in internal/raft, 78.2% in internal/storage).",
+        "Live 3-node fsync-WAL benchmarks measured 549–582 PUT/s, 4,563 linearizable GET/s (4.14ms p99 at c=8), and 18,162 stale GET/s.",
+        "Killing the active leader mid-stream via raftbench verified automatic re-election in 425.7ms with 1,370/1,370 acknowledged writes surviving intact.",
+      ],
+      techGroups: [
+        { group: "Consensus & Storage", items: ["Raft Protocol", "ReadIndex Linearizable Reads", "CRC32 WAL + fsync", "Deterministic Simulator"] },
+        { group: "Kubernetes & Security", items: ["StatefulSet + Headless DNS", "Peer-Only NetworkPolicy", "PodDisruptionBudget", "Distroless Non-Root"] },
+        { group: "Observability & Bench", items: ["Prometheus /metrics", "raftbench CLI", "Leader-Kill Chaos Scripts", "GitHub Actions CI"] },
+      ],
+    },
+    architecture: {
+      stages: [
+        {
+          stage: "01 · Client Access",
+          nodes: [{ title: "raftkv-client Service", detail: "HTTP :8080 GET/PUT/DELETE + follower forwarding" }],
+        },
+        {
+          stage: "02 · Consensus Core",
+          nodes: [
+            { title: "Raft Leader & Followers", detail: "Election, AppendEntries backtracking, ReadIndex", accent: true },
+            { title: "Peer RPC (:7000)", detail: "Isolated via K8s NetworkPolicy (app=raftkv)" },
+          ],
+        },
+        {
+          stage: "03 · Durable Log",
+          nodes: [{ title: "CRC32 WAL (/data PVC)", detail: "fsync append-only frames + torn-tail recovery", accent: true }],
+        },
+        {
+          stage: "04 · Telemetry & Chaos",
+          nodes: [
+            { title: "Prometheus /metrics", detail: "Term, role, commit/applied index, latency histogram" },
+            { title: "raftbench Verifier", detail: "p50/p95/p99 load + leader-kill zero-loss check" },
+          ],
+        },
+      ],
+      walkthrough: [
+        "Client writes hitting any pod are forwarded to the active leader, durably appended to the CRC32 WAL, replicated to a majority over :7000, and applied to the KV state machine.",
+        "During a leader crash, surviving pods elect a new leader within the 250-500ms election window while PodDisruptionBudget and NetworkPolicy preserve quorum and peer isolation.",
+      ],
+      decisions: [
+        "Built with zero external Go runtime dependencies (pure stdlib) so the distroless image stays minimal and deterministic simulator tests run in ~3 seconds.",
+        "Used ReadIndex quorum heartbeats for default GETs rather than writing read entries to the log, while exposing ?stale=true to quantify the exact cost of linearizability.",
+      ],
+    },
+  },
+  {
     id: "gcp-posture-scanner",
     title: "GCP Security Posture Scanner",
     summary:

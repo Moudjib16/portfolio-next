@@ -95,6 +95,14 @@ export const skillCategories: SkillCategory[] = [
         usage: "authored a free-tier GCP misconfiguration lab with a remediated toggle for before/after posture scanner verification",
       },
       {
+        name: "Kubernetes",
+        usage: "deployed raft-kv-k8s as a 3-node StatefulSet with headless peer DNS, PVCs, PodDisruptionBudget, and peer-only NetworkPolicy",
+      },
+      {
+        name: "Prometheus",
+        usage: "exposed Raft consensus gauges, election counters, and KV request latency histograms on /metrics in raft-kv-k8s",
+      },
+      {
         name: "Docker",
         usage: "packaged netflow-ids-xai (non-root), Heart Disease Prediction, and Fi Tri9i services in containers",
       },
@@ -117,7 +125,7 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       {
         name: "Go",
-        usage: "built the ~2,200 LOC BitTorrent v1 client (29 offline tests) and the read-only GCP security posture scanner (10 rules, httptest CI)",
+        usage: "built raft-kv-k8s (Raft consensus + CRC32 WAL + K8s), BitTorrent v1 client (29 tests), and GCP posture scanner (10 rules, httptest CI)",
       },
       {
         name: "Python",
