@@ -51,7 +51,7 @@ export default function HyprlandWallpaper() {
   });
 
   const activeAnimRef = useRef<Animation | null>(null);
-  const themeCommitTimerRef = useRef<number | null>(null);
+  const themeCommitRafRef = useRef<number | null>(null);
   const transitionIdRef = useRef(0);
 
   const [displayedTheme, setDisplayedTheme] = useState<ThemeId>(DEFAULT_THEME);
@@ -93,6 +93,14 @@ export default function HyprlandWallpaper() {
       window.dispatchEvent(new CustomEvent("portfolio:theme-changed"));
     };
 
+    const setSwitchingFlag = (active: boolean) => {
+      if (active) {
+        document.documentElement.dataset.themeSwitching = "true";
+      } else {
+        delete document.documentElement.dataset.themeSwitching;
+      }
+    };
+
     const handleRequest = (event: Event) => {
       const requested = (event as CustomEvent<{ theme?: string }>).detail?.theme;
       if (!isThemeId(requested)) return;
@@ -100,13 +108,14 @@ export default function HyprlandWallpaper() {
 
       const reqId = ++transitionIdRef.current;
 
-      if (themeCommitTimerRef.current !== null) {
-        window.clearTimeout(themeCommitTimerRef.current);
-        themeCommitTimerRef.current = null;
+      if (themeCommitRafRef.current !== null) {
+        window.cancelAnimationFrame(themeCommitRafRef.current);
+        themeCommitRafRef.current = null;
       }
 
       if (prefersReducedMotion()) {
         activeAnimRef.current?.cancel();
+        setSwitchingFlag(false);
         displayedThemeRef.current = requested;
         incomingThemeRef.current = null;
         setIncomingTheme(null);
@@ -115,12 +124,14 @@ export default function HyprlandWallpaper() {
         return;
       }
 
-      activeAnimRef.current?.cancel();
-      incomingThemeRef.current = requested;
-      setIncomingTheme(requested);
+      if (activeAnimRef.current) {
+        activeAnimRef.current.cancel();
+        activeAnimRef.current = null;
+      }
 
       const el = layerRefs.current[requested];
       if (!el) {
+        setSwitchingFlag(false);
         displayedThemeRef.current = requested;
         incomingThemeRef.current = null;
         setDisplayedTheme(requested);
@@ -128,18 +139,25 @@ export default function HyprlandWallpaper() {
         commitDomTheme(requested);
         return;
       }
+
+      // Pause glass re-blurring & bulk CSS color transitions during the diagonal wipe
+      setSwitchingFlag(true);
+      incomingThemeRef.current = requested;
+      setIncomingTheme(requested);
 
       const startPoly = buildSlantedClip(0);
       const endPoly = buildSlantedClip(1);
 
-      themeCommitTimerRef.current = window.setTimeout(() => {
+      // Apply the new palette in one clean frame at the start of the wipe (no mid-animation stall)
+      themeCommitRafRef.current = window.requestAnimationFrame(() => {
+        themeCommitRafRef.current = null;
         if (transitionIdRef.current === reqId) {
           commitDomTheme(requested);
         }
-      }, 90);
+      });
 
       const anim = el.animate([{ clipPath: startPoly }, { clipPath: endPoly }], {
-        duration: 520,
+        duration: 360,
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "forwards",
       });
@@ -153,6 +171,7 @@ export default function HyprlandWallpaper() {
         incomingThemeRef.current = null;
         setDisplayedTheme(requested);
         setIncomingTheme(null);
+        setSwitchingFlag(false);
       };
     };
 
@@ -160,8 +179,9 @@ export default function HyprlandWallpaper() {
     return () => {
       window.removeEventListener("portfolio:request-theme", handleRequest);
       activeAnimRef.current?.cancel();
-      if (themeCommitTimerRef.current !== null) {
-        window.clearTimeout(themeCommitTimerRef.current);
+      setSwitchingFlag(false);
+      if (themeCommitRafRef.current !== null) {
+        window.cancelAnimationFrame(themeCommitRafRef.current);
       }
     };
   }, []);
@@ -233,15 +253,22 @@ export default function HyprlandWallpaper() {
               ref={(node) => {
                 layerRefs.current[themeItem.id] = node;
               }}
-              className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+              className="absolute inset-0 overflow-hidden"
               style={{
-                backgroundImage: `url("${themeItem.wallpaper}")`,
                 opacity: isVisible ? 1 : 0,
                 zIndex: isIncoming ? 2 : isBase ? 1 : 0,
-                visibility: isVisible ? "visible" : "hidden",
+                pointerEvents: "none",
                 willChange: isIncoming ? "clip-path" : "auto",
               }}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={themeItem.wallpaper}
+                alt=""
+                decoding="async"
+                loading="eager"
+                className="h-full w-full object-cover"
+              />
               <div
                 className="absolute inset-0"
                 style={{ backgroundColor: WALLPAPER_SCRIMS[themeItem.id] }}

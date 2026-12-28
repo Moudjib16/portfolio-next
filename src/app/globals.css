@@ -197,9 +197,9 @@ body {
   border-radius: var(--hypr-radius);
   border: 2px solid var(--hypr-inactive);
   background-color: color-mix(in srgb, var(--card) var(--pane-alpha, 70%), transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: border-color 280ms var(--ease-hypr);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 240ms var(--ease-hypr);
 }
 
 .hypr-pane:hover,
@@ -212,13 +212,17 @@ body {
   border-radius: var(--hypr-radius);
   border: 2px solid var(--hypr-inactive);
   background-color: color-mix(in srgb, var(--card) var(--pane-alpha, 70%), transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: border-color 280ms var(--ease-hypr);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 240ms var(--ease-hypr);
 }
 
 .hypr-pane-static[data-active="true"] {
   border-color: var(--hypr-active);
+}
+
+.ws-panel {
+  contain: layout style;
 }
 
 /* Save GPU texture memory & re-blur work on off-screen desktop workspaces */
@@ -226,6 +230,28 @@ body {
 .ws-panel[data-ws-offscreen="true"] .hypr-pane-static {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+/* During a theme wallpaper reveal, avoid per-frame GPU re-blurring across every glass pane
+   and suppress bulk CSS color transitions so the diagonal wipe stays locked at 60fps */
+html[data-theme-switching="true"] *,
+html[data-theme-switching="true"] *::before,
+html[data-theme-switching="true"] *::after {
+  transition-duration: 0s !important;
+}
+
+html[data-theme-switching="true"] .hypr-pane,
+html[data-theme-switching="true"] .hypr-pane-static,
+html[data-theme-switching="true"] .omarchy-dock,
+html[data-theme-switching="true"] header,
+html[data-theme-switching="true"] footer {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme-switching="true"] .hypr-pane,
+html[data-theme-switching="true"] .hypr-pane-static {
+  background-color: color-mix(in srgb, var(--card) 86%, transparent);
 }
 
 @keyframes cursor-blink {

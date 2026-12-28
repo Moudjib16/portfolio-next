@@ -156,7 +156,7 @@ export default function OmarchyDock() {
       <nav
         ref={dockRef}
         aria-label="Quick dock"
-        className="pointer-events-auto flex items-center gap-1 rounded-[6px] border border-border/80 bg-bg-deep/78 px-2 py-1.5 backdrop-blur-xl will-change-transform"
+        className="omarchy-dock pointer-events-auto flex items-center gap-1 rounded-[6px] border border-border/80 bg-bg-deep/78 px-2 py-1.5 backdrop-blur-md will-change-transform"
       >
         <button type="button" onClick={smoothScrollToTop} aria-label={copy.home} className={itemClass}>
           <Home className="h-4 w-4" aria-hidden="true" />
